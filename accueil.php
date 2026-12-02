@@ -7,7 +7,7 @@ require_once __DIR__ . '/includes/genres.php';
 require_once __DIR__ . '/includes/wrapped.php';
 require_once __DIR__ . '/includes/challenge.php';
 require_once __DIR__ . '/includes/playlists.php';
-require_once __DIR__ . '/includes/listens.php';
+require_once __DIR__ . '/includes/discover.php';
 
 $userId = require_login();
 if (user_home($pdo, $userId) === 'onboarding.php') {
@@ -18,7 +18,7 @@ $loadError = false;
 $mix = $trending = $friends = $genres = [];
 $because = $progress = $challenge = null;
 $releases = $playlists = $recent = [];
-$resume = null;
+$resume = $similar = null;
 try {
     $mix = daily_mix($pdo, $userId);
     $trending = trending_tracks($pdo, $userId);
@@ -30,6 +30,7 @@ try {
     $playlists = list_playlists($pdo, $userId);
     $recent = recent_listens($pdo, $userId);
     $resume = resume_track($pdo, $userId);
+    $similar = because_track($pdo, $userId);
     $challenge = get_challenge($pdo, $userId);
     $progress = get_progress($pdo, $userId);
 } catch (PDOException $e) {
@@ -74,6 +75,15 @@ require __DIR__ . '/includes/header.php';
 
         <?= level_html($progress) ?>
         <?php if ($challenge): ?><?= challenge_html($challenge) ?><?php endif; ?>
+        <section class="row" aria-labelledby="mixes-title">
+            <h2 class="subtitle" id="mixes-title">Fait pour toi</h2>
+            <ul class="mix-grid">
+                <?= mix_card('mix.php?type=semaine', 'Découvertes de la semaine', 'Nouveau chaque lundi', 3) ?>
+                <?= mix_card('nouveautes.php', 'Radar des sorties', 'Tes artistes', 1) ?>
+                <?= mix_card('mix.php?type=artistes', 'Mix de tes artistes', 'Nouveau chaque jour', 2) ?>
+                <?= mix_card('wrapped.php?mois=' . date('Y-m'), 'Mini-Wrapped', 'Ton mois en images', 0) ?>
+            </ul>
+        </section>
         <?php if ($resume): ?>
             <section class="row" aria-labelledby="resume-title">
                 <h2 class="subtitle" id="resume-title">Reprendre l'écoute</h2>
@@ -85,6 +95,7 @@ require __DIR__ . '/includes/header.php';
         <?= music_row('Mes playlists', $tiles($playlists, 'playlist_tile')) ?>
         <?= music_row('Mix du jour', $tiles($mix, 'track_tile')) ?>
         <?= music_row('Tendances du moment', $tiles($trending, 'track_tile')) ?>
+        <?php if ($similar): ?><?= music_row('Parce que tu as liké ' . $similar[0], $tiles($similar[1], 'track_tile')) ?><?php endif; ?>
         <?php if ($because): ?><?= music_row('Parce que tu as aimé ' . $because[0], $tiles($because[1], 'artist_tile')) ?><?php endif; ?>
         <?= music_row('Nouveautés de tes artistes', $tiles($releases, static fn (array $a): string => album_tile('album.php?id=' . $a['id'], $a['title'], $a['cover'], $a['artist']))) ?>
         <?= music_row('Ce que tes amis aiment', $tiles($friends, 'track_tile')) ?>

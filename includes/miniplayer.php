@@ -61,6 +61,7 @@
     <div class="queue-actions" data-queue-actions>
         <button class="btn btn--secondary btn--sm" type="button" data-queue-next>Lire ensuite</button>
         <button class="btn btn--secondary btn--sm" type="button" data-queue-last>Ajouter à la file</button>
+        <a class="btn btn--secondary btn--sm" href="mix.php" data-similar hidden>Titres similaires</a>
     </div>
     <p class="text-secondary" data-add-state role="status"></p>
     <ul class="picker__list" data-add-list></ul>

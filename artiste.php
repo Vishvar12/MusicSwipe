@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/music.php';
+require_once __DIR__ . '/includes/discover.php';
 
 $userId = require_login();
 $id = positive_int64($_GET['id'] ?? null);
@@ -15,6 +15,28 @@ $subtitle = $notFound ? '' : number_format((int) ($artist['nb_fan'] ?? 0), 0, ',
 $retry = 'artiste.php?id=' . $id;
 $page = min(10, max(1, positive_int($_GET['page'] ?? null)));
 $tracks = $related = $albums = [];
+$following = false;
+$error = null;
+if (!$notFound) {
+    try {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            csrf_check();
+            if (($_POST['action'] ?? '') === 'unfollow') {
+                unfollow_artist($pdo, $userId, $id);
+                redirect($retry);
+            } elseif (($_POST['action'] ?? '') === 'follow') {
+                if (follow_artist($pdo, $userId, $artist)) {
+                    redirect($retry);
+                }
+                $error = 'Tu suis déjà ' . FOLLOWS_MAX . ' artistes, le maximum.';
+            }
+        }
+        $following = is_following($pdo, $userId, $id);
+    } catch (PDOException $e) {
+        error_log('MusicSwipe artiste : ' . $e->getMessage());
+        $error = 'Une erreur est survenue. Réessaie dans un instant.';
+    }
+}
 if (!$notFound) {
     $tracks = mark_liked($pdo, $userId, deezer_tracks(deezer_cached($pdo, 'artist/' . $id . '/top', ['limit' => 100], 86400)));
     $related = deezer_artists(deezer_cached($pdo, 'artist/' . $id . '/related', ['limit' => 12], 604800));
@@ -43,6 +65,12 @@ require __DIR__ . '/includes/header.php';
             <p class="text-secondary"><?= $subtitle ?></p>
             <?php if ($tracks): ?><button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button>
                 <a class="btn btn--secondary" href="radio.php?artist=<?= $id ?>">Radio</a><?php endif; ?>
+            <form method="post" action="<?= e($retry) ?>">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="<?= $following ? 'unfollow' : 'follow' ?>">
+                <button class="btn btn--secondary" type="submit" aria-pressed="<?= $following ? 'true' : 'false' ?>"><?= icon($following ? 'check' : 'plus', 18) ?><span><?= $following ? 'Suivi' : 'Suivre' ?></span></button>
+            </form>
+            <?php if ($error !== null): ?><p class="alert alert--error" role="alert"><?= icon('alert', 20) ?><span><?= e($error) ?></span></p><?php endif; ?>
         </div>
     </header>
     <?php if ($tracks): ?>

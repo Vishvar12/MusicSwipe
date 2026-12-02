@@ -3595,3 +3595,46 @@ select.field__input {
 .story button {
     pointer-events: auto;
 }
+
+/* Découverte et bibliothèque (T22, T23) ----------------------------------------- */
+.mix-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+}
+
+.mix-card {
+    display: grid;
+    align-content: end;
+    gap: var(--space-1);
+    min-height: 112px;
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: transform var(--transition);
+}
+
+.mix-card:hover {
+    transform: translateY(-3px);
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+}
+
+[data-similar][hidden] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mix-card {
+        transition: none;
+    }
+}
