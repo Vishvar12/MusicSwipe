@@ -52,7 +52,7 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 - Pas de blind test ni de découverte par humeur.
 - Pas de paiement, pas d'abonnement.
 - Pas de rôle administrateur ni de back-office de modération (le catalogue est alimenté par `database.sql`).
-- Pas de lecture de morceaux complets (extraits officiels de 30 s, rejoués une fois pour atteindre 1 min).
+- Pas de lecture de morceaux complets (extraits de 30 s uniquement).
 - *(Les playlists personnelles privées étaient exclues : ajoutées par T18 à la demande de l'étudiant.)*
 
 ## 5. Couverture du socle (tableau de contrôle 20/20)
@@ -256,8 +256,12 @@ En tant qu'utilisateur, je veux échanger un son par jour avec un ami pour faire
 - **Limite :** Deezer renvoie 300 résultats au plus par recherche.
 
 ### US-19 — Lecteur plein écran (T17)
-- **Nominal :** vinyle, file d'attente, aléatoire, volume, durée 30 s ou 1 min (l'extrait de 30 s joué deux fois avec fondu). Conversations et Wrapped restent à 30 s.
+- **Nominal :** vinyle, file d'attente, aléatoire, volume ; extrait de 30 s avec fondu (la durée d'1 min a été retirée par T19).
 
 ### US-20 — Playlists, radio, défi, thèmes (T18)
-- **Nominal :** playlists privées (créer, renommer, ajouter, retirer, supprimer), radio d'artiste, nouveautés des artistes likés, classement par genre, défi du jour (+30 XP), 5 thèmes, installation sur téléphone (sans mode hors ligne).
+- **Nominal :** playlists privées (créer, renommer, ajouter, retirer, supprimer), radio d'artiste, nouveautés des artistes likés, classement par genre, défi du jour (+30 XP), 5 thèmes, installation sur téléphone.
 - **Sécurité :** B ne peut ni voir, ni modifier, ni supprimer une playlist de A (404).
+
+### US-21 — Hors ligne (T19)
+- **Nominal :** installé, l'application garde « Mes likes » et les playlists déjà ouverts (lecture seule, sans son). Ailleurs : page « Tu es hors ligne ».
+- **Vie privée :** copies seulement dans l'application installée, effacées à la déconnexion ; HTTPS obligatoire (ou localhost).

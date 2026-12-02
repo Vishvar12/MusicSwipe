@@ -25,6 +25,7 @@ $activeNav = $activeNav ?? null;
     <link rel="manifest" href="manifest.php">
     <link rel="icon" href="assets/img/icon-192.png" type="image/png">
     <link rel="apple-touch-icon" href="assets/img/icon-192.png">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="MusicSwipe">
     <link rel="preconnect" href="https://fonts.googleapis.com">

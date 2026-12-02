@@ -24,7 +24,7 @@
         </div>
         <div>
             <div class="player__bar" role="progressbar" aria-label="Progression" aria-valuemin="0" data-full-bar><span class="player__fill" data-full-fill></span></div>
-            <p class="player__times text-small text-secondary"><span data-full-current>0:00</span><span data-full-total>1:00</span></p>
+            <p class="player__times text-small text-secondary"><span data-full-current>0:00</span><span data-full-total>0:30</span></p>
         </div>
         <div class="full__controls">
             <button class="icon-btn" type="button" data-full-shuffle aria-pressed="false" aria-label="Lecture aléatoire"><?= icon('shuffle', 20) ?></button>
@@ -37,7 +37,6 @@
         </div>
         <div class="full__settings">
             <label class="full__volume"><?= icon('volume', 20) ?><span class="visually-hidden">Volume</span><input type="range" min="0" max="100" value="100" data-full-volume></label>
-            <button class="btn btn--secondary btn--sm" type="button" data-full-length></button>
             <button class="icon-btn" type="button" data-add data-full-add aria-label="Ajouter à une playlist"><?= icon('plus', 20) ?></button>
         </div>
         <section class="full__queue" aria-labelledby="queue-title">

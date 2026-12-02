@@ -1,5 +1,5 @@
 // Lecteur d'extraits (US-04) : un seul élément <audio> pour toute la page,
-// donc un seul extrait à la fois (30 s ou 1 min, voir listen.js).
+// donc un seul extrait à la fois (30 s, voir listen.js).
 // Expose window.MusicSwipePlayer = { load(url), stop(), toggle() } pour swipe.js.
 (() => {
     const listen = window.MusicSwipeListen;
@@ -16,8 +16,6 @@
     const errorMessage = root.querySelector('[data-player-error]');
     let source = null;
 
-    const lengthButton = root.querySelector('[data-player-length]');
-
     // États : idle | loading | playing | paused | error
     const setState = (state) => {
         root.dataset.state = state;
@@ -30,20 +28,15 @@
         const time = clip.position();
         fill.style.width = (time / listen.total()) * 100 + '%';
         current.textContent = listen.format(time);
-        lengthButton.textContent = listen.format(listen.total());
         bar.setAttribute('aria-valuemax', String(listen.total()));
         bar.setAttribute('aria-valuenow', String(Math.floor(time)));
     };
 
     const clip = listen.attach(audio, { tick: () => render(), end: () => setState('paused') });
-    lengthButton.addEventListener('click', () => {
-        listen.setTotal(listen.total() === 60 ? 30 : 60);
-        render();
-    });
     audio.addEventListener('waiting', () => setState('loading'));
     audio.addEventListener('playing', () => setState('playing'));
     audio.addEventListener('pause', () => {
-        if (root.dataset.state !== 'error' && !audio.ended) { // la fin est gérée par listen.js (boucle)
+        if (root.dataset.state !== 'error' && !audio.ended) { // la fin est gérée par listen.js
             setState('paused');
         }
     });
@@ -76,7 +69,6 @@
         if (audio.getAttribute('src')) {
             audio.currentTime = 0;
         }
-        clip.restart();
         render();
     };
 

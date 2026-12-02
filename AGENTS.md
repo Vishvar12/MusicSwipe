@@ -41,7 +41,7 @@ config.example.php   modèle de config (versionné) ; config.local.php (ignoré)
 - CSS : uniquement les variables de `tokens.css` (jamais de couleur hexadécimale en dur hors de ce fichier). Réutiliser les composants de `DESIGN.md` avant d'en créer un nouveau.
 - Les endpoints `api/` répondent en JSON `{ "ok": bool, "data"|"error": ... }` avec un code HTTP adapté (200, 400, 401, 403, 404, 500).
 - Recherche / filtre / tri / pagination via formulaire **GET** (`likes.php?q=&genre=&sort=&page=`) ; valeurs de `sort` et `genre` validées par liste blanche côté serveur.
-- Un seul extrait audio joue à la fois, limité à 30 s ou 1 min au choix (l'extrait de 30 s est rejoué une fois ; T17, validé par l'étudiant) ; l'audio s'arrête à chaque swipe.
+- Un seul extrait audio joue à la fois, limité à 30 s ; l'audio s'arrête à chaque swipe.
 - Chaque écran dynamique implémente les états de `DESIGN.md` §4 (chargement, vide, erreur + Réessayer, succès, aucun résultat).
 - Messages utilisateur en français, sans jargon technique.
 
