@@ -13,11 +13,12 @@ $title = $notFound ? 'Artiste introuvable' : (string) $artist['name'];
 $picture = deezer_image($artist['picture_xl'] ?? '');
 $subtitle = $notFound ? '' : number_format((int) ($artist['nb_fan'] ?? 0), 0, ',', ' ') . ' fans sur Deezer';
 $retry = 'artiste.php?id=' . $id;
+$page = min(10, max(1, positive_int($_GET['page'] ?? null)));
 $tracks = $related = $albums = [];
 if (!$notFound) {
-    $tracks = mark_liked($pdo, $userId, deezer_tracks(deezer_cached($pdo, 'artist/' . $id . '/top', ['limit' => 15], 86400)));
+    $tracks = mark_liked($pdo, $userId, deezer_tracks(deezer_cached($pdo, 'artist/' . $id . '/top', ['limit' => 100], 86400)));
     $related = deezer_artists(deezer_cached($pdo, 'artist/' . $id . '/related', ['limit' => 12], 604800));
-    $albums = deezer_cached($pdo, 'artist/' . $id . '/albums', ['limit' => 20], 86400)['data'] ?? [];
+    $albums = deezer_cached($pdo, 'artist/' . $id . '/albums', ['limit' => 100], 86400)['data'] ?? [];
 }
 
 if ($notFound) {
@@ -26,7 +27,7 @@ if ($notFound) {
 
 $pageTitle = $title;
 $activeNav = 'accueil';
-$pageScripts = ['assets/js/miniplayer.js'];
+$pageScripts = MUSIC_SCRIPTS;
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="feed" aria-labelledby="page-title" data-music>
@@ -40,11 +41,13 @@ require __DIR__ . '/includes/header.php';
             <p class="text-small hero__label">ARTISTE</p>
             <h1 id="page-title"><?= e($title) ?></h1>
             <p class="text-secondary"><?= $subtitle ?></p>
-            <?php if ($tracks): ?><button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button><?php endif; ?>
+            <?php if ($tracks): ?><button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button>
+                <a class="btn btn--secondary" href="radio.php?artist=<?= $id ?>">Radio</a><?php endif; ?>
         </div>
     </header>
     <?php if ($tracks): ?>
-        <?= music_lines($tracks) ?>
+        <?= music_lines(array_slice($tracks, ($page - 1) * 20, 20), ($page - 1) * 20) ?>
+        <?php if (count($tracks) > $page * 20): ?><?= more_link('artiste.php', ['id' => $id], $page + 1) ?><?php endif; ?>
     <?php else: ?>
         <?= music_state('Aucun morceau à écouter', 'Impossible de charger les extraits pour le moment.', $retry, 'Réessayer', true) ?>
     <?php endif; ?>

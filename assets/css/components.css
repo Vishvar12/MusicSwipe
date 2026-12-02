@@ -2336,16 +2336,38 @@ select.field__input {
 }
 
 .genre-tile {
+    position: relative;
     display: flex;
-    align-items: flex-end;
-    min-height: 96px;
+    align-items: flex-start;
+    min-height: 136px;
     padding: var(--space-4);
+    overflow: hidden;
+    line-height: var(--lh-tight);
     border-radius: var(--radius-md);
     color: var(--text-primary);
     font-size: var(--fs-lg);
     font-weight: var(--fw-bold);
     text-decoration: none;
     transition: transform var(--transition);
+}
+
+.genre-tile span {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+.genre-tile img {
+    position: absolute;
+    right: -14px;
+    bottom: -20px;
+    width: 76px;
+    height: 76px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    box-shadow: var(--shadow-card);
+    transform: rotate(20deg);
 }
 
 .genre-tile:hover {
@@ -2798,4 +2820,333 @@ select.field__input {
     .story {
         animation: none;
     }
+}
+
+/* Recherche élargie (T16) ----------------------------------------------------- */
+.feed__search {
+    position: relative;
+}
+
+.suggest {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    left: 0;
+    z-index: 12;
+    padding: var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-modal);
+    list-style: none;
+}
+
+.suggest__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--touch-target);
+    padding: var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.suggest__item:hover,
+.suggest__item:focus-visible {
+    background: var(--bg-main);
+}
+
+.suggest__item img {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+}
+
+.suggest__text {
+    display: grid;
+    min-width: 0;
+}
+
+.tabs {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+}
+
+.tabs__item {
+    display: grid;
+    place-items: center;
+    min-height: var(--touch-target);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.tabs__item[aria-current="page"] {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-text);
+    font-weight: var(--fw-bold);
+}
+
+.tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--space-4);
+    padding: 0;
+    list-style: none;
+}
+
+.more {
+    justify-self: center;
+}
+
+/* Lecteur plein écran (T17) --------------------------------------------------- */
+.mini__open {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mini__text {
+    display: grid;
+}
+
+.full {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden auto;
+    border: 0;
+    background: var(--bg-main);
+    color: var(--text-primary);
+}
+
+.full__ambient {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(60px) brightness(0.35) saturate(1.4);
+    transform: scale(1.3);
+}
+
+.full__body {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    max-width: 480px;
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-5) var(--space-7);
+}
+
+.full__top {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.vinyl {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(300px, 70vw, 42dvh);
+    margin: 0 auto;
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    background: repeating-radial-gradient(circle, var(--bg-main) 0 3px, var(--bg-surface) 3px 4px);
+    box-shadow: var(--shadow-modal);
+    animation: vinyl 6s linear infinite paused;
+}
+
+.vinyl img {
+    width: 62%;
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    object-fit: cover;
+}
+
+.vinyl::after {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-full);
+    background: var(--bg-main);
+    content: '';
+}
+
+.is-playing .vinyl {
+    animation-play-state: running;
+}
+
+@keyframes vinyl {
+    to { transform: rotate(360deg); }
+}
+
+.full__text {
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.full__controls,
+.full__settings {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+}
+
+.full__controls [aria-pressed="true"] {
+    background: var(--primary);
+    color: var(--primary-text);
+}
+
+.full__controls [data-full-like]:disabled {
+    color: var(--primary);
+    opacity: 1;
+}
+
+.full__toggle {
+    width: 64px;
+    height: 64px;
+}
+
+.full__volume {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.full__volume input {
+    flex: 1;
+    min-width: 0;
+    height: var(--touch-target);
+    accent-color: var(--primary);
+}
+
+.full__queue ol {
+    padding: 0;
+    list-style: none;
+}
+
+.full__item {
+    display: grid;
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.full__item:hover {
+    background: var(--veil);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vinyl {
+        animation: none;
+    }
+}
+
+/* Playlists, défi, thèmes (T18) ----------------------------------------------- */
+.mosaic {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+}
+
+.mosaic .cover {
+    width: auto;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.banner .mosaic {
+    width: 180px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+}
+
+.playlist-form {
+    max-width: 480px;
+}
+
+.playlist-edit {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.playlist-edit summary {
+    min-height: var(--touch-target);
+    cursor: pointer;
+}
+
+.challenge {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border: 1px dashed var(--primary);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+}
+
+.challenge--won {
+    border-style: solid;
+}
+
+.challenge__icon {
+    font-size: var(--fs-2xl);
+}
+
+.challenge__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.themes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--space-3);
+}
+
+.theme {
+    min-height: 72px;
+    padding: var(--space-3);
+    border: 2px solid var(--border);
+    border-left: 24px solid var(--primary);
+    border-radius: var(--radius-md);
+    background: linear-gradient(120deg, var(--bg-main), var(--bg-surface));
+    color: var(--text-primary);
+    font: inherit;
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+.theme[aria-pressed="true"]::after {
+    content: ' ✓';
 }

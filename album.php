@@ -26,7 +26,7 @@ if ($notFound) {
 
 $pageTitle = $title;
 $activeNav = 'accueil';
-$pageScripts = ['assets/js/miniplayer.js'];
+$pageScripts = MUSIC_SCRIPTS;
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="feed" aria-labelledby="page-title" data-music>

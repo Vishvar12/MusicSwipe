@@ -6,7 +6,7 @@
         return;
     }
 
-    const MAX_SECONDS = 30;
+    const listen = window.MusicSwipeListen;
     const NOTE_MAX = 255;
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
     const $ = (selector) => root.querySelector(selector);
@@ -81,7 +81,7 @@
         img.addEventListener('error', hide);
     });
 
-    // --- Écoute : un seul extrait à la fois, 30 s maximum ---------------------
+    // --- Écoute : un seul extrait à la fois, durée : listen.js -----------------
     let playingRow = null;
     const mini = $('[data-likes-mini]');
 
@@ -102,13 +102,17 @@
         }
     };
 
-    audio.addEventListener('timeupdate', () => {
-        $('[data-mini-fill]').style.width = Math.min(100, (audio.currentTime / MAX_SECONDS) * 100) + '%';
-        if (audio.currentTime >= MAX_SECONDS) {
+    listen.attach(audio, {
+        tick: (position, total) => { $('[data-mini-fill]').style.width = Math.min(100, (position / total) * 100) + '%'; },
+        end: () => {
+            const rows = [...list.querySelectorAll('[data-track-row]')];
+            const following = rows[rows.indexOf(playingRow) + 1];
             stopAudio();
-        }
+            if (following) {
+                togglePlay(following); // enchaîne sur le titre suivant
+            }
+        },
     });
-    audio.addEventListener('ended', stopAudio);
     audio.addEventListener('error', () => {
         if (playingRow) {
             stopAudio();

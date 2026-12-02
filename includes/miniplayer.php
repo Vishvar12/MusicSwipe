@@ -1,7 +1,9 @@
-<?php /** Mini-lecteur commun (miniplayer.js). */ ?>
+<?php /** Mini-lecteur et lecteur plein écran communs (miniplayer.js). */ ?>
 <div class="mini" data-mini hidden>
-    <img class="mini__cover" data-mini-cover src="" alt="" width="48" height="48">
-    <div class="mini__text"><p class="tile__title" data-mini-title></p><p class="text-small text-secondary tile__title" data-mini-artist></p></div>
+    <button class="mini__open" type="button" data-full-open aria-label="Ouvrir le lecteur plein écran">
+        <img class="mini__cover" data-mini-cover src="" alt="" width="48" height="48">
+        <span class="mini__text"><span class="tile__title" data-mini-title></span><span class="text-small text-secondary tile__title" data-mini-artist></span></span>
+    </button>
     <button class="icon-btn" type="button" data-mini-prev aria-label="Précédent"><?= icon('chevronLeft', 20) ?></button>
     <button class="mini__toggle" type="button" data-mini-toggle aria-label="Pause">
         <span class="icon-play"><?= icon('play', 20) ?></span><span class="icon-pause"><?= icon('pause', 20) ?></span>
@@ -9,5 +11,51 @@
     <button class="icon-btn" type="button" data-mini-next aria-label="Suivant"><?= icon('chevronRight', 20) ?></button>
     <span class="mini__bar" aria-hidden="true"><span data-mini-fill></span></span>
 </div>
+<dialog class="full" data-full aria-labelledby="full-title">
+    <img class="full__ambient" data-full-ambient src="" alt="" aria-hidden="true">
+    <div class="full__body">
+        <div class="full__top">
+            <button class="icon-btn" type="button" data-full-close aria-label="Fermer le lecteur"><?= icon('x', 20) ?></button>
+        </div>
+        <div class="vinyl" data-vinyl aria-hidden="true"><img data-full-cover src="" alt=""></div>
+        <div class="full__text">
+            <h2 class="title" id="full-title" data-full-title></h2>
+            <p class="text-secondary" data-full-artist></p>
+        </div>
+        <div>
+            <div class="player__bar" role="progressbar" aria-label="Progression" aria-valuemin="0" data-full-bar><span class="player__fill" data-full-fill></span></div>
+            <p class="player__times text-small text-secondary"><span data-full-current>0:00</span><span data-full-total>1:00</span></p>
+        </div>
+        <div class="full__controls">
+            <button class="icon-btn" type="button" data-full-shuffle aria-pressed="false" aria-label="Lecture aléatoire"><?= icon('shuffle', 20) ?></button>
+            <button class="icon-btn" type="button" data-mini-prev aria-label="Précédent"><?= icon('chevronLeft', 24) ?></button>
+            <button class="mini__toggle full__toggle" type="button" data-mini-toggle aria-label="Pause">
+                <span class="icon-play"><?= icon('play', 28) ?></span><span class="icon-pause"><?= icon('pause', 28) ?></span>
+            </button>
+            <button class="icon-btn" type="button" data-mini-next aria-label="Suivant"><?= icon('chevronRight', 24) ?></button>
+            <button class="icon-btn" type="button" data-full-like aria-label="Liker ce morceau"><?= icon('heart', 20) ?></button>
+        </div>
+        <div class="full__settings">
+            <label class="full__volume"><?= icon('volume', 20) ?><span class="visually-hidden">Volume</span><input type="range" min="0" max="100" value="100" data-full-volume></label>
+            <button class="btn btn--secondary btn--sm" type="button" data-full-length></button>
+            <button class="icon-btn" type="button" data-add data-full-add aria-label="Ajouter à une playlist"><?= icon('plus', 20) ?></button>
+        </div>
+        <section class="full__queue" aria-labelledby="queue-title">
+            <h3 class="subtitle" id="queue-title">À suivre</h3>
+            <ol data-full-queue></ol>
+        </section>
+    </div>
+</dialog>
+<dialog class="modal" data-add-dialog aria-labelledby="add-title">
+    <h2 class="subtitle" id="add-title">Ajouter à une playlist</h2>
+    <p class="text-secondary" data-add-state role="status"></p>
+    <ul class="picker__list" data-add-list></ul>
+    <form class="form playlist-form" data-add-form>
+        <label class="visually-hidden" for="add-name">Nom de la nouvelle playlist</label>
+        <input class="field__input" id="add-name" name="name" type="text" required maxlength="60" autocomplete="off" placeholder="Nouvelle playlist">
+        <button class="btn btn--primary" type="submit">Créer et ajouter</button>
+    </form>
+    <div class="modal__actions"><button class="btn btn--secondary" type="button" data-add-close>Fermer</button></div>
+</dialog>
 <p class="toast" data-music-toast role="status" hidden></p>
 <audio data-mini-audio preload="none"></audio>

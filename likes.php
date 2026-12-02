@@ -37,7 +37,7 @@ $summary = static fn (array $r): string => $r['total'] . ($r['total'] > 1 ? ' rÃ
 
 $pageTitle = 'Mes likes';
 $activeNav = 'likes';
-$pageScripts = ['assets/js/likes.js'];
+$pageScripts = ['assets/js/listen.js', 'assets/js/likes.js'];
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="likes" aria-labelledby="page-title" data-likes
@@ -48,6 +48,11 @@ require __DIR__ . '/includes/header.php';
             <span class="badge" data-likes-count <?= $count === 0 ? 'hidden' : '' ?>><?= e($countLabel($count)) ?></span>
         <?php endif; ?>
     </header>
+
+    <nav class="tabs" aria-label="Ma musique">
+        <a class="tabs__item" href="likes.php" aria-current="page">Mes likes</a>
+        <a class="tabs__item" href="playlists.php">Mes playlists</a>
+    </nav>
 
     <?php if ($loadError): ?>
         <!-- Ã‰tat : erreur -->

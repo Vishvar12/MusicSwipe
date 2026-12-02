@@ -12,7 +12,7 @@ if (user_home($pdo, $userId) === 'onboarding.php') {
 
 $pageTitle = 'Découvrir';
 $activeNav = 'swipe';
-$pageScripts = ['assets/js/player.js', 'assets/js/swipe.js'];
+$pageScripts = ['assets/js/listen.js', 'assets/js/player.js', 'assets/js/swipe.js'];
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="swipe" aria-labelledby="page-title"
@@ -67,11 +67,11 @@ require __DIR__ . '/includes/header.php';
                 </button>
                 <div class="player__body">
                     <div class="player__bar" role="progressbar" aria-label="Progression de l'extrait"
-                         aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" data-player-bar>
+                         aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" data-player-bar>
                         <span class="player__fill" data-player-fill></span>
                     </div>
                     <p class="player__times text-small text-secondary">
-                        <span data-player-current>0:00</span><span>0:30</span>
+                        <span data-player-current>0:00</span><button class="link-btn text-small" type="button" data-player-length aria-label="Changer la durée d'écoute">0:30</button>
                     </p>
                     <p class="player__error text-small" data-player-error hidden>
                         <?= icon('alert', 16) ?><span>Extrait indisponible — tu peux quand même swiper.</span>

@@ -181,3 +181,26 @@
 - **Corrigé pendant les tests :** couleur inexistante (image vide), navigation par-dessus les stories, contraste des tuiles.
 - **Vérification :** 16 contrôles à 3 comptes + calculs ; scénarios T8 à T13 rejoués ; console sans erreur après correction ; rendu 390 et 1440 px.
 - **Décision :** à relire ; rien n'est fusionné dans `main` ni poussé.
+
+## 2026-12-02 — Ticket T15 — Genres et catalogue
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/genres`
+- **Résultat :** 14 genres, photos, 663 titres ajoutés (1 131 au total), migration 008 (sauvegarde faite avant).
+- **Non trouvés :** Wizkid – Essence, Vivaldi – Printemps, artiste Oum Kalthoum.
+
+## 2026-12-02 — Ticket T16 — Tout Deezer
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/deezer-max`
+- **Choix :** recherche en direct, car copier tout Deezer est impossible ; 300 résultats au plus par recherche.
+- **Résultat :** suggestions, onglets, « Voir plus », playlists Deezer, pages d'artiste complètes, swipe sans fin.
+
+## 2026-12-02 — Ticket T17 — Lecteur plein écran
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/player-pro`
+- **Écart de règle validé :** écoute d'1 min. Deezer ne fournit que 30 s : l'extrait est joué deux fois avec fondu.
+- **Vérification :** boucle, suivant, aléatoire, volume et durée contrôlés dans le navigateur.
+
+## 2026-12-02 — Ticket T18 — Playlists, radio, défi, thèmes
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/wow`
+- **Écart de périmètre validé :** playlists multiples (restent privées).
+- **Résultat :** migration 009 (sauvegarde faite avant) ; « Nouveautés » = derniers albums des artistes likés, la liste de Deezer étant vide.
+- **Vérification :** scénarios T8 à T18 rejoués ; tests à plusieurs comptes ; rendu 390 et 1440 px ; console sans erreur hormis un avertissement de vibration dû aux clics simulés.
+- **Non vérifié :** installation et geste sur un vrai téléphone.
+- **Décision :** à relire ; rien n'est fusionné dans `main` ni poussé.

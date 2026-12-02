@@ -5,6 +5,8 @@ require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/genres.php';
 require_once __DIR__ . '/includes/wrapped.php';
+require_once __DIR__ . '/includes/challenge.php';
+require_once __DIR__ . '/includes/playlists.php';
 
 $userId = require_login();
 if (user_home($pdo, $userId) === 'onboarding.php') {
@@ -13,13 +15,18 @@ if (user_home($pdo, $userId) === 'onboarding.php') {
 
 $loadError = false;
 $mix = $trending = $friends = $genres = [];
-$because = $progress = null;
+$because = $progress = $challenge = null;
+$releases = $playlists = [];
 try {
     $mix = daily_mix($pdo, $userId);
     $trending = trending_tracks($pdo, $userId);
     $because = because_you_liked($pdo, $userId);
     $friends = friends_likes($pdo, $userId);
-    $genres = get_all_genres($pdo);
+    $genres = get_choosable_genres($pdo);
+    $pictures = genre_pictures($pdo, $genres);
+    $releases = new_releases($pdo, $userId);
+    $playlists = list_playlists($pdo, $userId);
+    $challenge = get_challenge($pdo, $userId);
     $progress = get_progress($pdo, $userId);
 } catch (PDOException $e) {
     error_log('MusicSwipe accueil : ' . $e->getMessage());
@@ -29,17 +36,13 @@ $tiles = static fn (array $items, callable $render): string => implode('', array
 
 $pageTitle = 'Accueil';
 $activeNav = 'accueil';
-$pageScripts = ['assets/js/miniplayer.js'];
+$pageScripts = MUSIC_SCRIPTS;
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="feed" aria-labelledby="page-title" data-music>
     <header class="feed__header">
         <h1 id="page-title"><?= e(greeting()) ?> <?= e((string) ($_SESSION['pseudo'] ?? '')) ?></h1>
-        <form class="feed__search" method="get" action="recherche.php" role="search">
-            <label class="visually-hidden" for="f-q">Rechercher un titre, un artiste, un album</label>
-            <input class="field__input" id="f-q" type="search" name="q" maxlength="100" required placeholder="Titre, artiste, album…">
-            <button class="btn btn--primary" type="submit" aria-label="Rechercher"><?= icon('search', 20) ?></button>
-        </form>
+        <?= search_form() ?>
     </header>
 
     <?php if ($loadError): ?>
@@ -66,16 +69,19 @@ require __DIR__ . '/includes/header.php';
         <?php endif; ?>
 
         <?= level_html($progress) ?>
+        <?php if ($challenge): ?><?= challenge_html($challenge) ?><?php endif; ?>
+        <?= music_row('Mes playlists', $tiles($playlists, 'playlist_tile')) ?>
         <?= music_row('Mix du jour', $tiles($mix, 'track_tile')) ?>
         <?= music_row('Tendances du moment', $tiles($trending, 'track_tile')) ?>
         <?php if ($because): ?><?= music_row('Parce que tu as aimé ' . $because[0], $tiles($because[1], 'artist_tile')) ?><?php endif; ?>
+        <?= music_row('Nouveautés de tes artistes', $tiles($releases, static fn (array $a): string => album_tile('album.php?id=' . $a['id'], $a['title'], $a['cover'], $a['artist']))) ?>
         <?= music_row('Ce que tes amis aiment', $tiles($friends, 'track_tile')) ?>
 
         <section class="row">
             <h2 class="subtitle">Explorer par genre</h2>
             <ul class="genre-grid">
                 <?php foreach ($genres as $i => $genre): ?>
-                    <li><a class="genre-tile genre-tile--<?= $i % 6 ?>" href="genre.php?id=<?= (int) $genre['id'] ?>"><?= e($genre['name']) ?></a></li>
+                    <li><a class="genre-tile genre-tile--<?= $i % 6 ?>" href="genre.php?id=<?= (int) $genre['id'] ?>"><span><?= e($genre['name']) ?></span><?php if ($pictures[(int) $genre['id']] !== ''): ?><img src="<?= e($pictures[(int) $genre['id']]) ?>" alt="" loading="lazy" width="96" height="96"><?php endif; ?></a></li>
                 <?php endforeach; ?>
             </ul>
         </section>

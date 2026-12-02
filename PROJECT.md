@@ -52,8 +52,8 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 - Pas de blind test ni de découverte par humeur.
 - Pas de paiement, pas d'abonnement.
 - Pas de rôle administrateur ni de back-office de modération (le catalogue est alimenté par `database.sql`).
-- Pas de lecture de morceaux complets (extraits de 30 s uniquement).
-- Pas de playlists multiples créées par l'utilisateur (une seule playlist « Mes likes » par compte).
+- Pas de lecture de morceaux complets (extraits officiels de 30 s, rejoués une fois pour atteindre 1 min).
+- *(Les playlists personnelles privées étaient exclues : ajoutées par T18 à la demande de l'étudiant.)*
 
 ## 5. Couverture du socle (tableau de contrôle 20/20)
 | Exigence | Comment MusicSwipe la couvre | Où le vérifier |
@@ -81,12 +81,15 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 | `friendships` | Relation entre deux comptes | `id`, `user_low`, `user_high`, `requested_by`, `status`, `blocked_by`, `created_at` | UNIQUE (`user_low`, `user_high`) ; FK → `users` (CASCADE) |
 | `messages` | Messages d'une conversation | `id`, `friendship_id`, `sender_id`, `body`, `track_id` (nullable), `created_at`, `read_at` | FK → `friendships`, `users` (CASCADE) |
 | `streaks` | Flamme de deux amis | `friendship_id` (PK), `count`, `best`, `last_day`, `low_day`, `high_day` | FK → `friendships` (CASCADE) |
-| `genres` | Catalogue des genres (10 en base) | `id`, `name` (unique) | — |
+| `genres` | Catalogue des genres (25 en base, « Autre » n'est pas proposé) | `id`, `name` (unique), `deezer_genre_id` (nullable) | — |
 | `user_genres` | Genres préférés (N-N) | `user_id`, `genre_id` (PK composite) | FK → `users`, `genres` (CASCADE) |
 | `tracks` | Catalogue de morceaux | `id`, `title`, `artist`, `cover_url`, `preview_url`, `genre_id`, `created_at` | FK → `genres` (RESTRICT) |
 | `swipes` | Historique des décisions | `id`, `user_id`, `track_id`, `action` (`like`/`dislike`), `created_at` | UNIQUE (`user_id`, `track_id`) |
 | `playlists` | Playlist « Mes likes » (créée à l'inscription) | `id`, `user_id`, `name`, `created_at` | FK → `users` (CASCADE) |
 | `playlist_tracks` | Morceaux de la playlist (N-N) | `playlist_id`, `track_id`, `added_at`, **`personal_note` VARCHAR(255) NULL** *(à ajouter en T4)* | PK composite, FK CASCADE |
+| `custom_playlists` | Playlists personnelles privées (T18) | voir `database.sql` | FK → `users` (CASCADE) |
+| `custom_playlist_tracks` | Titres d'une playlist (N-N) | `playlist_id`, `track_id` | PK composite, FK CASCADE |
+| `challenge_wins` | Défis du jour réussis | voir `database.sql` | FK → `users` (CASCADE) |
 
 **Règles métier :**
 - Un morceau n'est proposé qu'une fois par utilisateur (contrainte unique sur `swipes`).
@@ -244,3 +247,17 @@ En tant qu'utilisateur, je veux échanger un son par jour avec un ami pour faire
 ### US-16 — Wrapped, niveaux et compatibilité (T14)
 - **Nominal :** `wrapped.php` à partir de 3 likes dans l'année, image à télécharger ; XP, niveaux, badges et série de jours recalculés depuis l'activité, jamais stockés.
 - **Vie privée :** compatibilité entre amis selon la règle d'US-14, avec au moins 3 likes chacun.
+
+### US-17 — Genres et catalogue élargis (T15)
+- **Nominal :** 24 genres proposés avec photo ; 1 131 titres en base.
+
+### US-18 — Tout Deezer en direct (T16)
+- **Nominal :** suggestions, onglets titres / artistes / albums / playlists, « Voir plus » ; pages d'artiste complètes ; le swipe se recharge tout seul.
+- **Limite :** Deezer renvoie 300 résultats au plus par recherche.
+
+### US-19 — Lecteur plein écran (T17)
+- **Nominal :** vinyle, file d'attente, aléatoire, volume, durée 30 s ou 1 min (l'extrait de 30 s joué deux fois avec fondu). Conversations et Wrapped restent à 30 s.
+
+### US-20 — Playlists, radio, défi, thèmes (T18)
+- **Nominal :** playlists privées (créer, renommer, ajouter, retirer, supprimer), radio d'artiste, nouveautés des artistes likés, classement par genre, défi du jour (+30 XP), 5 thèmes, installation sur téléphone (sans mode hors ligne).
+- **Sécurité :** B ne peut ni voir, ni modifier, ni supprimer une playlist de A (404).
