@@ -32,15 +32,7 @@ try {
         json_response(['ok' => false, 'error' => 'Ce morceau est introuvable.'], 404);
     }
 
-    $pdo->beginTransaction();
-    $stmt = $pdo->prepare('INSERT IGNORE INTO playlist_tracks (playlist_id, track_id) VALUES (:pid, :tid)');
-    $stmt->execute(['pid' => get_user_playlist_id($pdo, $userId), 'tid' => $trackId]);
-    // Le morceau ne sera plus proposé au swipe ; un ancien « je passe » devient « j'aime »
-    $stmt = $pdo->prepare(
-        "INSERT INTO swipes (user_id, track_id, action) VALUES (:uid, :tid, 'like') ON DUPLICATE KEY UPDATE action = 'like'"
-    );
-    $stmt->execute(['uid' => $userId, 'tid' => $trackId]);
-    $pdo->commit();
+    like_track($pdo, $userId, (int) $trackId);
     json_response(['ok' => true, 'data' => ['liked' => true]]);
 } catch (PDOException $e) {
     if ($pdo->inTransaction()) {

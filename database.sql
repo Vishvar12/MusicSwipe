@@ -85,7 +85,8 @@ CREATE TABLE `swipes` (
   `user_id` int UNSIGNED NOT NULL,
   `track_id` int UNSIGNED NOT NULL,
   `action` enum('like','dislike') COLLATE utf8mb4_general_ci NOT NULL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `is_super` tinyint UNSIGNED NOT NULL DEFAULT '0'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -101,7 +102,12 @@ CREATE TABLE `tracks` (
   `cover_url` varchar(500) COLLATE utf8mb4_general_ci NOT NULL,
   `preview_url` varchar(500) COLLATE utf8mb4_general_ci NOT NULL,
   `genre_id` int UNSIGNED NOT NULL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `deezer_id` bigint UNSIGNED DEFAULT NULL,
+  `artist_id` bigint UNSIGNED DEFAULT NULL,
+  `album` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `album_id` bigint UNSIGNED DEFAULT NULL,
+  `popularity` int UNSIGNED NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -153,7 +159,8 @@ CREATE TABLE `users` (
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `email_verified_at` datetime DEFAULT NULL,
   `session_version` int UNSIGNED NOT NULL DEFAULT '0',
-  `friend_code` varchar(16) COLLATE utf8mb4_general_ci DEFAULT NULL
+  `friend_code` varchar(16) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `share_taste` tinyint UNSIGNED NOT NULL DEFAULT '0'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -205,7 +212,9 @@ ALTER TABLE `swipes`
 --
 ALTER TABLE `tracks`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `fk_tracks_genre` (`genre_id`);
+  ADD KEY `fk_tracks_genre` (`genre_id`),
+  ADD UNIQUE KEY `deezer_id` (`deezer_id`),
+  ADD KEY `idx_tracks_artist` (`artist_id`);
 
 --
 -- Index pour la table `users`
@@ -360,6 +369,17 @@ CREATE TABLE `streaks` (
   PRIMARY KEY (`friendship_id`),
   CONSTRAINT `fk_streaks_friendship` FOREIGN KEY (`friendship_id`) REFERENCES `friendships` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Réponses Deezer gardées quelque temps (aucune donnée personnelle)
+CREATE TABLE `api_cache` (
+  `cache_key` char(64) COLLATE utf8mb4_general_ci NOT NULL,
+  `payload` mediumtext COLLATE utf8mb4_general_ci NOT NULL,
+  `expires_at` datetime NOT NULL,
+  PRIMARY KEY (`cache_key`),
+  KEY `idx_api_cache_expires` (`expires_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT IGNORE INTO `genres` (`name`) VALUES ('Autre');
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

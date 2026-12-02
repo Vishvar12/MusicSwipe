@@ -25,7 +25,7 @@ MusicSwipe est une application web interactive de découverte musicale inspirée
 - **Front-end :** HTML5, CSS3 (Design System en variables CSS), JavaScript natif (Vanilla JS)
 - **Back-end :** PHP 8+ (PDO, sessions natives), sans framework
 - **Base de données :** MySQL 8 (phpMyAdmin)
-- **Catalogue audio :** base MySQL ; API gratuite Deezer / iTunes en bonus après validation du MVP
+- **Catalogue audio :** API Deezer (gratuite, sans clé), copiée en base MySQL ; import : `php scripts/import_deezer.php`
 
 ## Prérequis
 - MAMP, XAMPP, WAMP ou Laragon (PHP 8+ et MySQL 8), ou PHP 8 en ligne de commande + un serveur MySQL
@@ -80,7 +80,7 @@ database.sql    schéma + données de test
 ```
 
 ## Base de données
-11 tables reliées par clés étrangères : `users`, `genres`, `user_genres`, `tracks`, `swipes`, `playlists`, `playlist_tracks`, `email_tokens`, `friendships`, `messages`, `streaks`. Détail des colonnes et règles métier dans [`PROJECT.md`](PROJECT.md#6-entités-métier-et-relations-mysql).
+12 tables, reliées par clés étrangères (sauf le cache) : `users`, `genres`, `user_genres`, `tracks`, `swipes`, `playlists`, `playlist_tracks`, `email_tokens`, `friendships`, `messages`, `streaks`, `api_cache`. Détail des colonnes et règles métier dans [`PROJECT.md`](PROJECT.md#6-entités-métier-et-relations-mysql).
 
 ## Sécurité
 - Mots de passe hachés (`password_hash` / `password_verify`), limite de 5 tentatives de connexion puis blocage 5 minutes

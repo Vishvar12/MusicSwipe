@@ -7,7 +7,7 @@ Lis `PROJECT.md` (périmètre, entités, user stories, user flow) et `DESIGN.md`
 - **Front-end :** HTML5 sémantique, CSS3 (variables dans `assets/css/tokens.css`, mobile-first), JavaScript natif (swipe, lecteur audio 30 s, `fetch`).
 - **Back-end :** PHP 8+ sans framework, sessions PHP natives.
 - **Base de données :** MySQL 8 (phpMyAdmin / MAMP), accès **uniquement via PDO et requêtes préparées**.
-- **API externe (BONUS, ticket T7 uniquement) :** Deezer (`https://api.deezer.com/search?q=...`) ou iTunes Search (`https://itunes.apple.com/search?term=...&media=music`), gratuites et sans clé.
+- **API externe :** Deezer (gratuite, sans clé), appelée côté serveur par `includes/deezer.php` (cache `api_cache`). Extraits de 30 s, liens temporaires renouvelés par `api/preview.php`.
 
 ## Structure du projet
 ```
@@ -62,7 +62,7 @@ config.example.php   modèle de config (versionné) ; config.local.php (ignoré)
 - Aucune fonctionnalité de la section « Won't have » de `PROJECT.md` (groupes, partage de playlists, profils publics, admin, paiement, blind test, humeur…).
 - Aucun framework ni librairie (pas de React, Bootstrap, Tailwind, jQuery, Composer) sans validation explicite.
 - Pas de réécriture complète d'un fichier existant : modifications minimales.
-- Pas d'API externe avant que T1 → T6 soient terminés et déployés.
+- Pas d'API externe autre que Deezer (autorisée avant déploiement par l'étudiant le 2026-12-02).
 
 ## Workflow Git & agent (obligatoire)
 1. **Explorer & planifier :** lire le contexte, proposer un plan court (fichiers créés / modifiés, critères de fin) et **attendre ma validation**.

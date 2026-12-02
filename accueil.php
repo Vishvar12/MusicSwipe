@@ -1,0 +1,86 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/genres.php';
+require_once __DIR__ . '/includes/wrapped.php';
+
+$userId = require_login();
+if (user_home($pdo, $userId) === 'onboarding.php') {
+    redirect('onboarding.php');
+}
+
+$loadError = false;
+$mix = $trending = $friends = $genres = [];
+$because = $progress = null;
+try {
+    $mix = daily_mix($pdo, $userId);
+    $trending = trending_tracks($pdo, $userId);
+    $because = because_you_liked($pdo, $userId);
+    $friends = friends_likes($pdo, $userId);
+    $genres = get_all_genres($pdo);
+    $progress = get_progress($pdo, $userId);
+} catch (PDOException $e) {
+    error_log('MusicSwipe accueil : ' . $e->getMessage());
+    $loadError = true;
+}
+$tiles = static fn (array $items, callable $render): string => implode('', array_map($render, $items));
+
+$pageTitle = 'Accueil';
+$activeNav = 'accueil';
+$pageScripts = ['assets/js/miniplayer.js'];
+require __DIR__ . '/includes/header.php';
+?>
+<section class="feed" aria-labelledby="page-title" data-music>
+    <header class="feed__header">
+        <h1 id="page-title"><?= e(greeting()) ?> <?= e((string) ($_SESSION['pseudo'] ?? '')) ?></h1>
+        <form class="feed__search" method="get" action="recherche.php" role="search">
+            <label class="visually-hidden" for="f-q">Rechercher un titre, un artiste, un album</label>
+            <input class="field__input" id="f-q" type="search" name="q" maxlength="100" required placeholder="Titre, artiste, album…">
+            <button class="btn btn--primary" type="submit" aria-label="Rechercher"><?= icon('search', 20) ?></button>
+        </form>
+    </header>
+
+    <?php if ($loadError): ?>
+        <?= music_state("Impossible de charger l'accueil", 'Vérifie ta connexion puis réessaie.', 'accueil.php', 'Réessayer', true) ?>
+    <?php else: ?>
+        <?php if ($mix): ?>
+            <section class="hero" aria-labelledby="mix-title">
+                <div class="hero__covers" aria-hidden="true">
+                    <?php foreach (array_slice($mix, 0, 4) as $track): ?><?= cover_html(small_cover((string) $track['cover'])) ?><?php endforeach; ?>
+                </div>
+                <div class="hero__text">
+                    <p class="text-small hero__label">FAIT POUR TOI</p>
+                    <h2 id="mix-title" class="title">Mix du jour</h2>
+                    <p class="text-secondary"><?= count($mix) ?> titres choisis dans tes genres. Nouveau mix demain.</p>
+                    <div class="hero__actions">
+                        <button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button>
+                        <a class="btn btn--secondary" href="swipe.php">Swiper</a>
+                        <a class="btn btn--secondary" href="wrapped.php">Mon Wrapped</a>
+                    </div>
+                </div>
+            </section>
+        <?php else: ?>
+            <?= music_state('Ton mix arrive', 'Choisis des genres pour remplir ton mix du jour.', 'profil.php', 'Choisir mes genres') ?>
+        <?php endif; ?>
+
+        <?= level_html($progress) ?>
+        <?= music_row('Mix du jour', $tiles($mix, 'track_tile')) ?>
+        <?= music_row('Tendances du moment', $tiles($trending, 'track_tile')) ?>
+        <?php if ($because): ?><?= music_row('Parce que tu as aimé ' . $because[0], $tiles($because[1], 'artist_tile')) ?><?php endif; ?>
+        <?= music_row('Ce que tes amis aiment', $tiles($friends, 'track_tile')) ?>
+
+        <section class="row">
+            <h2 class="subtitle">Explorer par genre</h2>
+            <ul class="genre-grid">
+                <?php foreach ($genres as $i => $genre): ?>
+                    <li><a class="genre-tile genre-tile--<?= $i % 6 ?>" href="genre.php?id=<?= (int) $genre['id'] ?>"><?= e($genre['name']) ?></a></li>
+                <?php endforeach; ?>
+            </ul>
+        </section>
+    <?php endif; ?>
+    <p class="text-small text-secondary">Titres, images et extraits fournis par Deezer.</p>
+    <?php require __DIR__ . '/includes/miniplayer.php'; ?>
+</section>
+<?php require __DIR__ . '/includes/footer.php'; ?>

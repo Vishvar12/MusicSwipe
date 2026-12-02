@@ -24,6 +24,7 @@
 | `--danger` | `#fca5a5` | Croix, Supprimer, messages d'erreur | 9,5:1 ✅ | 5,3:1 ✅ |
 | `--success` | `#86efac` | Messages de succès | 12,8:1 ✅ | 7,2:1 ✅ |
 | `--warning` | `#fcd34d` | Avertissements (extrait indisponible) | 12,5:1 ✅ | 7,0:1 ✅ |
+| `--tile-0` … `--tile-5` | voir `tokens.css` | Tuiles de genre (texte `--text-primary`) | ≥ 4,5:1 | — |
 | `--overlay` | `rgba(22, 21, 34, 0.8)` | Fond derrière les modales | — | — |
 | `--primary-soft` | `rgba(233, 164, 183, 0.3)` | Fond des pochettes de remplacement | décoratif | décoratif |
 | `--skeleton` | `rgba(194, 195, 220, 0.18)` | Blocs squelettes (état chargement) | décoratif | décoratif |
@@ -78,7 +79,7 @@
 | **Modal** | confirmation de suppression | ouverte (focus piégé, Échap ferme), fermée | `--overlay`, `--shadow-modal` |
 | **EmptyState** | avec / sans action | — | icône, message, Button |
 | **Pagination** | précédent / numéros / suivant | page courante (`aria-current="page"`), disabled | `--primary` |
-| **NavBar** | mobile : barre basse 4 onglets (Swipe, Mes likes, Amis, Profil) ; desktop : header | onglet actif (texte + soulignement, pas seulement la couleur) | `--bg-surface` |
+| **NavBar** | mobile : barre basse 5 onglets (Accueil, Découvrir, Mes likes, Amis, Profil) ; desktop : header | onglet actif (texte + soulignement, pas seulement la couleur) | `--bg-surface` |
 
 ## 4. États d'écran obligatoires
 | Écran | Chargement | Vide | Erreur (+ Réessayer) | Succès | Aucun résultat |
@@ -161,3 +162,6 @@ Ajouter aussi le lien du fichier Figma (en lecture) dans le `README.md`.
 **Desktop (à faire)** : mêmes blocs que le mobile, `Header / Desktop` en haut à la place de la NavBar, contenu centré `max-width: 1100px` ; Swipe : carte centrée (max 420 px) ; Mes likes : filtres sur une ligne + liste en 2 colonnes ; Profil : 4 StatCards sur une ligne, formulaire à droite.
 
 **Défauts connus des maquettes** : sur `05-likes-mobile`, la pagination est partiellement masquée par la barre de navigation (le contenu défile en réalité) ; sur `06-profil-mobile-succes`, le toast recouvre l'avatar (en code, le placer en bas au-dessus de la NavBar).
+
+### Composants T12 → T14
+`feed` / `hero` / `row` / `tile` (accueil), `genre-tile--0…5`, `banner` + `lines` (artiste, album, genre, recherche), `mini` (mini-lecteur au-dessus de la barre d'onglets), `wall` (mur de pochettes de la page publique), `stories` / `story--0…4` (Wrapped plein écran, sans navigation), `level`, `badge-card`, `compat`. Le mouvement est coupé avec `prefers-reduced-motion`. L'égaliseur du swipe est décoratif : il n'analyse pas le son.

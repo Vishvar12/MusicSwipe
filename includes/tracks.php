@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/deezer.php';
+require_once __DIR__ . '/taste.php';
+
 /**
  * Morceaux, swipes et playlist « Mes likes ».
  * Toutes les requêtes sont filtrées par l'utilisateur connecté (passé par l'appelant depuis la session).
@@ -37,32 +40,58 @@ function count_remaining_tracks(PDO $pdo, int $userId): int
 }
 
 /**
- * Prochains morceaux à proposer : jamais swipés, genres préférés en premier.
+ * Prochains morceaux à proposer : jamais swipés, genres préférés puis meilleure compatibilité.
+ * $only : un seul morceau précis (annulation du dernier swipe).
  */
-function get_next_tracks(PDO $pdo, int $userId, int $limit = 10): array
+function get_next_tracks(PDO $pdo, int $userId, int $limit = 10, int $only = 0): array
 {
     $stmt = $pdo->prepare(
-        'SELECT t.id, t.title, t.artist, t.cover_url, t.preview_url, g.name AS genre,
+        'SELECT t.id, t.title, t.artist, t.cover_url, t.genre_id, t.album, t.artist_id, t.album_id, g.name AS genre,
                 (ug.genre_id IS NOT NULL) AS preferred
          FROM tracks t
          JOIN genres g ON g.id = t.genre_id
          LEFT JOIN user_genres ug ON ug.genre_id = t.genre_id AND ug.user_id = :uid_pref
          WHERE NOT EXISTS (SELECT 1 FROM swipes s WHERE s.track_id = t.id AND s.user_id = :uid_swipe)
-         ORDER BY preferred DESC, t.id ASC
+           AND (:only1 = 0 OR t.id = :only2)
+         ORDER BY preferred DESC, RAND()
          LIMIT :lim'
     );
     $stmt->bindValue('uid_pref', $userId, PDO::PARAM_INT);
     $stmt->bindValue('uid_swipe', $userId, PDO::PARAM_INT);
-    $stmt->bindValue('lim', $limit, PDO::PARAM_INT);
+    $stmt->bindValue('only1', $only, PDO::PARAM_INT);
+    $stmt->bindValue('only2', $only, PDO::PARAM_INT);
+    $stmt->bindValue('lim', $limit * 4, PDO::PARAM_INT);
     $stmt->execute();
 
-    return array_map(static fn (array $row): array => [
+    $taste = get_taste($pdo, $userId);
+    $tracks = array_map(static fn (array $row): array => [
         'id'          => (int) $row['id'],
         'title'       => $row['title'],
         'artist'      => $row['artist'],
         'cover_url'   => $row['cover_url'],
-        'preview_url' => $row['preview_url'],
+        'preview_url' => preview_src($row),
+        'album'       => $row['album'],
+        'artist_id'   => (int) $row['artist_id'],
+        'album_id'    => (int) $row['album_id'],
         'genre'       => $row['genre'],
         'preferred'   => (bool) $row['preferred'],
+        'score'       => track_score($taste, (int) $row['genre_id'], $row['artist']),
     ], $stmt->fetchAll());
+    usort($tracks, static fn (array $a, array $b): int => [$b['preferred'], $b['score']] <=> [$a['preferred'], $a['score']]);
+    return array_slice($tracks, 0, $limit);
+}
+
+/**
+ * Ajoute un morceau à « Mes likes » ; un ancien « je passe » devient « j'aime ».
+ */
+function like_track(PDO $pdo, int $userId, int $trackId): void
+{
+    $pdo->beginTransaction();
+    $stmt = $pdo->prepare('INSERT IGNORE INTO playlist_tracks (playlist_id, track_id) VALUES (:pid, :tid)');
+    $stmt->execute(['pid' => get_user_playlist_id($pdo, $userId), 'tid' => $trackId]);
+    $stmt = $pdo->prepare(
+        "INSERT INTO swipes (user_id, track_id, action) VALUES (:uid, :tid, 'like') ON DUPLICATE KEY UPDATE action = 'like'"
+    );
+    $stmt->execute(['uid' => $userId, 'tid' => $trackId]);
+    $pdo->commit();
 }

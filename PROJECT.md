@@ -43,7 +43,7 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 - Bouton « Annuler le dernier swipe » (uniquement le dernier, dans la session courante).
 
 ### Could have — bonus, uniquement quand le MVP est 100 % fonctionnel et déployé
-- Alimentation du catalogue via l'API Deezer ou iTunes Search (gratuites, sans clé), avec mise en cache dans `tracks`.
+- ✅ Fait (T11) : alimentation du catalogue via l'API Deezer (gratuite, sans clé), avec mise en cache dans `tracks`.
 - Avatar de profil : photo envoyée depuis `profil.php` (réencodée, 512 px), initiale par défaut. **Fait.**
 
 ### Won't have (this time) — Hors périmètre, NE PAS IMPLÉMENTER
@@ -98,7 +98,7 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 ## 7. Arborescence des écrans
 | Route | Écran | Accès |
 |---|---|---|
-| `index.php` | Accueil / présentation | Public (redirige vers `swipe.php` si connecté) |
+| `index.php` | Accueil / présentation | Public (redirige vers `accueil.php` si connecté) |
 | `register.php` | Inscription | Public (redirige si connecté) |
 | `login.php` | Connexion | Public (redirige si connecté) |
 | `logout.php` | Déconnexion (POST + CSRF) → `index.php` | Privé |
@@ -156,7 +156,7 @@ En tant que visiteur, je veux créer un compte afin de sauvegarder mes découver
 
 ### US-02 — Connexion / déconnexion / pages protégées
 En tant qu'utilisateur, je veux me connecter et me déconnecter afin d'accéder à mon espace en sécurité.
-- **Nominal :** Étant donné un compte existant, quand je saisis les bons identifiants, alors je suis redirigé vers `swipe.php` (ou `onboarding.php` si je n'ai aucun genre).
+- **Nominal :** Étant donné un compte existant, quand je saisis les bons identifiants, alors je suis redirigé vers `accueil.php` (ou `onboarding.php` si je n'ai aucun genre).
 - **Email non confirmé :** Étant donné un compte non confirmé, quand je saisis les bons identifiants, alors la connexion est refusée et je peux demander un nouvel email.
 - **Mot de passe oublié :** Étant donné que je saisis mon email sur `forgot_password.php`, quand le compte existe, alors je reçois un lien à usage unique (1 h) ; la réponse affichée est la même si le compte n'existe pas.
 - **Erreur :** Étant donné un mauvais mot de passe, quand je valide, alors le message générique « Email ou mot de passe incorrect » s'affiche (sans préciser lequel).
@@ -214,8 +214,7 @@ En tant qu'utilisateur connecté, je veux modifier mon pseudo et mes genres pré
 - **Erreur :** Étant donné un pseudo vide ou aucun genre, alors le formulaire est refusé avec un message par champ.
 
 ## 10. Hypothèses et questions ouvertes
-- Catalogue MVP : 8 morceaux de test avec extraits SoundHelix (pas de vrais extraits 30 s). Ajouter au moins 20 morceaux couvrant les 10 genres avant la démo pour tester pagination et filtres.
-- Lecture limitée à 30 s côté JavaScript (les fichiers SoundHelix durent plusieurs minutes).
+- Catalogue (T11) : vrais titres Deezer (extraits officiels de 30 s). Les morceaux complets restent hors périmètre : aucune API gratuite et légale ne les fournit.
 - Hébergement : à choisir parmi les hébergeurs gratuits PHP 8 + MySQL (alwaysdata recommandé).
 
 ### US-11 — Amis et messages (T9)
@@ -228,3 +227,20 @@ En tant qu'utilisateur, je veux échanger un son par jour avec un ami pour faire
 - **Nominal :** quand nous nous envoyons tous les deux un son le même jour (heure de Paris), la flamme gagne 1 ; elle s'affiche à partir de 3 jours, avec des paliers à 3, 7, 30 et 100.
 - **Limite :** un jour manqué remet la flamme à 0, le record est conservé ; après 18 h, une journée incomplète affiche « Flamme en danger ».
 - **Protection :** le compteur et la date viennent du serveur ; un son doit faire partie de mes likes.
+
+### US-13 — Vraie musique (T11)
+- **Nominal :** les titres, artistes, albums, pochettes et extraits viennent de Deezer ; un lien d'extrait expiré est renouvelé automatiquement.
+- **Erreur :** si Deezer ne répond pas, le catalogue local reste utilisable.
+- **Données :** `tracks` gagne `deezer_id`, `artist_id`, `album`, `album_id`, `popularity` ; `api_cache` garde des réponses sans donnée personnelle.
+
+### US-14 — Swipe immersif (T12)
+- **Nominal :** super like (1 par jour), annulation, envoi à un ami, compatibilité calculée sur mes swipes, « C'est un match ! ».
+- **Vie privée :** un match n'apparaît qu'entre amis acceptés ayant **tous les deux** activé « Partager mes goûts » (désactivé par défaut, `users.share_taste`).
+
+### US-15 — Accueil et exploration (T13)
+- **Nominal :** `accueil.php` (mix du jour, tendances, artistes proches, likes des amis, genres), `artiste.php`, `album.php`, `genre.php`, `recherche.php`, mini-lecteur 30 s.
+- **Vie privée :** les likes des amis suivent la règle d'US-14.
+
+### US-16 — Wrapped, niveaux et compatibilité (T14)
+- **Nominal :** `wrapped.php` à partir de 3 likes dans l'année, image à télécharger ; XP, niveaux, badges et série de jours recalculés depuis l'activité, jamais stockés.
+- **Vie privée :** compatibilité entre amis selon la règle d'US-14, avec au moins 3 likes chacun.

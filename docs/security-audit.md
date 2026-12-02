@@ -58,3 +58,5 @@ Compte A et compte B créés pour l'audit, chacun dans sa propre session. A like
 - **HTTPS :** le cookie `Secure` et le chiffrement dépendent de l'hébergeur (actif sur alwaysdata, voir `docs/DEPLOY.md`) ; en local MAMP, la connexion est en HTTP.
 - **`.htaccess` :** les protections du §2 (point 3) supposent Apache avec `AllowOverride` actif (cas de MAMP et d'alwaysdata). À revérifier après déploiement.
 - **Messagerie (T9) :** messages non chiffrés de bout en bout (lisibles en base par l'administrateur) ; actualisation toutes les 3 s ; limites de 30 messages par minute (compte) et 20 codes par heure (session, contournable en se reconnectant).
+- **Deezer (T11) :** appels depuis le serveur, adresse fixe ; les termes recherchés par l'utilisateur sont transmis à Deezer, jamais son identité. Pochettes et extraits sont chargés par le navigateur depuis `*.dzcdn.net` (adresse IP visible par Deezer).
+- **Partage des goûts (T12–T14) :** désactivé par défaut ; matchs, likes d'amis et compatibilité exigent une amitié acceptée et l'accord des deux comptes (testé avec 3 comptes).

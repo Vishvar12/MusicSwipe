@@ -83,6 +83,7 @@
 
     // --- Écoute : un seul extrait à la fois, 30 s maximum ---------------------
     let playingRow = null;
+    const mini = $('[data-likes-mini]');
 
     const setPlaying = (row, playing) => {
         row.classList.toggle('is-playing', playing);
@@ -96,10 +97,13 @@
         if (playingRow) {
             setPlaying(playingRow, false);
             playingRow = null;
+            mini.hidden = true;
+            document.body.classList.remove('has-mini');
         }
     };
 
     audio.addEventListener('timeupdate', () => {
+        $('[data-mini-fill]').style.width = Math.min(100, (audio.currentTime / MAX_SECONDS) * 100) + '%';
         if (audio.currentTime >= MAX_SECONDS) {
             stopAudio();
         }
@@ -120,6 +124,11 @@
         stopAudio();
         playingRow = row;
         setPlaying(row, true);
+        mini.hidden = false;
+        document.body.classList.add('has-mini');
+        $('[data-mini-title]').textContent = row.dataset.title;
+        $('[data-mini-artist]').textContent = row.dataset.artist;
+        $('[data-mini-cover]').src = row.querySelector('[data-cover]').src;
         audio.src = row.dataset.preview;
         audio.play().catch((error) => {
             if (error.name !== 'AbortError' && playingRow === row) {
@@ -128,6 +137,17 @@
             }
         });
     };
+
+    const moveTo = (step) => {
+        const rows = [...list.querySelectorAll('[data-track-row]')];
+        const target = rows[rows.indexOf(playingRow) + step];
+        if (playingRow && target) {
+            togglePlay(target);
+        }
+    };
+    $('[data-mini-next]').addEventListener('click', () => moveTo(1));
+    $('[data-mini-prev]').addEventListener('click', () => moveTo(-1));
+    $('[data-mini-toggle]').addEventListener('click', stopAudio);
 
     // --- Note personnelle (Update) -------------------------------------------
     const renderNote = (row) => {

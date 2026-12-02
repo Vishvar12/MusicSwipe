@@ -23,6 +23,14 @@
     --border-subtle: rgba(163, 161, 191, 0.4);
     --veil: rgba(22, 21, 34, 0.75);
 
+    /* Tuiles de genre (accueil) */
+    --tile-0: #7a3f58;
+    --tile-1: #4b4a8f;
+    --tile-2: #2a5a65;
+    --tile-3: #6d417e;
+    --tile-4: #7a4f2d;
+    --tile-5: #3f6b4d;
+
     /* Typographie */
     --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --fs-sm: 14px;

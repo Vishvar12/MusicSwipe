@@ -16,10 +16,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 try {
+    session_write_close();
+    if (count_remaining_tracks($pdo, $userId) < 15) {
+        refill_catalog($pdo, $userId); // de nouveaux morceaux avant que la pile soit vide
+    }
     json_response([
         'ok'   => true,
         'data' => [
             'tracks'    => get_next_tracks($pdo, $userId),
+            'super'     => super_like_available($pdo, $userId),
+            'can_undo'  => isset($_SESSION['last_swipe']),
             'remaining' => count_remaining_tracks($pdo, $userId),
         ],
     ]);

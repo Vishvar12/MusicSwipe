@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/deezer.php';
 require __DIR__ . '/includes/likes.php';
 require __DIR__ . '/includes/genres.php';
 
@@ -137,7 +138,7 @@ require __DIR__ . '/includes/header.php';
                 ?>
                 <li class="track-row" data-track-row data-track-id="<?= $id ?>"
                     data-title="<?= e($like['title']) ?>" data-artist="<?= e($like['artist']) ?>"
-                    data-preview="<?= e($like['preview_url']) ?>" data-note="<?= e($note ?? '') ?>">
+                    data-preview="<?= e(preview_src($like)) ?>" data-note="<?= e($note ?? '') ?>">
                     <div class="track-row__top">
                         <span class="track-row__cover">
                             <?= icon('music', 24) ?>
@@ -228,6 +229,15 @@ require __DIR__ . '/includes/header.php';
         <span class="toast__icon toast__icon--success"><?= icon('check', 20) ?></span>
         <span class="toast__icon toast__icon--warning"><?= icon('alert', 20) ?></span>
         <span data-toast-text></span>
+    </div>
+
+    <div class="mini" data-likes-mini hidden>
+        <img class="mini__cover" data-mini-cover src="" alt="" width="48" height="48">
+        <div class="mini__text"><p class="tile__title" data-mini-title></p><p class="text-small text-secondary tile__title" data-mini-artist></p></div>
+        <button class="icon-btn" type="button" data-mini-prev aria-label="Précédent"><?= icon('chevronLeft', 20) ?></button>
+        <button class="mini__toggle" type="button" data-mini-toggle aria-label="Arrêter"><?= icon('pause', 20) ?></button>
+        <button class="icon-btn" type="button" data-mini-next aria-label="Suivant"><?= icon('chevronRight', 20) ?></button>
+        <span class="mini__bar" aria-hidden="true"><span data-mini-fill></span></span>
     </div>
 
     <audio data-audio preload="none"></audio>

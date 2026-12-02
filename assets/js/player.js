@@ -99,6 +99,18 @@
         }
     };
 
-    toggleButton.addEventListener('click', toggle);
-    window.MusicSwipePlayer = { load, stop, toggle };
+    // Lecture automatique des cartes suivantes : seulement après un premier appui sur « écouter »
+    let autoplay = false;
+    const userToggle = () => {
+        autoplay = root.dataset.state !== 'playing';
+        toggle();
+    };
+    const autoPlay = () => {
+        if (autoplay) {
+            play();
+        }
+    };
+
+    toggleButton.addEventListener('click', userToggle);
+    window.MusicSwipePlayer = { load, stop, toggle: userToggle, autoPlay };
 })();

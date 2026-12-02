@@ -94,7 +94,7 @@ function user_home(PDO $pdo, int $userId): string
 {
     $stmt = $pdo->prepare('SELECT COUNT(*) FROM user_genres WHERE user_id = :uid');
     $stmt->execute(['uid' => $userId]);
-    return (int) $stmt->fetchColumn() === 0 ? 'onboarding.php' : 'swipe.php';
+    return (int) $stmt->fetchColumn() === 0 ? 'onboarding.php' : 'accueil.php';
 }
 
 /**
