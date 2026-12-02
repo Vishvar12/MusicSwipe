@@ -24,14 +24,23 @@ try {
             $_SESSION['flash'] = 'Titre retiré';
             redirect('playlist.php?id=' . $id);
         }
+        $edit = 'playlist.php?id=' . $id . '&modifier=1';
+        if (($action === 'up' || $action === 'down') && move_in_playlist($pdo, $userId, $id, positive_int($_POST['track_id'] ?? null), $action === 'up' ? -1 : 1)) {
+            redirect($edit . '#titre-' . positive_int($_POST['track_id'] ?? null));
+        }
+        if ($action === 'cover' && set_playlist_cover($pdo, $userId, $id, positive_int($_POST['track_id'] ?? null))) {
+            $_SESSION['flash'] = 'Couverture modifiée';
+            redirect($edit);
+        }
         if ($action === 'rename') {
             $name = playlist_name($_POST['name'] ?? null);
-            if ($name !== null) {
-                rename_playlist($pdo, $userId, $id, $name);
-                $_SESSION['flash'] = 'Playlist renommée';
+            $description = playlist_description($_POST['description'] ?? '');
+            if ($name !== null && $description !== null) {
+                rename_playlist($pdo, $userId, $id, $name, $description);
+                $_SESSION['flash'] = 'Playlist enregistrée';
                 redirect('playlist.php?id=' . $id);
             }
-            $error = 'Le nom doit contenir entre 1 et ' . PLAYLIST_NAME_MAX . ' caractères.';
+            $error = 'Le nom doit contenir entre 1 et ' . PLAYLIST_NAME_MAX . ' caractères, la description ' . PLAYLIST_DESCRIPTION_MAX . ' au plus.';
         } else {
             http_response_code(404);
             $error = 'Cette action est impossible.';
@@ -39,12 +48,17 @@ try {
     }
     $tracks = $playlist === null ? [] : playlist_tracks($pdo, $userId, $id);
 } catch (PDOException $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     error_log('MusicSwipe playlist : ' . $e->getMessage());
     $loadError = true;
 }
 if ($playlist === null && !$loadError) {
     http_response_code(404);
 }
+$editing = ($_GET['modifier'] ?? '') === '1';
+$cover = array_values(array_filter($tracks, static fn (array $t): bool => (int) $t['id'] === (int) ($playlist['cover_track_id'] ?? 0)))[0] ?? null;
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
 
@@ -60,16 +74,35 @@ require __DIR__ . '/includes/header.php';
             : music_state('Playlist introuvable', "Elle n'existe pas ou n'est pas à toi.", 'playlists.php', 'Mes playlists', true) ?>
     <?php else: ?>
         <header class="banner">
-            <?= mosaic_html(array_map(static fn (array $t): string => small_cover((string) $t['cover']), array_slice(array_reverse($tracks), 0, 4))) ?>
+            <?= $cover !== null ? cover_html((string) $cover['cover']) : mosaic_html(array_map(static fn (array $t): string => small_cover((string) $t['cover']), array_slice(array_reverse($tracks), 0, 4))) ?>
             <div>
                 <p class="text-small hero__label">PLAYLIST PRIVÉE</p>
                 <h1 id="page-title"><?= e($playlist['name']) ?></h1>
+                <?php if ($playlist['description'] !== ''): ?><p><?= e($playlist['description']) ?></p><?php endif; ?>
                 <p class="text-secondary"><?= count($tracks) ?> titre<?= count($tracks) > 1 ? 's' : '' ?></p>
-                <?php if ($tracks): ?><button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button><?php endif; ?>
+                <?php if ($tracks): ?><button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button>
+                    <a class="btn btn--secondary" href="playlist.php?id=<?= $id ?><?= $editing ? '' : '&amp;modifier=1' ?>"><?= $editing ? 'Terminer' : 'Réorganiser' ?></a><?php endif; ?>
             </div>
         </header>
         <?php if ($flash !== null): ?><p class="alert alert--success" role="status"><?= icon('check', 20) ?><span><?= e($flash) ?></span></p><?php endif; ?>
-        <?php if ($tracks): ?>
+        <?php if ($tracks && $editing): ?>
+            <ol class="reorder">
+                <?php foreach ($tracks as $i => $track): $tid = (int) $track['id']; ?>
+                    <li id="titre-<?= $tid ?>"><?= cover_html(small_cover((string) $track['cover'])) ?>
+                        <div class="line__text"><p class="tile__title"><?= e($track['title']) ?></p><p class="text-small text-secondary tile__title"><?= e($track['artist']) ?></p></div>
+                        <form class="reorder__actions" method="post" action="playlist.php?id=<?= $id ?>">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="track_id" value="<?= $tid ?>">
+                            <button class="like-btn" type="submit" name="action" value="up" <?= $i === 0 ? 'disabled' : '' ?> aria-label="Monter <?= e($track['title']) ?>"><?= icon('up', 20) ?></button>
+                            <button class="like-btn" type="submit" name="action" value="down" <?= $i === count($tracks) - 1 ? 'disabled' : '' ?> aria-label="Descendre <?= e($track['title']) ?>"><?= icon('down', 20) ?></button>
+                            <button class="like-btn" type="submit" name="action" value="cover" <?= $cover !== null && (int) $cover['id'] === $tid ? 'disabled' : '' ?> aria-label="Choisir comme couverture : <?= e($track['title']) ?>"><?= icon('camera', 20) ?></button>
+                        </form></li>
+                <?php endforeach; ?>
+            </ol>
+            <?php if ($cover !== null): ?>
+                <form method="post" action="playlist.php?id=<?= $id ?>"><?= csrf_field() ?><input type="hidden" name="track_id" value="0"><button class="btn btn--ghost" type="submit" name="action" value="cover">Revenir à la mosaïque automatique</button></form>
+            <?php endif; ?>
+        <?php elseif ($tracks): ?>
             <ul class="lines" data-tracklist>
                 <?php foreach ($tracks as $i => $track): ?>
                     <?= track_line($track, $i + 1, '<form method="post" action="playlist.php?id=' . $id . '">' . csrf_field()
@@ -86,7 +119,8 @@ require __DIR__ . '/includes/header.php';
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="rename">
                 <?= form_field('name', 'Nom', 'text', $playlist['name'], $error, 'required maxlength="' . PLAYLIST_NAME_MAX . '" autocomplete="off"') ?>
-                <button class="btn btn--primary" type="submit">Renommer</button>
+                <?= form_field('description', 'Description (facultative)', 'text', $playlist['description'], null, 'maxlength="' . PLAYLIST_DESCRIPTION_MAX . '" autocomplete="off"') ?>
+                <button class="btn btn--primary" type="submit">Enregistrer</button>
             </form>
             <button class="btn btn--ghost" type="button" data-playlist-delete><?= icon('trash', 18) ?><span>Supprimer la playlist</span></button>
         </details>

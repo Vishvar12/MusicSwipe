@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/listens.php';
+require_once __DIR__ . '/includes/library.php';
 
 $userId = require_login();
 $loadError = false;
@@ -32,6 +32,7 @@ require __DIR__ . '/includes/header.php';
 ?>
 <section class="feed" aria-labelledby="page-title" data-music>
     <h1 id="page-title">Écoutés récemment</h1>
+    <?= library_tabs('historique') ?>
     <?php if ($flash !== null): ?><p class="alert alert--success" role="status"><?= icon('check', 20) ?><span><?= e($flash) ?></span></p><?php endif; ?>
     <?php if ($loadError): ?>
         <?= music_state("Impossible de charger l'historique", 'Vérifie ta connexion puis réessaie.', 'historique.php', 'Réessayer', true) ?>

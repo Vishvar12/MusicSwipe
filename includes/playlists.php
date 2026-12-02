@@ -7,6 +7,7 @@ require_once __DIR__ . '/music.php';
  * Playlists privées : chaque requête filtre par user_id.
  */
 const PLAYLIST_NAME_MAX = 60;
+const PLAYLIST_DESCRIPTION_MAX = 200;
 const PLAYLISTS_MAX = 50;
 const PLAYLIST_TRACKS_MAX = 300;
 
@@ -20,14 +21,16 @@ function playlist_name(mixed $value): ?string
 function list_playlists(PDO $pdo, int $userId): array
 {
     $stmt = $pdo->prepare(
-        'SELECT p.id, p.name, COUNT(pt.track_id) AS total FROM custom_playlists p
+        'SELECT p.id, p.name, MAX(c.cover_url) AS cover, COUNT(pt.track_id) AS total FROM custom_playlists p
          LEFT JOIN custom_playlist_tracks pt ON pt.playlist_id = p.id
+         LEFT JOIN tracks c ON c.id = p.cover_track_id
          WHERE p.user_id = :uid GROUP BY p.id, p.name ORDER BY p.id DESC'
     );
     $stmt->execute(['uid' => $userId]);
     $playlists = [];
     foreach ($stmt->fetchAll() as $row) {
-        $playlists[(int) $row['id']] = ['id' => (int) $row['id'], 'name' => $row['name'], 'total' => (int) $row['total'], 'covers' => []];
+        $playlists[(int) $row['id']] = ['id' => (int) $row['id'], 'name' => $row['name'], 'total' => (int) $row['total'],
+            'chosen' => $row['cover'] !== null, 'covers' => $row['cover'] !== null ? [small_cover($row['cover'])] : []];
     }
     // Mosaïque : les 4 dernières pochettes
     $stmt = $pdo->prepare(
@@ -38,7 +41,7 @@ function list_playlists(PDO $pdo, int $userId): array
     $stmt->execute(['uid' => $userId]);
     foreach ($stmt->fetchAll() as $row) {
         $id = (int) $row['playlist_id'];
-        if (count($playlists[$id]['covers']) < 4) {
+        if (!$playlists[$id]['chosen'] && count($playlists[$id]['covers']) < 4) {
             $playlists[$id]['covers'][] = small_cover($row['cover_url']);
         }
     }
@@ -47,7 +50,7 @@ function list_playlists(PDO $pdo, int $userId): array
 
 function get_playlist(PDO $pdo, int $userId, int $id): ?array
 {
-    $stmt = $pdo->prepare('SELECT id, name FROM custom_playlists WHERE id = :id AND user_id = :uid');
+    $stmt = $pdo->prepare('SELECT id, name, description, cover_track_id FROM custom_playlists WHERE id = :id AND user_id = :uid');
     $stmt->execute(['id' => $id, 'uid' => $userId]);
     return $stmt->fetch() ?: null;
 }
@@ -65,10 +68,10 @@ function create_playlist(PDO $pdo, int $userId, string $name): ?int
     return (int) $pdo->lastInsertId();
 }
 
-function rename_playlist(PDO $pdo, int $userId, int $id, string $name): void
+function rename_playlist(PDO $pdo, int $userId, int $id, string $name, string $description): void
 {
-    $stmt = $pdo->prepare('UPDATE custom_playlists SET name = :name WHERE id = :id AND user_id = :uid');
-    $stmt->execute(['name' => $name, 'id' => $id, 'uid' => $userId]);
+    $stmt = $pdo->prepare('UPDATE custom_playlists SET name = :name, description = :description WHERE id = :id AND user_id = :uid');
+    $stmt->execute(['name' => $name, 'description' => $description, 'id' => $id, 'uid' => $userId]);
 }
 
 function delete_playlist(PDO $pdo, int $userId, int $id): int
@@ -85,13 +88,20 @@ function remove_from_playlist(PDO $pdo, int $userId, int $id, int $trackId): int
          WHERE p.id = :id AND p.user_id = :uid AND pt.track_id = :tid'
     );
     $stmt->execute(['id' => $id, 'uid' => $userId, 'tid' => $trackId]);
-    return $stmt->rowCount();
+    $removed = $stmt->rowCount();
+    // Titre retiré : il ne peut plus servir de couverture
+    $stmt = $pdo->prepare('UPDATE custom_playlists SET cover_track_id = NULL WHERE id = :id AND user_id = :uid AND cover_track_id = :tid');
+    $stmt->execute(['id' => $id, 'uid' => $userId, 'tid' => $trackId]);
+    return $removed;
 }
 
 function add_to_playlist(PDO $pdo, int $playlistId, int $trackId): bool
 {
-    $stmt = $pdo->prepare('INSERT IGNORE INTO custom_playlist_tracks (playlist_id, track_id) VALUES (:pid, :tid)');
-    $stmt->execute(['pid' => $playlistId, 'tid' => $trackId]);
+    $stmt = $pdo->prepare('SELECT COALESCE(MAX(position), 0) + 1 FROM custom_playlist_tracks WHERE playlist_id = :pid');
+    $stmt->execute(['pid' => $playlistId]);
+    $position = (int) $stmt->fetchColumn();
+    $stmt = $pdo->prepare('INSERT IGNORE INTO custom_playlist_tracks (playlist_id, track_id, position) VALUES (:pid, :tid, :pos)');
+    $stmt->execute(['pid' => $playlistId, 'tid' => $trackId, 'pos' => $position]);
     return $stmt->rowCount() > 0;
 }
 
@@ -99,8 +109,54 @@ function playlist_tracks(PDO $pdo, int $userId, int $id): array
 {
     return fetch_tracks($pdo, $userId,
         'SELECT ' . MUSIC_COLUMNS . ' FROM custom_playlist_tracks pt JOIN custom_playlists p ON p.id = pt.playlist_id
-         JOIN tracks t ON t.id = pt.track_id WHERE p.id = :id AND p.user_id = :owner ORDER BY pt.added_at, t.id',
+         JOIN tracks t ON t.id = pt.track_id WHERE p.id = :id AND p.user_id = :owner ORDER BY pt.position, pt.added_at, t.id',
         ['id' => $id, 'owner' => $userId]);
+}
+
+/** Description valide (200 caractères au plus), ou null. */
+function playlist_description(mixed $value): ?string
+{
+    $text = is_string($value) && mb_check_encoding($value, 'UTF-8') ? trim($value) : null;
+    return $text !== null && mb_strlen($text) <= PLAYLIST_DESCRIPTION_MAX ? $text : null;
+}
+
+/** Monte (-1) ou descend (+1) un titre de ma playlist ; faux s'il n'y est pas ou s'il est déjà au bord. */
+function move_in_playlist(PDO $pdo, int $userId, int $id, int $trackId, int $step): bool
+{
+    $pdo->beginTransaction();
+    $stmt = $pdo->prepare(
+        'SELECT pt.track_id FROM custom_playlist_tracks pt JOIN custom_playlists p ON p.id = pt.playlist_id
+         WHERE p.id = :id AND p.user_id = :uid ORDER BY pt.position, pt.added_at, pt.track_id FOR UPDATE'
+    );
+    $stmt->execute(['id' => $id, 'uid' => $userId]);
+    $order = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+    $from = array_search($trackId, $order, true);
+    if ($from === false || !isset($order[$from + $step])) {
+        $pdo->rollBack();
+        return false;
+    }
+    [$order[$from], $order[$from + $step]] = [$order[$from + $step], $order[$from]];
+    $stmt = $pdo->prepare('UPDATE custom_playlist_tracks SET position = :pos WHERE playlist_id = :id AND track_id = :tid');
+    foreach ($order as $i => $track) {
+        $stmt->execute(['pos' => $i + 1, 'id' => $id, 'tid' => $track]);
+    }
+    $pdo->commit();
+    return true;
+}
+
+/** Couverture : un titre de ma playlist, ou 0 pour la mosaïque automatique. */
+function set_playlist_cover(PDO $pdo, int $userId, int $id, int $trackId): bool
+{
+    if ($trackId > 0) {
+        $stmt = $pdo->prepare('SELECT 1 FROM custom_playlist_tracks WHERE playlist_id = :id AND track_id = :tid');
+        $stmt->execute(['id' => $id, 'tid' => $trackId]);
+        if (!$stmt->fetchColumn()) {
+            return false;
+        }
+    }
+    $stmt = $pdo->prepare('UPDATE custom_playlists SET cover_track_id = :tid WHERE id = :id AND user_id = :uid');
+    $stmt->execute(['tid' => $trackId > 0 ? $trackId : null, 'id' => $id, 'uid' => $userId]);
+    return true;
 }
 
 function mosaic_html(array $covers): string

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/playlists.php';
+require_once __DIR__ . '/includes/library.php';
 
 $userId = require_login();
 $error = null;
@@ -45,10 +45,7 @@ require __DIR__ . '/includes/header.php';
 ?>
 <section class="feed" aria-labelledby="page-title">
     <h1 id="page-title">Mes playlists</h1>
-    <nav class="tabs" aria-label="Ma musique">
-        <a class="tabs__item" href="likes.php">Mes likes</a>
-        <a class="tabs__item" href="playlists.php" aria-current="page">Mes playlists</a>
-    </nav>
+    <?= library_tabs('playlists') ?>
     <?php if ($flash !== null): ?><p class="alert alert--success" role="status"><?= icon('check', 20) ?><span><?= e($flash) ?></span></p><?php endif; ?>
     <form class="form playlist-form" method="post" action="playlists.php" data-loading-text="Création…">
         <?= csrf_field() ?>
