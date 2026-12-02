@@ -138,7 +138,9 @@ require __DIR__ . '/includes/header.php';
                     <?php foreach ($friends as $row):
                         $unread = (int) $row['unread'];
                         $preview = $row['last_id'] === null ? 'Dites-vous bonjour !'
-                            : ((int) $row['last_sender'] === $userId ? 'Toi : ' : '') . $row['last_body'];
+                            : ((int) $row['last_sender'] === $userId ? 'Toi : ' : '') . ($row['last_track'] !== null ? '♪ ' . $row['last_track'] : ($row['last_body'] ?? '♪ Son indisponible'));
+                        $streak = streak_view($row['last_day'] === null && $row['low_day'] === null && $row['high_day'] === null ? null : $row,
+                            (int) $row['user_low'] === $userId);
                         ?>
                         <li>
                             <a class="friend-row friend-row--link<?= $unread > 0 ? ' is-unread' : '' ?>" href="chat.php?id=<?= (int) $row['id'] ?>">
@@ -146,7 +148,15 @@ require __DIR__ . '/includes/header.php';
                                 <span class="friend-row__text">
                                     <span class="friend-row__name"><?= e($row['pseudo']) ?></span>
                                     <span class="friend-row__preview text-small"><?= e($preview) ?></span>
+                                    <?php if ($streak['danger']): ?>
+                                        <span class="flame-hint flame-hint--danger text-small">⏳ Flamme en danger</span>
+                                    <?php elseif ($streak['their_today'] && !$streak['mine_today']): ?>
+                                        <span class="flame-hint text-small">♪ À toi d'envoyer un son !</span>
+                                    <?php endif; ?>
                                 </span>
+                                <?php if ($streak['visible']): ?>
+                                    <span class="flame<?= $streak['danger'] ? ' flame--danger' : '' ?>"><span aria-hidden="true"><?= $streak['danger'] ? '⏳' : '🔥' ?></span> <?= $streak['count'] ?><span class="visually-hidden"> jours de flamme</span></span>
+                                <?php endif; ?>
                                 <?php if ($unread > 0): ?>
                                     <span class="count-badge"><?= $unread > 99 ? '99+' : $unread ?><span class="visually-hidden"> non lus</span></span>
                                 <?php endif; ?>

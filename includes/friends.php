@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/avatar.php';
+require_once __DIR__ . '/streaks.php';
 
 /**
  * Amis et messages. $userId vient toujours de la session ; chaque requête vérifie
@@ -79,13 +80,16 @@ function get_friendship(PDO $pdo, int $userId, int $friendshipId, bool $lock = f
 function list_friendships(PDO $pdo, int $userId): array
 {
     $stmt = $pdo->prepare(
-        'SELECT f.id, f.status, f.requested_by, f.blocked_by, f.created_at, u.pseudo, u.avatar_url,
+        'SELECT f.id, f.status, f.requested_by, f.blocked_by, f.created_at, f.user_low, u.pseudo, u.avatar_url,
+                s.count, s.best, s.last_day, s.low_day, s.high_day, mt.title AS last_track,
                 m.body AS last_body, m.sender_id AS last_sender, m.created_at AS last_at, m.id AS last_id,
                 (SELECT COUNT(*) FROM messages n
                  WHERE n.friendship_id = f.id AND n.sender_id <> :uid1 AND n.read_at IS NULL) AS unread
          FROM friendships f
          JOIN users u ON u.id = IF(f.user_low = :uid2, f.user_high, f.user_low)
          LEFT JOIN messages m ON m.id = (SELECT MAX(x.id) FROM messages x WHERE x.friendship_id = f.id)
+         LEFT JOIN tracks mt ON mt.id = m.track_id
+         LEFT JOIN streaks s ON s.friendship_id = f.id
          WHERE f.user_low = :uid3 OR f.user_high = :uid4
          ORDER BY COALESCE(m.created_at, f.created_at) DESC, f.id DESC'
     );
@@ -206,10 +210,14 @@ function list_messages(PDO $pdo, int $userId, int $friendshipId, int $after = 0,
     $condition = $after > 0 ? 'AND m.id > :ref' : ($before > 0 ? 'AND m.id < :ref' : '');
     $order = $after > 0 ? 'ASC' : 'DESC';
     $stmt = $pdo->prepare(
-        'SELECT m.id, m.sender_id, m.body, m.created_at FROM messages m
+        'SELECT m.id, m.sender_id, m.body, m.created_at, t.title, t.artist, t.cover_url, t.preview_url,
+                EXISTS (SELECT 1 FROM playlist_tracks pt JOIN playlists p ON p.id = pt.playlist_id
+                        WHERE p.user_id = :uid AND pt.track_id = m.track_id) AS liked
+         FROM messages m
+         LEFT JOIN tracks t ON t.id = m.track_id
          WHERE m.friendship_id = :fid ' . $condition . ' ORDER BY m.id ' . $order . ' LIMIT ' . MESSAGES_PAGE
     );
-    $params = ['fid' => $friendshipId];
+    $params = ['fid' => $friendshipId, 'uid' => $userId];
     if ($condition !== '') {
         $params['ref'] = $after > 0 ? $after : $before;
     }
@@ -222,6 +230,13 @@ function list_messages(PDO $pdo, int $userId, int $friendshipId, int $after = 0,
         'id'   => (int) $row['id'],
         'mine' => (int) $row['sender_id'] === $userId,
         'body' => $row['body'],
+        'track' => $row['title'] === null ? null : [
+            'title'   => $row['title'],
+            'artist'  => $row['artist'],
+            'cover'   => $row['cover_url'],
+            'preview' => $row['preview_url'],
+            'liked'   => (bool) $row['liked'],
+        ],
         'time' => substr((string) $row['created_at'], 11, 5),
         'day'  => substr((string) $row['created_at'], 0, 10),
     ], $rows);
@@ -260,5 +275,5 @@ function positive_int(mixed $value): int
 
 function friends_state(array $friendships): string
 {
-    return hash('sha256', (string) json_encode($friendships));
+    return hash('sha256', (string) json_encode([$friendships, paris_now()->format('Y-m-d') . (paris_now()->format('G') >= STREAK_DANGER_HOUR ? 'soir' : '')]));
 }

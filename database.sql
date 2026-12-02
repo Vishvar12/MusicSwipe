@@ -337,13 +337,28 @@ CREATE TABLE `messages` (
   `friendship_id` int UNSIGNED NOT NULL,
   `sender_id` int UNSIGNED NOT NULL,
   `body` varchar(500) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `track_id` int UNSIGNED DEFAULT NULL,
   `created_at` datetime NOT NULL,
   `read_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_messages_thread` (`friendship_id`,`id`),
   KEY `idx_messages_sender` (`sender_id`,`created_at`),
+  KEY `idx_messages_track` (`track_id`),
+  CONSTRAINT `fk_messages_track` FOREIGN KEY (`track_id`) REFERENCES `tracks` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_messages_friendship` FOREIGN KEY (`friendship_id`) REFERENCES `friendships` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_messages_sender` FOREIGN KEY (`sender_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- low_day / high_day : dernier jour (heure de Paris) où chaque ami a envoyé un son
+CREATE TABLE `streaks` (
+  `friendship_id` int UNSIGNED NOT NULL,
+  `count` int UNSIGNED NOT NULL DEFAULT 0,
+  `best` int UNSIGNED NOT NULL DEFAULT 0,
+  `last_day` date DEFAULT NULL,
+  `low_day` date DEFAULT NULL,
+  `high_day` date DEFAULT NULL,
+  PRIMARY KEY (`friendship_id`),
+  CONSTRAINT `fk_streaks_friendship` FOREIGN KEY (`friendship_id`) REFERENCES `friendships` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 COMMIT;
 

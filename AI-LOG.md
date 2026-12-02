@@ -153,4 +153,10 @@
 - **Outil :** Claude Code (plan validé) — **Branche :** `feature/friends-chat`
 - **Écart de périmètre validé :** le social était dans « Won't have » ; `PROJECT.md` et `AGENTS.md` mis à jour à la demande de l'étudiant.
 - **Résultat :** `amis.php`, `chat.php`, 3 endpoints, migration 004, 4e onglet avec pastille.
-- **Vérification :** 49 contrôles à 3 comptes (C ne peut ni lire, ni écrire, ni agir sur la conversation A–B ; CSRF, XSS, limites, blocage, retrait).
+- **Vérification :** 51 contrôles à 3 comptes (C ne peut ni lire, ni écrire, ni agir sur la conversation A–B ; CSRF, XSS, limites, blocage, retrait).
+
+## 2026-12-02 — Ticket T10 — Sons du jour et flammes
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/flames`
+- **Résultat :** envoi d'un son depuis « Mes likes », lecteur 30 s, ajout aux likes, flammes, paliers, animation ; migration 005 ; PHP et MySQL réglés sur l'heure de Paris.
+- **Vérification :** 34 contrôles (jour manqué, changement de jour et d'heure d'été, 18 h, un seul point par jour, compte C refusé, CSRF) ; rendu 390 et 1440 px, console sans erreur.
+- **Décision :** branches à relire ; rien n'est fusionné dans `main`.

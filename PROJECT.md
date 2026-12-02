@@ -79,7 +79,8 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 | `users` | Compte utilisateur | `id`, `email` (unique), `password_hash`, `pseudo`, `avatar_url` (nullable), `created_at`, `email_verified_at` (nullable), `session_version`, `friend_code` (unique) | 1 user → 1 playlist, N swipes, N genres |
 | `email_tokens` | Liens envoyés par email | `id`, `user_id`, `purpose` (`verify`/`reset`), `token_hash` (SHA-256, unique), `created_at`, `expires_at`, `used_at` | FK → `users` (CASCADE) |
 | `friendships` | Relation entre deux comptes | `id`, `user_low`, `user_high`, `requested_by`, `status`, `blocked_by`, `created_at` | UNIQUE (`user_low`, `user_high`) ; FK → `users` (CASCADE) |
-| `messages` | Messages d'une conversation | `id`, `friendship_id`, `sender_id`, `body`, `created_at`, `read_at` | FK → `friendships`, `users` (CASCADE) |
+| `messages` | Messages d'une conversation | `id`, `friendship_id`, `sender_id`, `body`, `track_id` (nullable), `created_at`, `read_at` | FK → `friendships`, `users` (CASCADE) |
+| `streaks` | Flamme de deux amis | `friendship_id` (PK), `count`, `best`, `last_day`, `low_day`, `high_day` | FK → `friendships` (CASCADE) |
 | `genres` | Catalogue des genres (10 en base) | `id`, `name` (unique) | — |
 | `user_genres` | Genres préférés (N-N) | `user_id`, `genre_id` (PK composite) | FK → `users`, `genres` (CASCADE) |
 | `tracks` | Catalogue de morceaux | `id`, `title`, `artist`, `cover_url`, `preview_url`, `genre_id`, `created_at` | FK → `genres` (RESTRICT) |
@@ -221,3 +222,9 @@ En tant qu'utilisateur connecté, je veux modifier mon pseudo et mes genres pré
 En tant qu'utilisateur, je veux ajouter un ami et discuter avec lui.
 - **Nominal :** quand je saisis le code d'un ami et qu'il accepte, nous pouvons nous écrire (500 caractères maximum).
 - **Protection :** un tiers ne peut ni lire ni écrire dans ma conversation (404) ; un compte bloqué ne peut plus me joindre.
+
+### US-12 — Sons du jour et flammes (T10)
+En tant qu'utilisateur, je veux échanger un son par jour avec un ami pour faire grandir notre flamme.
+- **Nominal :** quand nous nous envoyons tous les deux un son le même jour (heure de Paris), la flamme gagne 1 ; elle s'affiche à partir de 3 jours, avec des paliers à 3, 7, 30 et 100.
+- **Limite :** un jour manqué remet la flamme à 0, le record est conservé ; après 18 h, une journée incomplète affiche « Flamme en danger ».
+- **Protection :** le compteur et la date viennent du serveur ; un son doit faire partie de mes likes.
