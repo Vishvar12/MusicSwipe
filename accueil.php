@@ -30,17 +30,13 @@ $tiles = static fn (array $items, callable $render): string => implode('', array
 
 $pageTitle = 'Accueil';
 $activeNav = 'accueil';
-$pageScripts = ['assets/js/miniplayer.js'];
+$pageScripts = MUSIC_SCRIPTS;
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="feed" aria-labelledby="page-title" data-music>
     <header class="feed__header">
         <h1 id="page-title"><?= e(greeting()) ?> <?= e((string) ($_SESSION['pseudo'] ?? '')) ?></h1>
-        <form class="feed__search" method="get" action="recherche.php" role="search">
-            <label class="visually-hidden" for="f-q">Rechercher un titre, un artiste, un album</label>
-            <input class="field__input" id="f-q" type="search" name="q" maxlength="100" required placeholder="Titre, artiste, album…">
-            <button class="btn btn--primary" type="submit" aria-label="Rechercher"><?= icon('search', 20) ?></button>
-        </form>
+        <?= search_form() ?>
     </header>
 
     <?php if ($loadError): ?>

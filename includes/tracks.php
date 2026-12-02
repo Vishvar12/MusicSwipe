@@ -40,6 +40,19 @@ function count_remaining_tracks(PDO $pdo, int $userId): int
 }
 
 /**
+ * Nombre de morceaux jamais swipés dans les genres préférés.
+ */
+function count_preferred_remaining(PDO $pdo, int $userId): int
+{
+    $stmt = $pdo->prepare(
+        'SELECT COUNT(*) FROM tracks t JOIN user_genres ug ON ug.genre_id = t.genre_id AND ug.user_id = :u1
+         WHERE NOT EXISTS (SELECT 1 FROM swipes s WHERE s.track_id = t.id AND s.user_id = :u2)'
+    );
+    $stmt->execute(['u1' => $userId, 'u2' => $userId]);
+    return (int) $stmt->fetchColumn();
+}
+
+/**
  * Prochains morceaux à proposer : jamais swipés, genres préférés puis meilleure compatibilité.
  * $only : un seul morceau précis (annulation du dernier swipe).
  */

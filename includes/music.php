@@ -8,6 +8,9 @@ require_once __DIR__ . '/friends.php';
  * Accueil, artistes, albums, genres et recherche.
  * Un morceau affiché a toujours la forme : id?, deezer_id, title, artist, artist_id, album, album_id, cover, liked.
  */
+const MUSIC_SCRIPTS = ['assets/js/miniplayer.js', 'assets/js/more.js', 'assets/js/suggest.js'];
+const SEARCH_TYPES = ['titres' => 'Titres', 'artistes' => 'Artistes', 'albums' => 'Albums', 'playlists' => 'Playlists'];
+const PAGE_SIZE = 50;
 const MUSIC_COLUMNS = 't.id, t.deezer_id, t.title, t.artist, t.artist_id, t.album, t.album_id, t.cover_url AS cover';
 
 function fetch_tracks(PDO $pdo, int $userId, string $sql, array $params): array
@@ -199,13 +202,13 @@ function music_row(string $title, string $items): string
     return $items === '' ? '' : '<section class="row"><h2 class="subtitle">' . e($title) . '</h2><ul class="row__list" data-tracklist tabindex="0" aria-label="' . e($title) . '">' . $items . '</ul></section>';
 }
 
-function music_lines(array $tracks): string
+function music_lines(array $tracks, int $offset = 0): string
 {
     $html = '';
     foreach ($tracks as $i => $track) {
-        $html .= track_line($track, $i + 1);
+        $html .= track_line($track, $offset + $i + 1);
     }
-    return '<ul class="lines" data-tracklist>' . $html . '</ul>';
+    return '<ul class="lines" data-tracklist data-more-list>' . $html . '</ul>';
 }
 
 /** Bloc d'état (vide ou erreur) des pages musique. */
@@ -214,4 +217,31 @@ function music_state(string $title, string $text, string $href, string $label, b
     return '<div class="state-block" role="' . ($error ? 'alert' : 'status') . '"><span class="state-block__icon' . ($error ? ' state-block__icon--error' : '') . '">'
         . icon($error ? 'alert' : 'music', 32) . '</span><h2 class="subtitle">' . e($title) . '</h2><p class="text-secondary">' . e($text) . '</p>'
         . '<a class="btn btn--secondary" href="' . e($href) . '">' . e($label) . '</a></div>';
+}
+
+/** Carte d'un album ou d'une playlist Deezer. */
+function album_tile(string $href, string $title, string $image, string $detail): string
+{
+    return '<li class="tile"><a class="album-tile" href="' . e($href) . '">' . cover_html($image)
+        . '<span class="tile__title">' . e($title) . '</span><span class="text-small text-secondary tile__title">' . e($detail) . '</span></a></li>';
+}
+
+function tile_grid(string $items): string
+{
+    return '<ul class="tile-grid" data-more-list>' . $items . '</ul>';
+}
+
+function more_link(string $page, array $query, int $next): string
+{
+    return '<a class="btn btn--secondary more" data-more href="' . e($page . '?' . http_build_query($query + ['page' => $next])) . '">Voir plus</a>';
+}
+
+/** Champ de recherche avec suggestions. */
+function search_form(string $q = ''): string
+{
+    return '<form class="feed__search" method="get" action="recherche.php" role="search" data-suggest>'
+        . '<label class="visually-hidden" for="f-q">Rechercher un titre, un artiste, un album</label>'
+        . '<input class="field__input" id="f-q" type="search" name="q" value="' . e($q) . '" maxlength="100" required autocomplete="off" placeholder="Titre, artiste, album…">'
+        . '<button class="btn btn--primary" type="submit" aria-label="Rechercher">' . icon('search', 20) . '</button>'
+        . '<ul class="suggest" data-suggest-list hidden></ul></form>';
 }

@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 try {
     session_write_close();
-    if (count_remaining_tracks($pdo, $userId) < 15) {
+    if (count_preferred_remaining($pdo, $userId) < 30) {
         refill_catalog($pdo, $userId); // de nouveaux morceaux avant que la pile soit vide
     }
     json_response([

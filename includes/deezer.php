@@ -175,21 +175,22 @@ function fresh_preview(PDO $pdo, int $deezerId): ?string
 
 /**
  * Recharge la pile quand elle se vide : titres d'artistes proches de ceux des genres préférés.
- * Une fois par heure et par utilisateur au maximum.
+ * Au maximum une fois toutes les 10 minutes et par utilisateur.
  */
 function refill_catalog(PDO $pdo, int $userId): void
 {
     $stmt = $pdo->prepare('INSERT IGNORE INTO api_cache (cache_key, payload, expires_at) VALUES (:k, \'1\', NOW() + INTERVAL 1 DAY)');
-    $stmt->execute(['k' => hash('sha256', 'refill:' . $userId . ':' . date('YmdH'))]);
+    $stmt->execute(['k' => hash('sha256', 'refill:' . $userId . ':' . substr(date('YmdHi'), 0, 11))]);
     if ($stmt->rowCount() === 0) {
         return;
     }
     $stmt = $pdo->prepare(
-        'SELECT t.artist_id, t.genre_id FROM tracks t
+        "SELECT t.artist_id, t.genre_id FROM tracks t
          JOIN user_genres ug ON ug.genre_id = t.genre_id AND ug.user_id = :uid
-         WHERE t.artist_id IS NOT NULL GROUP BY t.artist_id, t.genre_id ORDER BY RAND() LIMIT 3'
+         LEFT JOIN swipes s ON s.track_id = t.id AND s.user_id = :uid2 AND s.action = 'like'
+         WHERE t.artist_id IS NOT NULL GROUP BY t.artist_id, t.genre_id ORDER BY (COUNT(s.id) > 0) DESC, RAND() LIMIT 4"
     );
-    $stmt->execute(['uid' => $userId]);
+    $stmt->execute(['uid' => $userId, 'uid2' => $userId]);
     foreach ($stmt->fetchAll() as $seed) {
         $related = deezer_cached($pdo, 'artist/' . (int) $seed['artist_id'] . '/related', ['limit' => 10], 604800);
         $artists = $related['data'] ?? [];
