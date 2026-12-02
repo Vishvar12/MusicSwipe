@@ -10,6 +10,7 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/deezer.php';
 require_once __DIR__ . '/../includes/friends.php';
 require_once __DIR__ . '/../includes/tracks.php';
+require_once __DIR__ . '/../includes/challenge.php';
 
 $userId = require_login();
 
@@ -34,7 +35,7 @@ try {
         json_response(['ok' => false, 'error' => 'Ce morceau est introuvable.'], 404);
     }
     like_track($pdo, $userId, $trackId);
-    json_response(['ok' => true, 'data' => ['track_id' => $trackId, 'liked' => true]]);
+    json_response(['ok' => true, 'data' => ['track_id' => $trackId, 'liked' => true, 'challenge' => challenge_just_won($pdo, $userId)]]);
 } catch (PDOException $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();

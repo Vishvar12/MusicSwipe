@@ -1,0 +1,93 @@
+// Playlists privées : ajouter un morceau (bouton +), confirmer une suppression. Textes insérés avec textContent.
+(() => {
+    const deleteDialog = document.querySelector('[data-playlist-dialog]');
+    document.querySelector('[data-playlist-delete]')?.addEventListener('click', () => deleteDialog.showModal());
+    document.querySelector('[data-playlist-cancel]')?.addEventListener('click', () => deleteDialog.close());
+
+    const dialog = document.querySelector('[data-add-dialog]');
+    if (!dialog) {
+        return;
+    }
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+    const $ = (selector) => dialog.querySelector(selector);
+    const state = $('[data-add-state]');
+    const list = $('[data-add-list]');
+    const form = $('[data-add-form]');
+    let track = null;
+    let busy = false;
+
+    const api = async (body) => {
+        const options = body ? {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+            body: JSON.stringify(body),
+        } : { headers: { Accept: 'application/json' } };
+        let response;
+        let payload;
+        try {
+            response = await fetch('api/playlists.php', options);
+            if (response.status === 401) {
+                window.location.href = 'login.php';
+            }
+            payload = await response.json();
+        } catch {
+            throw new Error('Vérifie ta connexion puis réessaie.');
+        }
+        if (!payload.ok) {
+            throw new Error(payload.error);
+        }
+        return payload.data;
+    };
+
+    const add = async (target) => {
+        if (busy) {
+            return;
+        }
+        busy = true;
+        state.textContent = 'Ajout…';
+        try {
+            const data = await api({ ...target, ...track });
+            state.textContent = data.added ? `Ajouté à « ${data.name} »` : `Déjà dans « ${data.name} »`;
+            form.reset();
+            setTimeout(() => dialog.close(), 900);
+        } catch (error) {
+            state.textContent = error.message;
+        }
+        busy = false;
+    };
+
+    const open = async (button) => {
+        track = button.dataset.track ? { track_id: Number(button.dataset.track) } : { deezer_id: Number(button.dataset.deezer) };
+        list.replaceChildren();
+        state.textContent = 'Chargement…';
+        dialog.showModal();
+        try {
+            const playlists = await api();
+            state.textContent = playlists.length ? 'Choisis une playlist' : 'Crée ta première playlist';
+            list.replaceChildren(...playlists.map((playlist) => {
+                const item = document.createElement('li');
+                const choice = document.createElement('button');
+                choice.type = 'button';
+                choice.className = 'picker__item';
+                choice.textContent = `${playlist.name} (${playlist.total})`;
+                choice.addEventListener('click', () => add({ playlist_id: playlist.id }));
+                item.append(choice);
+                return item;
+            }));
+        } catch (error) {
+            state.textContent = error.message;
+        }
+    };
+
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-add]');
+        if (button) {
+            open(button);
+        }
+    });
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        add({ name: form.elements.name.value.trim() });
+    });
+    $('[data-add-close]').addEventListener('click', () => dialog.close());
+})();

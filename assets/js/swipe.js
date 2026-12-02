@@ -213,7 +213,10 @@
             setRemaining(data.remaining);
             superAvailable = data.super;
             canUndo = true;
-            if (action === 'like') {
+            if (data.challenge) {
+                showToast('Défi du jour réussi : +30 XP !');
+                rain();
+            } else if (action === 'like') {
                 showToast('Ajouté à Mes likes');
             } else if (action === 'super') {
                 showToast('Super like !');

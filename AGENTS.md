@@ -4,7 +4,7 @@
 Lis `PROJECT.md` (périmètre, entités, user stories, user flow) et `DESIGN.md` (tokens, composants, états, maquettes `docs/screens/`) avant toute tâche. Si une maquette existe pour l'écran concerné dans `docs/screens/`, lis-la avant de coder.
 
 ## Stack technique
-- **Front-end :** HTML5 sémantique, CSS3 (variables dans `assets/css/tokens.css`, mobile-first), JavaScript natif (swipe, lecteur audio 30 s, `fetch`).
+- **Front-end :** HTML5 sémantique, CSS3 (variables dans `assets/css/tokens.css`, mobile-first), JavaScript natif (swipe, lecteur audio, `fetch`).
 - **Back-end :** PHP 8+ sans framework, sessions PHP natives.
 - **Base de données :** MySQL 8 (phpMyAdmin / MAMP), accès **uniquement via PDO et requêtes préparées**.
 - **API externe :** Deezer (gratuite, sans clé), appelée côté serveur par `includes/deezer.php` (cache `api_cache`). Extraits de 30 s, liens temporaires renouvelés par `api/preview.php`.
@@ -41,7 +41,7 @@ config.example.php   modèle de config (versionné) ; config.local.php (ignoré)
 - CSS : uniquement les variables de `tokens.css` (jamais de couleur hexadécimale en dur hors de ce fichier). Réutiliser les composants de `DESIGN.md` avant d'en créer un nouveau.
 - Les endpoints `api/` répondent en JSON `{ "ok": bool, "data"|"error": ... }` avec un code HTTP adapté (200, 400, 401, 403, 404, 500).
 - Recherche / filtre / tri / pagination via formulaire **GET** (`likes.php?q=&genre=&sort=&page=`) ; valeurs de `sort` et `genre` validées par liste blanche côté serveur.
-- Un seul extrait audio joue à la fois, limité à 30 s ; l'audio s'arrête à chaque swipe.
+- Un seul extrait audio joue à la fois, limité à 30 s ou 1 min au choix (l'extrait de 30 s est rejoué une fois ; T17, validé par l'étudiant) ; l'audio s'arrête à chaque swipe.
 - Chaque écran dynamique implémente les états de `DESIGN.md` §4 (chargement, vide, erreur + Réessayer, succès, aucun résultat).
 - Messages utilisateur en français, sans jargon technique.
 

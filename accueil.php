@@ -5,6 +5,8 @@ require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/genres.php';
 require_once __DIR__ . '/includes/wrapped.php';
+require_once __DIR__ . '/includes/challenge.php';
+require_once __DIR__ . '/includes/playlists.php';
 
 $userId = require_login();
 if (user_home($pdo, $userId) === 'onboarding.php') {
@@ -13,7 +15,8 @@ if (user_home($pdo, $userId) === 'onboarding.php') {
 
 $loadError = false;
 $mix = $trending = $friends = $genres = [];
-$because = $progress = null;
+$because = $progress = $challenge = null;
+$releases = $playlists = [];
 try {
     $mix = daily_mix($pdo, $userId);
     $trending = trending_tracks($pdo, $userId);
@@ -21,6 +24,9 @@ try {
     $friends = friends_likes($pdo, $userId);
     $genres = get_choosable_genres($pdo);
     $pictures = genre_pictures($pdo, $genres);
+    $releases = new_releases($pdo, $userId);
+    $playlists = list_playlists($pdo, $userId);
+    $challenge = get_challenge($pdo, $userId);
     $progress = get_progress($pdo, $userId);
 } catch (PDOException $e) {
     error_log('MusicSwipe accueil : ' . $e->getMessage());
@@ -63,9 +69,12 @@ require __DIR__ . '/includes/header.php';
         <?php endif; ?>
 
         <?= level_html($progress) ?>
+        <?php if ($challenge): ?><?= challenge_html($challenge) ?><?php endif; ?>
+        <?= music_row('Mes playlists', $tiles($playlists, 'playlist_tile')) ?>
         <?= music_row('Mix du jour', $tiles($mix, 'track_tile')) ?>
         <?= music_row('Tendances du moment', $tiles($trending, 'track_tile')) ?>
         <?php if ($because): ?><?= music_row('Parce que tu as aimé ' . $because[0], $tiles($because[1], 'artist_tile')) ?><?php endif; ?>
+        <?= music_row('Nouveautés de tes artistes', $tiles($releases, static fn (array $a): string => album_tile('album.php?id=' . $a['id'], $a['title'], $a['cover'], $a['artist']))) ?>
         <?= music_row('Ce que tes amis aiment', $tiles($friends, 'track_tile')) ?>
 
         <section class="row">

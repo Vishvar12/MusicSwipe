@@ -165,3 +165,6 @@ Ajouter aussi le lien du fichier Figma (en lecture) dans le `README.md`.
 
 ### Composants T12 → T14
 `feed` / `hero` / `row` / `tile` (accueil), `genre-tile--0…5`, `banner` + `lines` (artiste, album, genre, recherche), `mini` (mini-lecteur au-dessus de la barre d'onglets), `wall` (mur de pochettes de la page publique), `stories` / `story--0…4` (Wrapped plein écran, sans navigation), `level`, `badge-card`, `compat`. Le mouvement est coupé avec `prefers-reduced-motion`. L'égaliseur du swipe est décoratif : il n'analyse pas le son.
+
+### Composants T15 → T18
+Photo dans `genre-tile`, lecteur plein écran `full`, fenêtre « Ajouter à une playlist », mosaïque de playlist, carte `Défi du jour`, sélecteur `themes`. Cinq thèmes dans `tokens.css` (rose, océan, forêt, coucher de soleil, nuit noire) : tous les contrastes de texte sont ≥ 4,5:1.

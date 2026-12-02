@@ -8,7 +8,7 @@ require_once __DIR__ . '/music.php';
  * Tout est recalculé depuis l'activité réelle : rien à stocker, rien à falsifier.
  */
 const WRAPPED_MIN_LIKES = 3;
-const XP_RULES = ['swipes' => 2, 'likes' => 5, 'supers' => 10, 'sounds' => 10, 'friends' => 25];
+const XP_RULES = ['swipes' => 2, 'likes' => 5, 'supers' => 10, 'sounds' => 10, 'friends' => 25, 'challenges' => 30];
 
 /** @return array{swipes: int, likes: int, supers: int, sounds: int, friends: int, genres: int, days: string[]} */
 function activity_counts(PDO $pdo, int $userId): array
@@ -18,11 +18,12 @@ function activity_counts(PDO $pdo, int $userId): array
                 (SELECT COUNT(*) FROM swipes WHERE user_id = :u2 AND is_super = 1) AS supers,
                 (SELECT COUNT(*) FROM messages WHERE sender_id = :u3 AND track_id IS NOT NULL) AS sounds,
                 (SELECT COUNT(*) FROM friendships WHERE status = 'accepted' AND (user_low = :u4 OR user_high = :u5)) AS friends,
+                (SELECT COUNT(*) FROM challenge_wins WHERE user_id = :u8) AS challenges,
                 (SELECT COUNT(*) FROM playlist_tracks pt JOIN playlists p ON p.id = pt.playlist_id WHERE p.user_id = :u6) AS likes,
                 (SELECT COUNT(DISTINCT t.genre_id) FROM playlist_tracks pt JOIN playlists p ON p.id = pt.playlist_id
                  JOIN tracks t ON t.id = pt.track_id WHERE p.user_id = :u7) AS genres"
     );
-    $stmt->execute(array_fill_keys(['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7'], $userId));
+    $stmt->execute(array_fill_keys(['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8'], $userId));
     $counts = array_map('intval', $stmt->fetch());
 
     $stmt = $pdo->prepare('SELECT DISTINCT DATE(created_at) AS d FROM swipes WHERE user_id = :uid ORDER BY d DESC');
@@ -74,6 +75,8 @@ function get_progress(PDO $pdo, int $userId): array
         ['🌍', 'Tour du monde', '6 genres likés', $counts['genres'], 6],
         ['🤝', 'En bande', '1 ami', $counts['friends'], 1],
         ['💌', 'Passeur de sons', '10 sons envoyés', $counts['sounds'], 10],
+        ['🎯', 'Défi relevé', '1 défi du jour', $counts['challenges'], 1],
+        ['🏆', 'Champion', '15 défis du jour', $counts['challenges'], 15],
         ['📅', 'Semaine parfaite', "7 jours d'affilée", $streak, 7],
     ];
     return ['xp' => $xp, 'level' => $level, 'next' => $next, 'streak' => $streak, 'badges' => $badges,

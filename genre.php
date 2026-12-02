@@ -7,17 +7,18 @@ require_once __DIR__ . '/includes/music.php';
 
 $userId = require_login();
 $id = positive_int($_GET['id'] ?? null);
-$tracks = [];
+$tracks = $chart = [];
 $title = 'Genre introuvable';
 $notFound = true;
 $loadError = false;
 try {
-    $stmt = $pdo->prepare('SELECT name FROM genres WHERE id = :id');
+    $stmt = $pdo->prepare('SELECT name, deezer_genre_id FROM genres WHERE id = :id');
     $stmt->execute(['id' => $id]);
-    $name = $stmt->fetchColumn();
-    if ($name !== false) {
+    $genre = $stmt->fetch();
+    if ($genre !== false) {
         $notFound = false;
-        $title = (string) $name;
+        $title = (string) $genre['name'];
+        $chart = genre_chart($pdo, $userId, (int) $genre['deezer_genre_id']);
         $tracks = fetch_tracks($pdo, $userId, 'SELECT ' . MUSIC_COLUMNS . ' FROM tracks t WHERE t.genre_id = :gid ORDER BY t.popularity DESC LIMIT 50', ['gid' => $id]);
     }
 } catch (PDOException $e) {
@@ -38,11 +39,12 @@ require __DIR__ . '/includes/header.php';
     <h1 id="page-title"><?= e($title) ?></h1>
     <?php if ($loadError): ?>
         <?= music_state('Impossible de charger ce genre', 'Vérifie ta connexion puis réessaie.', 'genre.php?id=' . $id, 'Réessayer', true) ?>
-    <?php elseif (!$tracks): ?>
+    <?php elseif (!$tracks && !$chart): ?>
         <?= music_state('Rien à écouter ici', 'Ce genre ne contient pas encore de morceaux.', 'accueil.php', "Retour à l'accueil") ?>
     <?php else: ?>
-        <p class="text-secondary">Les titres les plus populaires du catalogue</p>
-        <?= music_lines($tracks) ?>
+        <button class="btn btn--primary more" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button>
+        <?php if ($chart): ?><h2 class="subtitle">Classement du moment</h2><?= music_lines($chart) ?><?php endif; ?>
+        <?php if ($tracks): ?><h2 class="subtitle">Dans le catalogue</h2><?= music_lines($tracks) ?><?php endif; ?>
     <?php endif; ?>
     <?php require __DIR__ . '/includes/miniplayer.php'; ?>
 </section>

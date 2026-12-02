@@ -49,6 +49,11 @@ require __DIR__ . '/includes/header.php';
         <?php endif; ?>
     </header>
 
+    <nav class="tabs" aria-label="Ma musique">
+        <a class="tabs__item" href="likes.php" aria-current="page">Mes likes</a>
+        <a class="tabs__item" href="playlists.php">Mes playlists</a>
+    </nav>
+
     <?php if ($loadError): ?>
         <!-- État : erreur -->
         <div class="state-block" role="alert">

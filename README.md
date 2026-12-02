@@ -14,11 +14,12 @@ MusicSwipe est une application web interactive de découverte musicale inspirée
 ## Fonctionnalités (MVP)
 - Inscription avec confirmation par email, connexion, mot de passe oublié, déconnexion ; pages privées protégées
 - Onboarding : choix des genres musicaux préférés
-- Swipe like / dislike (glisser, boutons ou clavier ← →) avec extrait audio de 30 s
+- Swipe like / dislike (glisser, boutons ou clavier ← →) avec extrait audio (30 s, ou 1 min en boucle)
 - Playlist « Mes likes » : réécoute, note personnelle modifiable, suppression confirmée
 - Recherche, filtre par genre, tri et pagination (critères conservés dans l'URL)
 - Dashboard : swipes, likes, dislikes, taux de like, genre favori ; modification du pseudo, de la photo et des genres
 - Amis par code, discussion à deux, blocage, sons du jour et flammes 🔥
+- Recherche dans tout Deezer, radios, playlists privées, lecteur plein écran, défi du jour, thèmes de couleur
 - Responsive mobile-first, Design System accessible (WCAG AA)
 
 ## Stack technique
@@ -80,7 +81,7 @@ database.sql    schéma + données de test
 ```
 
 ## Base de données
-12 tables, reliées par clés étrangères (sauf le cache) : `users`, `genres`, `user_genres`, `tracks`, `swipes`, `playlists`, `playlist_tracks`, `email_tokens`, `friendships`, `messages`, `streaks`, `api_cache`. Détail des colonnes et règles métier dans [`PROJECT.md`](PROJECT.md#6-entités-métier-et-relations-mysql).
+15 tables, reliées par clés étrangères (sauf le cache) : `users`, `genres`, `user_genres`, `tracks`, `swipes`, `playlists`, `playlist_tracks`, `email_tokens`, `friendships`, `messages`, `streaks`, `api_cache`, `custom_playlists`, `custom_playlist_tracks`, `challenge_wins`. Détail des colonnes et règles métier dans [`PROJECT.md`](PROJECT.md#6-entités-métier-et-relations-mysql).
 
 ## Sécurité
 - Mots de passe hachés (`password_hash` / `password_verify`), limite de 5 tentatives de connexion puis blocage 5 minutes

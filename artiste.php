@@ -41,7 +41,8 @@ require __DIR__ . '/includes/header.php';
             <p class="text-small hero__label">ARTISTE</p>
             <h1 id="page-title"><?= e($title) ?></h1>
             <p class="text-secondary"><?= $subtitle ?></p>
-            <?php if ($tracks): ?><button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button><?php endif; ?>
+            <?php if ($tracks): ?><button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button>
+                <a class="btn btn--secondary" href="radio.php?artist=<?= $id ?>">Radio</a><?php endif; ?>
         </div>
     </header>
     <?php if ($tracks): ?>

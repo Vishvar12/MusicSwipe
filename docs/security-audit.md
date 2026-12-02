@@ -60,3 +60,5 @@ Compte A et compte B créés pour l'audit, chacun dans sa propre session. A like
 - **Messagerie (T9) :** messages non chiffrés de bout en bout (lisibles en base par l'administrateur) ; actualisation toutes les 3 s ; limites de 30 messages par minute (compte) et 20 codes par heure (session, contournable en se reconnectant).
 - **Deezer (T11) :** appels depuis le serveur, adresse fixe ; les termes recherchés par l'utilisateur sont transmis à Deezer, jamais son identité. Pochettes et extraits sont chargés par le navigateur depuis `*.dzcdn.net` (adresse IP visible par Deezer).
 - **Partage des goûts (T12–T14) :** désactivé par défaut ; matchs, likes d'amis et compatibilité exigent une amitié acceptée et l'accord des deux comptes (testé avec 3 comptes).
+
+- **Suggestions et playlists (T16–T18) :** chaque début de mot tapé dans la recherche est transmis à Deezer par le serveur, sans identité. Les playlists personnelles sont privées ; chaque requête filtre par propriétaire (B → 404, testé).

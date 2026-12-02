@@ -38,12 +38,24 @@
         <div class="full__settings">
             <label class="full__volume"><?= icon('volume', 20) ?><span class="visually-hidden">Volume</span><input type="range" min="0" max="100" value="100" data-full-volume></label>
             <button class="btn btn--secondary btn--sm" type="button" data-full-length></button>
+            <button class="icon-btn" type="button" data-add data-full-add aria-label="Ajouter à une playlist"><?= icon('plus', 20) ?></button>
         </div>
         <section class="full__queue" aria-labelledby="queue-title">
             <h3 class="subtitle" id="queue-title">À suivre</h3>
             <ol data-full-queue></ol>
         </section>
     </div>
+</dialog>
+<dialog class="modal" data-add-dialog aria-labelledby="add-title">
+    <h2 class="subtitle" id="add-title">Ajouter à une playlist</h2>
+    <p class="text-secondary" data-add-state role="status"></p>
+    <ul class="picker__list" data-add-list></ul>
+    <form class="form playlist-form" data-add-form>
+        <label class="visually-hidden" for="add-name">Nom de la nouvelle playlist</label>
+        <input class="field__input" id="add-name" name="name" type="text" required maxlength="60" autocomplete="off" placeholder="Nouvelle playlist">
+        <button class="btn btn--primary" type="submit">Créer et ajouter</button>
+    </form>
+    <div class="modal__actions"><button class="btn btn--secondary" type="button" data-add-close>Fermer</button></div>
 </dialog>
 <p class="toast" data-music-toast role="status" hidden></p>
 <audio data-mini-audio preload="none"></audio>

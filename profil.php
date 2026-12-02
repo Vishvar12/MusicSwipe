@@ -7,6 +7,7 @@ require __DIR__ . '/includes/genres.php';
 require __DIR__ . '/includes/stats.php';
 require_once __DIR__ . '/includes/avatar.php';
 require_once __DIR__ . '/includes/wrapped.php';
+require_once __DIR__ . '/includes/themes.php';
 
 $userId = require_login();
 
@@ -28,6 +29,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('profil.php');
         } catch (PDOException $e) {
             error_log('MusicSwipe partage : ' . $e->getMessage());
+            $errors['form'] = 'Une erreur est survenue. Réessaie dans un instant.';
+        }
+    }
+
+    if ($action === 'theme') {
+        $theme = is_string($_POST['theme'] ?? null) && isset(THEMES[$_POST['theme']]) ? $_POST['theme'] : null;
+        try {
+            if ($theme !== null) {
+                $stmt = $pdo->prepare('UPDATE users SET theme = :theme WHERE id = :uid');
+                $stmt->execute(['theme' => $theme, 'uid' => $userId]);
+                $_SESSION['flash'] = 'Thème ' . THEMES[$theme] . ' activé';
+            }
+            redirect('profil.php');
+        } catch (PDOException $e) {
+            error_log('MusicSwipe thème : ' . $e->getMessage());
             $errors['form'] = 'Une erreur est survenue. Réessaie dans un instant.';
         }
     }
@@ -225,6 +241,18 @@ require __DIR__ . '/includes/header.php';
                 <?php endforeach; ?>
             </ul>
             <a class="btn btn--primary btn--block" href="wrapped.php">Voir mon Wrapped</a>
+        </section>
+
+        <section class="profile__section" aria-labelledby="theme-title">
+            <h2 id="theme-title" class="subtitle">Thème</h2>
+            <form class="themes" method="post" action="profil.php">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="theme">
+                <?php $currentTheme = user_theme($pdo, $userId); ?>
+                <?php foreach (THEMES as $key => $label): ?>
+                    <button class="theme" type="submit" name="theme" value="<?= e($key) ?>" data-theme="<?= e($key) ?>" aria-pressed="<?= $key === $currentTheme ? 'true' : 'false' ?>"><?= e($label) ?></button>
+                <?php endforeach; ?>
+            </form>
         </section>
 
         <section class="profile__section" aria-labelledby="share-title">

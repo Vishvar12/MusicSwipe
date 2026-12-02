@@ -10,6 +10,7 @@ require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/friends.php';
 require_once __DIR__ . '/../includes/tracks.php';
+require_once __DIR__ . '/../includes/challenge.php';
 
 $userId = require_login();
 
@@ -73,6 +74,7 @@ try {
         'data' => [
             'action'    => $action,
             'already'   => $already,
+            'challenge' => $action === 'like' && challenge_just_won($pdo, $userId),
             'super'     => super_like_available($pdo, $userId),
             'matches'   => $action === 'like' && !$already ? get_track_matches($pdo, $userId, $trackId) : [],
             'remaining' => count_remaining_tracks($pdo, $userId),

@@ -100,6 +100,15 @@
         $('[data-mini-cover]').src = button.dataset.cover;
         $('[data-full-cover]').src = button.dataset.cover;
         $('[data-full-ambient]').src = button.dataset.cover;
+        const key = likeOf(button)?.dataset ?? {};
+        const add = $('[data-full-add]').dataset;
+        delete add.track;
+        delete add.deezer;
+        if (key.track) {
+            add.track = key.track;
+        } else if (key.deezer) {
+            add.deezer = key.deezer;
+        }
         tick(0, listen.total());
         renderQueue();
         audio.src = button.dataset.src;
@@ -221,7 +230,7 @@
             if (!payload.ok) {
                 throw new Error(payload.error);
             }
-            showToast('Ajouté à Mes likes');
+            showToast(payload.data.challenge ? 'Défi du jour réussi : +30 XP !' : 'Ajouté à Mes likes');
             render();
         } catch (error) {
             button.disabled = false;
