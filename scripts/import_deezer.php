@@ -24,6 +24,20 @@ const ARTISTS = [
     'Classique' => ['Ludovico Einaudi', 'Wolfgang Amadeus Mozart', 'Ludwig van Beethoven', 'Johann Sebastian Bach', 'Claude Debussy', 'Frédéric Chopin', 'Antonio Vivaldi', 'Erik Satie', 'Yiruma', 'Max Richter', 'Lang Lang'],
     'Indie'     => ['Tame Impala', 'Phoebe Bridgers', 'Mac DeMarco', 'The Strokes', 'Beach House', 'Clairo', 'Lana Del Rey', 'Vampire Weekend', 'The 1975', 'Bon Iver', 'L\'Impératrice'],
     'Reggaeton' => ['Bad Bunny', 'J Balvin', 'KAROL G', 'Daddy Yankee', 'Ozuna', 'Rauw Alejandro', 'Maluma', 'Feid', 'Shakira', 'Nicky Jam', 'Anuel AA'],
+    'Alternative'       => ['Radiohead', 'Gorillaz', 'Imagine Dragons', 'Twenty One Pilots', 'Placebo', 'The Cure', 'Depeche Mode', 'Paramore', 'Florence + The Machine', 'Hozier', 'Cage The Elephant', 'Blur'],
+    'Blues'             => ['B.B. King', 'Muddy Waters', 'John Lee Hooker', 'Robert Johnson', 'Etta James', 'Buddy Guy', 'Joe Bonamassa', 'Gary Clark Jr.', 'Stevie Ray Vaughan', 'Howlin\' Wolf', 'Eric Clapton', 'Beth Hart'],
+    'Chanson française' => ['Edith Piaf', 'Charles Aznavour', 'Jacques Brel', 'Stromae', 'Francis Cabrel', 'Jean-Jacques Goldman', 'Clara Luciani', 'Vianney', 'Zaz', 'Serge Gainsbourg', 'Pomme', 'Françoise Hardy'],
+    'Country'           => ['Luke Combs', 'Morgan Wallen', 'Johnny Cash', 'Dolly Parton', 'Chris Stapleton', 'Kacey Musgraves', 'Zach Bryan', 'Shania Twain', 'Willie Nelson', 'Carrie Underwood', 'Kenny Rogers', 'Lainey Wilson'],
+    'Dance'             => ['Tiësto', 'Martin Garrix', 'Robin Schulz', 'Kygo', 'Swedish House Mafia', 'Alan Walker', 'Joel Corry', 'Marshmello', 'Bob Sinclar', 'Alok', 'Galantis', 'Purple Disco Machine'],
+    'Films & jeux vidéo' => ['Hans Zimmer', 'John Williams', 'Ennio Morricone', 'Howard Shore', 'Joe Hisaishi', 'Vladimir Cosma', 'Ramin Djawadi', 'Koji Kondo', 'Danny Elfman', 'Alan Menken', 'Nobuo Uematsu', 'Toby Fox'],
+    'Folk'              => ['Bob Dylan', 'Joni Mitchell', 'Simon & Garfunkel', 'Fleet Foxes', 'The Lumineers', 'Mumford & Sons', 'Nick Drake', 'Passenger', 'Iron & Wine', 'Ben Howard', 'Leonard Cohen', 'Cat Stevens'],
+    'Metal'             => ['Metallica', 'Iron Maiden', 'Slipknot', 'Rammstein', 'Gojira', 'System of a Down', 'Black Sabbath', 'Megadeth', 'Ghost', 'Sleep Token', 'Bring Me The Horizon', 'Judas Priest'],
+    'Musique arabe'     => ['Fairuz', 'Amr Diab', 'Nancy Ajram', 'Oum Kalthoum', 'Khaled', 'Elissa', 'Cheb Mami', 'Mohammed Assaf', 'Saad Lamjarred', 'Warda', 'Sherine', 'TUL8TE'],
+    'Musique asiatique' => ['BTS', 'BLACKPINK', 'NewJeans', 'Stray Kids', 'TWICE', 'YOASOBI', 'Kenshi Yonezu', 'ATEEZ', 'SEVENTEEN', 'IU', 'Ado', 'LE SSERAFIM'],
+    'Musique brésilienne' => ['Anitta', 'Caetano Veloso', 'Gilberto Gil', 'Antônio Carlos Jobim', 'João Gilberto', 'Seu Jorge', 'Jorge Ben Jor', 'Marisa Monte', 'Ludmilla', 'Gusttavo Lima', 'Elis Regina', 'Tim Maia'],
+    'Musique indienne'  => ['A.R. Rahman', 'Arijit Singh', 'Shreya Ghoshal', 'Sonu Nigam', 'Lata Mangeshkar', 'Diljit Dosanjh', 'Anirudh Ravichander', 'Badshah', 'Neha Kakkar', 'Pritam', 'Kishore Kumar', 'AP Dhillon'],
+    'Reggae'            => ['Bob Marley & The Wailers', 'Jimmy Cliff', 'Peter Tosh', 'Toots & The Maytals', 'Damian Marley', 'Burning Spear', 'Tiken Jah Fakoly', 'Alpha Blondy', 'UB40', 'Chronixx', 'Protoje', 'Naâman'],
+    'Soul & Funk'       => ['Stevie Wonder', 'Marvin Gaye', 'James Brown', 'Aretha Franklin', 'Otis Redding', 'Earth, Wind & Fire', 'Kool & The Gang', 'Bill Withers', 'Al Green', 'Amy Winehouse', 'Chic', 'Jamiroquai'],
 ];
 
 function pause_api(): void
@@ -75,6 +89,12 @@ foreach ($pdo->query('SELECT title, artist FROM tracks')->fetchAll() as $row) {
 }
 $added = 0;
 foreach (ARTISTS as $genre => $names) {
+    // Genre déjà rempli : on ne l'alourdit pas à chaque relance
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM tracks WHERE genre_id = :gid AND deezer_id IS NOT NULL');
+    $stmt->execute(['gid' => $genres[$genre]]);
+    if ((int) $stmt->fetchColumn() >= count($names) * TRACKS_PER_ARTIST * 0.8) {
+        continue;
+    }
     foreach ($names as $name) {
         $artist = null;
         foreach (deezer_get('search/artist', ['q' => $name, 'limit' => 5])['data'] ?? [] as $candidate) {

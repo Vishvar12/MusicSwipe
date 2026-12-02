@@ -11,7 +11,15 @@ declare(strict_types=1);
  */
 function get_all_genres(PDO $pdo): array
 {
-    return $pdo->query('SELECT id, name FROM genres ORDER BY name')->fetchAll();
+    return $pdo->query('SELECT id, name, deezer_genre_id FROM genres ORDER BY name')->fetchAll();
+}
+
+/**
+ * Genres proposés au choix et sur l'accueil : tous sauf « Autre » (titres sans genre connu).
+ */
+function get_choosable_genres(PDO $pdo): array
+{
+    return array_values(array_filter(get_all_genres($pdo), static fn (array $genre): bool => $genre['name'] !== 'Autre'));
 }
 
 /**
@@ -36,7 +44,7 @@ function filter_valid_genre_ids(PDO $pdo, mixed $submitted): array
     if (!is_array($submitted)) {
         return [];
     }
-    $existing = array_map('intval', array_column(get_all_genres($pdo), 'id'));
+    $existing = array_map('intval', array_column(get_choosable_genres($pdo), 'id'));
 
     $ids = [];
     foreach ($submitted as $value) {

@@ -98,7 +98,7 @@ $shareTaste = false;
 try {
     $stats = get_user_stats($pdo, $userId);
     $progress = get_progress($pdo, $userId);
-    $genres = get_all_genres($pdo);
+    $genres = get_choosable_genres($pdo);
     $avatarUrl = get_avatar_url($pdo, $userId);
     $stmt = $pdo->prepare('SELECT share_taste FROM users WHERE id = :uid');
     $stmt->execute(['uid' => $userId]);

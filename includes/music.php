@@ -101,6 +101,27 @@ function friends_likes(PDO $pdo, int $userId): array
         ['u1' => $userId, 'u2' => $userId, 'u3' => $userId, 'u4' => $userId]);
 }
 
+/**
+ * Photo de chaque genre : celle de Deezer, sinon la pochette la plus populaire du genre.
+ *
+ * @return array<int, string> par identifiant de genre
+ */
+function genre_pictures(PDO $pdo, array $genres): array
+{
+    $deezer = [];
+    foreach (deezer_cached($pdo, 'genre', [], 604800)['data'] ?? [] as $row) {
+        $deezer[(int) $row['id']] = deezer_image($row['picture_big'] ?? '');
+    }
+    $covers = $pdo->query("SELECT genre_id, cover_url FROM tracks WHERE deezer_id IS NOT NULL AND cover_url <> '' ORDER BY popularity")
+        ->fetchAll(PDO::FETCH_KEY_PAIR); // le dernier, donc le plus populaire, l'emporte
+    $pictures = [];
+    foreach ($genres as $genre) {
+        $picture = $deezer[(int) $genre['deezer_genre_id']] ?? '';
+        $pictures[(int) $genre['id']] = $picture !== '' ? $picture : small_cover((string) ($covers[$genre['id']] ?? ''));
+    }
+    return $pictures;
+}
+
 function greeting(): string
 {
     $hour = (int) date('G');

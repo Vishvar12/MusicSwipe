@@ -7,7 +7,7 @@ require __DIR__ . '/includes/genres.php';
 
 $userId = require_login();
 
-$genres = get_all_genres($pdo);
+$genres = get_choosable_genres($pdo);
 $selected = get_user_genre_ids($pdo, $userId);
 $error = null;
 

@@ -2336,16 +2336,37 @@ select.field__input {
 }
 
 .genre-tile {
+    position: relative;
     display: flex;
-    align-items: flex-end;
-    min-height: 96px;
+    align-items: flex-start;
+    min-height: 120px;
     padding: var(--space-4);
+    overflow: hidden;
     border-radius: var(--radius-md);
     color: var(--text-primary);
     font-size: var(--fs-lg);
     font-weight: var(--fw-bold);
     text-decoration: none;
     transition: transform var(--transition);
+}
+
+.genre-tile span {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+.genre-tile img {
+    position: absolute;
+    right: -14px;
+    bottom: -14px;
+    width: 88px;
+    height: 88px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    box-shadow: var(--shadow-card);
+    transform: rotate(20deg);
 }
 
 .genre-tile:hover {

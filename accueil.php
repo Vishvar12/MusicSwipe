@@ -19,7 +19,8 @@ try {
     $trending = trending_tracks($pdo, $userId);
     $because = because_you_liked($pdo, $userId);
     $friends = friends_likes($pdo, $userId);
-    $genres = get_all_genres($pdo);
+    $genres = get_choosable_genres($pdo);
+    $pictures = genre_pictures($pdo, $genres);
     $progress = get_progress($pdo, $userId);
 } catch (PDOException $e) {
     error_log('MusicSwipe accueil : ' . $e->getMessage());
@@ -75,7 +76,7 @@ require __DIR__ . '/includes/header.php';
             <h2 class="subtitle">Explorer par genre</h2>
             <ul class="genre-grid">
                 <?php foreach ($genres as $i => $genre): ?>
-                    <li><a class="genre-tile genre-tile--<?= $i % 6 ?>" href="genre.php?id=<?= (int) $genre['id'] ?>"><?= e($genre['name']) ?></a></li>
+                    <li><a class="genre-tile genre-tile--<?= $i % 6 ?>" href="genre.php?id=<?= (int) $genre['id'] ?>"><span><?= e($genre['name']) ?></span><?php if ($pictures[(int) $genre['id']] !== ''): ?><img src="<?= e($pictures[(int) $genre['id']]) ?>" alt="" loading="lazy" width="96" height="96"><?php endif; ?></a></li>
                 <?php endforeach; ?>
             </ul>
         </section>

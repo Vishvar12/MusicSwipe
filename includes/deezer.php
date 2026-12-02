@@ -6,10 +6,6 @@ declare(strict_types=1);
  * Les appels partent du serveur et ne contiennent aucune donnée sur l'utilisateur.
  */
 const DEEZER_TIMEOUT = 6;
-// Genre Deezer → nom de genre MusicSwipe
-const DEEZER_GENRES = [132 => 'Pop', 116 => 'Rap', 165 => 'R&B', 169 => 'R&B', 152 => 'Rock', 464 => 'Rock', 106 => 'Électro',
-    113 => 'Électro', 129 => 'Jazz', 2 => 'Afro', 98 => 'Classique', 85 => 'Indie', 197 => 'Reggaeton', 52 => 'Pop'];
-
 /**
  * Appelle Deezer. Retourne null en cas d'échec (journalisé) : la page reste utilisable.
  */
@@ -150,12 +146,11 @@ function guess_genre_id(PDO $pdo, array $track): int
         return (int) $genre;
     }
     $album = $track['album_id'] > 0 ? deezer_cached($pdo, 'album/' . $track['album_id'], [], 86400) : null;
-    $name = DEEZER_GENRES[(int) ($album['genre_id'] ?? 0)] ?? 'Autre';
-    $stmt = $pdo->prepare('SELECT id FROM genres WHERE name = :name');
-    $stmt->execute(['name' => $name]);
+    $stmt = $pdo->prepare("SELECT id FROM genres WHERE deezer_genre_id = :did OR name = 'Autre' ORDER BY (name = 'Autre') LIMIT 1");
+    $stmt->execute(['did' => (int) ($album['genre_id'] ?? 0)]);
     $id = $stmt->fetchColumn();
     if ($id === false) {
-        throw new PDOException('genre absent : ' . $name);
+        throw new PDOException('genre Autre absent');
     }
     return (int) $id;
 }
