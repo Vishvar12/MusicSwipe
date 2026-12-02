@@ -29,6 +29,49 @@ function redirect(string $path): never
 }
 
 /**
+ * Erreurs d'un nouveau mot de passe et de sa confirmation (tableau vide si tout est valide).
+ */
+function new_password_errors(string $password, string $confirm): array
+{
+    $errors = [];
+    if (strlen($password) < 8) {
+        $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+    } elseif (strlen($password) > 72) {
+        $errors['password'] = 'Le mot de passe ne doit pas dépasser 72 caractères.';
+    }
+    if ($confirm !== $password) {
+        $errors['password_confirm'] = 'Les deux mots de passe ne correspondent pas.';
+    }
+    return $errors;
+}
+
+/**
+ * Redirige tout de suite le navigateur puis exécute une tâche (envoi d'email).
+ * Le délai d'envoi ne révèle donc pas si un compte existe.
+ */
+function redirect_then(string $path, callable $task): never
+{
+    ignore_user_abort(true);
+    session_write_close();
+    header('Location: ' . $path);
+    header('Content-Length: 0');
+    header('Connection: close');
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    flush();
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    }
+    try {
+        $task();
+    } catch (Throwable $e) {
+        error_log('MusicSwipe tâche après réponse : ' . $e->getMessage());
+    }
+    exit;
+}
+
+/**
  * Envoie une réponse JSON { ok, data|error } avec le code HTTP donné puis arrête le script.
  */
 function json_response(array $payload, int $status = 200): never

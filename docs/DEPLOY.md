@@ -41,6 +41,13 @@ define('DB_NAME', '<compte>_musicswipe');
 define('DB_USER', '<utilisateur MySQL>');
 define('DB_PASS', '<mot de passe MySQL>');
 define('APP_DEBUG', false); // production : aucune erreur PHP à l'écran
+define('APP_URL', 'https://<compte>.alwaysdata.net');
+define('SMTP_HOST', 'smtp.gmail.com');
+define('SMTP_PORT', 587);
+define('SMTP_SECURE', 'tls');
+define('SMTP_USER', '<adresse Gmail>');
+define('SMTP_PASS', '<mot de passe d application Google>');
+define('MAIL_FROM', '');
 ```
 
 ### 5. Mettre à jour après un nouveau ticket

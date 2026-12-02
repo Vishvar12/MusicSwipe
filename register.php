@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/account_emails.php';
 
 require_guest($pdo);
 
@@ -26,14 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($email === '' || mb_strlen($email) > 255 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
         $errors['email'] = 'Saisis une adresse email valide.';
     }
-    if (strlen($password) < 8) {
-        $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
-    } elseif (strlen($password) > 72) {
-        $errors['password'] = 'Le mot de passe ne doit pas dépasser 72 caractères.';
-    }
-    if ($confirm !== $password) {
-        $errors['password_confirm'] = 'Les deux mots de passe ne correspondent pas.';
-    }
+    $errors += new_password_errors($password, $confirm);
 
     if (!isset($errors['email'])) {
         $stmt = $pdo->prepare('SELECT 1 FROM users WHERE email = :email');
@@ -74,8 +68,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (!$errors) {
-            login_user($userId, $pseudo);
-            redirect('onboarding.php');
+            // Pas de session ouverte : l'adresse doit d'abord être confirmée
+            $_SESSION['verify_email'] = $email;
+            $_SESSION['verify_status'] = send_account_email($pdo, 'verify', $email) ? 'created' : 'failed';
+            redirect('resend_verification.php');
         }
     }
 }

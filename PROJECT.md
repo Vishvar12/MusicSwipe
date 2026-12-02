@@ -53,7 +53,6 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 - Pas de paiement, pas d'abonnement.
 - Pas de rôle administrateur ni de back-office de modération (le catalogue est alimenté par `database.sql`).
 - Pas de lecture de morceaux complets (extraits de 30 s uniquement).
-- Pas de réinitialisation de mot de passe par e-mail (nécessite un serveur d'envoi d'e-mails).
 - Pas de playlists multiples créées par l'utilisateur (une seule playlist « Mes likes » par compte).
 
 ## 5. Couverture du socle (tableau de contrôle 20/20)
@@ -77,7 +76,8 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 ## 6. Entités métier et relations (MySQL)
 | Table | Rôle | Colonnes principales | Relations / contraintes |
 |---|---|---|---|
-| `users` | Compte utilisateur | `id`, `email` (unique), `password_hash`, `pseudo`, `avatar_url` (nullable), `created_at` | 1 user → 1 playlist, N swipes, N genres |
+| `users` | Compte utilisateur | `id`, `email` (unique), `password_hash`, `pseudo`, `avatar_url` (nullable), `created_at`, `email_verified_at` (nullable), `session_version` | 1 user → 1 playlist, N swipes, N genres |
+| `email_tokens` | Liens envoyés par email | `id`, `user_id`, `purpose` (`verify`/`reset`), `token_hash` (SHA-256, unique), `created_at`, `expires_at`, `used_at` | FK → `users` (CASCADE) |
 | `genres` | Catalogue des genres (10 en base) | `id`, `name` (unique) | — |
 | `user_genres` | Genres préférés (N-N) | `user_id`, `genre_id` (PK composite) | FK → `users`, `genres` (CASCADE) |
 | `tracks` | Catalogue de morceaux | `id`, `title`, `artist`, `cover_url`, `preview_url`, `genre_id`, `created_at` | FK → `genres` (RESTRICT) |
@@ -114,11 +114,13 @@ flowchart TD
     C --> E[login.php]
     D --> D1{Formulaire valide ?<br/>email unique, mdp ≥ 8}
     D1 -- Non --> D2[Erreurs sous les champs] --> D
-    D1 -- Oui --> D3[Création user + playlist « Mes likes »<br/>session ouverte] --> O
+    D1 -- Oui --> D3[Création user + playlist « Mes likes »<br/>email de bienvenue] --> V
+    V[resend_verification.php] --> V1[Lien de l'email : verify_email.php] --> E
     E --> E1{Identifiants corrects ?}
     E1 -- Non --> E2[Message générique d'erreur] --> E
     E1 -- Oui --> E3{A au moins 1 genre ?}
     E3 -- Non --> O
+    E --> F[forgot_password.php] --> F1[Lien de l'email : reset_password.php] --> E
     E3 -- Oui --> SW
     O[onboarding.php : choix des genres] --> O1{≥ 1 genre ?}
     O1 -- Non --> O2[Message : choisis au moins 1 genre] --> O
@@ -145,13 +147,15 @@ flowchart TD
 
 ### US-01 — Inscription
 En tant que visiteur, je veux créer un compte afin de sauvegarder mes découvertes.
-- **Nominal :** Étant donné que je ne suis pas connecté, quand je soumets un pseudo (2–30 caractères), un email valide et un mot de passe d'au moins 8 caractères identique à sa confirmation, alors mon compte est créé (mot de passe haché), ma playlist « Mes likes » est créée, ma session est ouverte et je suis redirigé vers `onboarding.php`.
+- **Nominal :** Étant donné que je ne suis pas connecté, quand je soumets un pseudo (2–30 caractères), un email valide et un mot de passe d'au moins 8 caractères identique à sa confirmation, alors mon compte est créé (mot de passe haché), ma playlist « Mes likes » est créée, un email de bienvenue avec un lien de confirmation (24 h) m'est envoyé ; je peux me connecter une fois mon email confirmé.
 - **Erreur :** Étant donné qu'un compte existe déjà avec cet email, quand je valide, alors le message « Cet email est déjà utilisé » s'affiche, mes saisies (sauf mot de passe) sont conservées et aucun doublon n'est créé.
 - **Limite :** Étant donné que je contourne la validation HTML (champ vide envoyé), quand le serveur reçoit la requête, alors il refuse et réaffiche le formulaire avec l'erreur.
 
 ### US-02 — Connexion / déconnexion / pages protégées
 En tant qu'utilisateur, je veux me connecter et me déconnecter afin d'accéder à mon espace en sécurité.
 - **Nominal :** Étant donné un compte existant, quand je saisis les bons identifiants, alors je suis redirigé vers `swipe.php` (ou `onboarding.php` si je n'ai aucun genre).
+- **Email non confirmé :** Étant donné un compte non confirmé, quand je saisis les bons identifiants, alors la connexion est refusée et je peux demander un nouvel email.
+- **Mot de passe oublié :** Étant donné que je saisis mon email sur `forgot_password.php`, quand le compte existe, alors je reçois un lien à usage unique (1 h) ; la réponse affichée est la même si le compte n'existe pas.
 - **Erreur :** Étant donné un mauvais mot de passe, quand je valide, alors le message générique « Email ou mot de passe incorrect » s'affiche (sans préciser lequel).
 - **Protection :** Étant donné que je ne suis pas connecté, quand j'ouvre `swipe.php`, `likes.php`, `profil.php` ou `onboarding.php`, alors je suis redirigé vers `login.php`.
 - **Déconnexion :** Étant donné que je suis connecté, quand je clique sur « Se déconnecter », alors ma session est détruite et le bouton « Précédent » ne redonne pas accès aux pages privées.
