@@ -10,3 +10,7 @@ config.local.php
 *.log
 .idea/
 Thumbs.db
+
+# Photos de profil envoyées par les utilisateurs
+uploads/avatars/*
+!uploads/avatars/.gitkeep

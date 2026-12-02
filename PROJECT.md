@@ -44,7 +44,7 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 
 ### Could have — bonus, uniquement quand le MVP est 100 % fonctionnel et déployé
 - Alimentation du catalogue via l'API Deezer ou iTunes Search (gratuites, sans clé), avec mise en cache dans `tracks`.
-- Avatar de profil (URL d'image).
+- Avatar de profil : photo envoyée depuis `profil.php` (réencodée, 512 px), initiale par défaut. **Fait.**
 
 ### Won't have (this time) — Hors périmètre, NE PAS IMPLÉMENTER
 - Aucune fonctionnalité sociale : amis, messagerie, partage de playlists, playlists collaboratives.

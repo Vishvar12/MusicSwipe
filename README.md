@@ -17,7 +17,7 @@ MusicSwipe est une application web interactive de découverte musicale inspirée
 - Swipe like / dislike (glisser, boutons ou clavier ← →) avec extrait audio de 30 s
 - Playlist « Mes likes » : réécoute, note personnelle modifiable, suppression confirmée
 - Recherche, filtre par genre, tri et pagination (critères conservés dans l'URL)
-- Dashboard : swipes, likes, dislikes, taux de like, genre favori ; modification du pseudo et des genres
+- Dashboard : swipes, likes, dislikes, taux de like, genre favori ; modification du pseudo, de la photo et des genres
 - Responsive mobile-first, Design System accessible (WCAG AA)
 
 ## Stack technique

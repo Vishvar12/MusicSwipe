@@ -1,0 +1,10 @@
+# Images des utilisateurs : aucun script exécuté, seules les images .jpg sont servies
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .phar
+RemoveType .php .phtml .phar
+Require all denied
+<FilesMatch "^[a-f0-9]{32}\.jpg$">
+    Require all granted
+</FilesMatch>

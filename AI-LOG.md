@@ -143,3 +143,8 @@
 - **Ajustement demandé :** réception confirmée par l'étudiant pour l'email de mot de passe oublié ; essai d'un fond blanc avec pied noir, refusé par l'étudiant : design sombre d'origine rétabli.
 - **Non vérifié :** réception de l'email de bienvenue, rendu dans les autres messageries.
 - **Décision :** à relire (`git diff`) puis committer.
+
+## 2026-12-02 — Ticket T8 — Photo de profil
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/avatar`
+- **Résultat :** envoi, aperçu et suppression de la photo ; image réencodée en JPEG 512 px (`includes/avatar.php`), fichiers hors Git, `uploads/.htaccess` sans exécution de scripts.
+- **Vérification :** 15 contrôles (PNG, JPEG piégé nettoyé, PHP / SVG / GIF / image géante / tronquée refusés, 5 Mo, CSRF, compte B intact) ; script PHP déposé dans `uploads/` → 403.

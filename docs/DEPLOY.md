@@ -71,3 +71,5 @@ Si le ticket ajoute un fichier dans `migrations/`, l'exécuter une fois dans php
 | 7 | Console du navigateur | Aucune erreur, aucune violation CSP |
 
 Une fois validée, ajouter l'URL publique dans `README.md` (section « Liens »).
+
+**Photos de profil :** le dossier `uploads/avatars/` doit être accessible en écriture par PHP (extension GD active). `/uploads/avatars/test.php` doit répondre 403 ; après un nouveau clonage, recopier les photos, qui ne sont pas dans Git.
