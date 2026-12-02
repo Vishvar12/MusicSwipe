@@ -101,7 +101,7 @@ function search_user_likes(PDO $pdo, int $userId, array $filters): array
     $page = min($filters['page'], $pages); // page trop grande → dernière page
 
     $stmt = $pdo->prepare(
-        'SELECT t.id, t.title, t.artist, t.cover_url, t.preview_url, g.name AS genre,
+        'SELECT t.id, t.title, t.artist, t.cover_url, g.name AS genre,
                 pt.personal_note, pt.added_at '
         . $from
         . ' ORDER BY ' . LIKE_SORTS[$filters['sort']]['sql']

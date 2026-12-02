@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/deezer.php';
+
 /**
  * Morceaux, swipes et playlist « Mes likes ».
  * Toutes les requêtes sont filtrées par l'utilisateur connecté (passé par l'appelant depuis la session).
@@ -42,13 +44,13 @@ function count_remaining_tracks(PDO $pdo, int $userId): int
 function get_next_tracks(PDO $pdo, int $userId, int $limit = 10): array
 {
     $stmt = $pdo->prepare(
-        'SELECT t.id, t.title, t.artist, t.cover_url, t.preview_url, g.name AS genre,
+        'SELECT t.id, t.title, t.artist, t.cover_url, t.album, t.artist_id, t.album_id, g.name AS genre,
                 (ug.genre_id IS NOT NULL) AS preferred
          FROM tracks t
          JOIN genres g ON g.id = t.genre_id
          LEFT JOIN user_genres ug ON ug.genre_id = t.genre_id AND ug.user_id = :uid_pref
          WHERE NOT EXISTS (SELECT 1 FROM swipes s WHERE s.track_id = t.id AND s.user_id = :uid_swipe)
-         ORDER BY preferred DESC, t.id ASC
+         ORDER BY preferred DESC, RAND()
          LIMIT :lim'
     );
     $stmt->bindValue('uid_pref', $userId, PDO::PARAM_INT);
@@ -61,8 +63,26 @@ function get_next_tracks(PDO $pdo, int $userId, int $limit = 10): array
         'title'       => $row['title'],
         'artist'      => $row['artist'],
         'cover_url'   => $row['cover_url'],
-        'preview_url' => $row['preview_url'],
+        'preview_url' => preview_src($row),
+        'album'       => $row['album'],
+        'artist_id'   => (int) $row['artist_id'],
+        'album_id'    => (int) $row['album_id'],
         'genre'       => $row['genre'],
         'preferred'   => (bool) $row['preferred'],
     ], $stmt->fetchAll());
+}
+
+/**
+ * Ajoute un morceau à « Mes likes » ; un ancien « je passe » devient « j'aime ».
+ */
+function like_track(PDO $pdo, int $userId, int $trackId): void
+{
+    $pdo->beginTransaction();
+    $stmt = $pdo->prepare('INSERT IGNORE INTO playlist_tracks (playlist_id, track_id) VALUES (:pid, :tid)');
+    $stmt->execute(['pid' => get_user_playlist_id($pdo, $userId), 'tid' => $trackId]);
+    $stmt = $pdo->prepare(
+        "INSERT INTO swipes (user_id, track_id, action) VALUES (:uid, :tid, 'like') ON DUPLICATE KEY UPDATE action = 'like'"
+    );
+    $stmt->execute(['uid' => $userId, 'tid' => $trackId]);
+    $pdo->commit();
 }

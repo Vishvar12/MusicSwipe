@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/avatar.php';
 require_once __DIR__ . '/streaks.php';
+require_once __DIR__ . '/deezer.php';
 
 /**
  * Amis et messages. $userId vient toujours de la session ; chaque requête vérifie
@@ -210,7 +211,7 @@ function list_messages(PDO $pdo, int $userId, int $friendshipId, int $after = 0,
     $condition = $after > 0 ? 'AND m.id > :ref' : ($before > 0 ? 'AND m.id < :ref' : '');
     $order = $after > 0 ? 'ASC' : 'DESC';
     $stmt = $pdo->prepare(
-        'SELECT m.id, m.sender_id, m.body, m.created_at, t.title, t.artist, t.cover_url, t.preview_url,
+        'SELECT m.id, m.sender_id, m.body, m.created_at, t.id AS track_id, t.title, t.artist, t.cover_url,
                 EXISTS (SELECT 1 FROM playlist_tracks pt JOIN playlists p ON p.id = pt.playlist_id
                         WHERE p.user_id = :uid AND pt.track_id = m.track_id) AS liked
          FROM messages m
@@ -234,7 +235,7 @@ function list_messages(PDO $pdo, int $userId, int $friendshipId, int $after = 0,
             'title'   => $row['title'],
             'artist'  => $row['artist'],
             'cover'   => $row['cover_url'],
-            'preview' => $row['preview_url'],
+            'preview' => preview_src(['id' => $row['track_id']]),
             'liked'   => (bool) $row['liked'],
         ],
         'time' => substr((string) $row['created_at'], 11, 5),
@@ -268,6 +269,11 @@ function message_limit_reached(PDO $pdo, int $userId): bool
 /**
  * Identifiant entier positif reçu du client, ou 0.
  */
+function positive_int64(mixed $value): int
+{
+    return (int) (filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0);
+}
+
 function positive_int(mixed $value): int
 {
     return (int) (filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 4294967295]]) ?: 0);

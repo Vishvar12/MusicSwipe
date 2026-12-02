@@ -8,7 +8,7 @@ declare(strict_types=1);
  *  - scripts : uniquement nos fichiers (aucun script inline, aucun script externe)
  *  - styles / polices : nos fichiers + Google Fonts (Inter)
  *  - images : nos fichiers + picsum (pochettes de test, redirigées vers fastly.picsum.photos)
- *  - audio : nos fichiers + SoundHelix (extraits de test)
+ *  - audio : nos fichiers + SoundHelix (extraits de test) et Deezer (*.dzcdn.net : pochettes, photos, extraits)
  *  - fetch : uniquement notre API ; formulaires : uniquement vers notre site
  *  - frame-ancestors 'none' : le site ne peut pas être affiché dans un cadre (anti-clickjacking)
  */
@@ -19,8 +19,8 @@ if (!headers_sent()) {
         . "script-src 'self'; "
         . "style-src 'self' https://fonts.googleapis.com; "
         . "font-src 'self' https://fonts.gstatic.com; "
-        . "img-src 'self' data: https://picsum.photos https://fastly.picsum.photos; "
-        . "media-src 'self' https://www.soundhelix.com; "
+        . "img-src 'self' data: https://picsum.photos https://fastly.picsum.photos https://*.dzcdn.net; "
+        . "media-src 'self' https://www.soundhelix.com https://*.dzcdn.net; "
         . "connect-src 'self'; "
         . "form-action 'self'; "
         . "frame-ancestors 'none'; "
