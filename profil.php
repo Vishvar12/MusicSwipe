@@ -19,6 +19,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? 'profile';
 
     // Photo de profil : formulaire séparé du pseudo et des genres
+    if ($action === 'share') {
+        try {
+            $stmt = $pdo->prepare('UPDATE users SET share_taste = :share WHERE id = :uid');
+            $stmt->execute(['share' => ($_POST['share'] ?? '') === '1' ? 1 : 0, 'uid' => $userId]);
+            $_SESSION['flash'] = ($_POST['share'] ?? '') === '1' ? 'Tes amis peuvent voir tes goûts' : 'Tes goûts sont privés';
+            redirect('profil.php');
+        } catch (PDOException $e) {
+            error_log('MusicSwipe partage : ' . $e->getMessage());
+            $errors['form'] = 'Une erreur est survenue. Réessaie dans un instant.';
+        }
+    }
+
     if ($action === 'avatar' || $action === 'avatar_delete') {
         try {
             if ($action === 'avatar') {
@@ -81,11 +93,15 @@ $stats = null;
 $genres = [];
 $loadError = false;
 $avatarUrl = null;
+$shareTaste = false;
 try {
     $stats = get_user_stats($pdo, $userId);
     $genres = get_all_genres($pdo);
     $avatarUrl = get_avatar_url($pdo, $userId);
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || isset($errors['avatar'])) {
+    $stmt = $pdo->prepare('SELECT share_taste FROM users WHERE id = :uid');
+    $stmt->execute(['uid' => $userId]);
+    $shareTaste = (bool) $stmt->fetchColumn();
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $action !== 'profile') {
         $selected = get_user_genre_ids($pdo, $userId);
     }
 } catch (PDOException $e) {
@@ -192,6 +208,19 @@ require __DIR__ . '/includes/header.php';
                     </dd>
                 </div>
             </dl>
+        </section>
+
+        <section class="profile__section" aria-labelledby="share-title">
+            <h2 id="share-title" class="subtitle">Partager mes goûts</h2>
+            <p class="text-secondary"><?= $shareTaste ? 'Activé' : 'Désactivé' ?> : <?= $shareTaste
+                ? 'tes amis acceptés peuvent voir vos likes en commun et votre compatibilité.'
+                : "personne ne voit tes likes. Active pour découvrir vos matchs entre amis." ?></p>
+            <form method="post" action="profil.php">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="share">
+                <input type="hidden" name="share" value="<?= $shareTaste ? '0' : '1' ?>">
+                <button class="btn btn--secondary" type="submit"><?= $shareTaste ? 'Désactiver' : 'Activer' ?></button>
+            </form>
         </section>
 
         <!-- Modification du profil (Update) -->

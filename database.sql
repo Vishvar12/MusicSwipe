@@ -85,7 +85,8 @@ CREATE TABLE `swipes` (
   `user_id` int UNSIGNED NOT NULL,
   `track_id` int UNSIGNED NOT NULL,
   `action` enum('like','dislike') COLLATE utf8mb4_general_ci NOT NULL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `is_super` tinyint UNSIGNED NOT NULL DEFAULT '0'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -158,7 +159,8 @@ CREATE TABLE `users` (
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `email_verified_at` datetime DEFAULT NULL,
   `session_version` int UNSIGNED NOT NULL DEFAULT '0',
-  `friend_code` varchar(16) COLLATE utf8mb4_general_ci DEFAULT NULL
+  `friend_code` varchar(16) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `share_taste` tinyint UNSIGNED NOT NULL DEFAULT '0'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------

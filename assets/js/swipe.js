@@ -24,6 +24,13 @@
     const swipeError = $('[data-swipe-error]');
     const swipeErrorText = $('[data-swipe-error-text]');
     const toast = $('[data-toast]');
+    const superButton = $('[data-swipe-super]');
+    const undoButton = $('[data-swipe-undo]');
+    const sendButton = $('[data-swipe-send]');
+    const ambient = $('[data-ambient]');
+    const peeks = root.querySelectorAll('[data-peek]');
+    let superAvailable = false;
+    let canUndo = false;
 
     let queue = [];
     let current = null;
@@ -35,13 +42,16 @@
     // --- Affichage -----------------------------------------------------------
     const showView = (name) => {
         views.forEach((view) => { view.hidden = view.dataset.view !== name; });
-        controls.forEach((el) => { el.hidden = name === 'empty' || name === 'error'; });
+        controls.forEach((el) => { el.hidden = name === 'error'; });
         setButtons(name === 'ready' && !busy);
     };
 
     const setButtons = (enabled) => {
         likeButton.disabled = !enabled;
         dislikeButton.disabled = !enabled;
+        superButton.disabled = !enabled || !superAvailable;
+        sendButton.disabled = !enabled;
+        undoButton.disabled = busy || !canUndo;
     };
 
     const setRemaining = (count) => {
@@ -76,7 +86,21 @@
         dislikeButton.setAttribute('aria-label', `Je passe : ${track.title}`);
         swipeError.hidden = true;
         announcer.textContent = `Nouveau morceau : ${track.title}, de ${track.artist}`;
+        $('[data-track-album]').textContent = track.album ?? '';
+        $('[data-track-score]').textContent = track.score + ' % compatible';
         player.load(track.preview_url);
+        player.autoPlay();
+
+        // Fond flou aux couleurs de la pochette, et cartes suivantes derrière
+        ambient.onload = () => { ambient.hidden = false; };
+        ambient.onerror = () => { ambient.hidden = true; };
+        ambient.src = track.cover_url;
+        [queue[1], queue[0]].forEach((upcoming, index) => {
+            peeks[index].hidden = !upcoming;
+            if (upcoming) {
+                peeks[index].querySelector('img').src = upcoming.cover_url;
+            }
+        });
     };
 
     // --- Appels serveur ------------------------------------------------------
@@ -120,6 +144,8 @@
         try {
             const data = await api(root.dataset.apiTracks);
             queue = data.tracks;
+            superAvailable = data.super;
+            canUndo = data.can_undo;
             setRemaining(data.remaining);
             next();
         } catch {
@@ -138,6 +164,8 @@
         } else {
             player.stop();
             setRemaining(0);
+            peeks.forEach((peek) => { peek.hidden = true; });
+            ambient.hidden = true;
             showView('empty');
         }
     };
@@ -148,16 +176,22 @@
             return;
         }
         card.classList.add('is-leaving');
+        if (action === 'super') {
+            card.style.transform = 'translateY(-130%) scale(0.9)';
+            setTimeout(resolve, 250);
+            return;
+        }
         const direction = action === 'like' ? 1 : -1;
         card.style.transform = `translateX(${direction * 120}%) rotate(${direction * 18}deg)`;
         setTimeout(resolve, 250);
     });
 
     const decide = async (action) => {
-        if (!current || busy) {
-            return;
+        if (!current || busy || (action === 'super' && !superAvailable)) {
+            return false;
         }
         busy = true;
+        navigator.vibrate?.(action === 'super' ? [20, 40, 20] : 15);
         pendingAction = action;
         setButtons(false);
         player.stop(); // l'audio s'arrête à chaque swipe
@@ -170,32 +204,149 @@
                 body: { track_id: current.id, action },
             });
             setRemaining(data.remaining);
+            superAvailable = data.super;
+            canUndo = true;
             if (action === 'like') {
                 showToast('Ajouté à Mes likes');
+            } else if (action === 'super') {
+                showToast('Super like !');
+                rain();
             }
             await leaveAnimation(action);
             busy = false;
             pendingAction = null;
+            const title = current.title;
             next();
+            if (data.matches.length > 0) {
+                showMatch(data.matches, title);
+            }
+            return true;
         } catch (error) {
             busy = false;
             resetCardPosition();
             swipeErrorText.textContent = error.message || "Ton choix n'a pas pu être enregistré. Vérifie ta connexion.";
             swipeError.hidden = false;
             setButtons(true);
+            return false;
         }
     };
 
+    // --- Effets ----------------------------------------------------------------
+    const rain = () => {
+        if (reducedMotion) {
+            return;
+        }
+        const box = $('[data-confetti]');
+        for (let i = 0; i < 36; i += 1) {
+            const heart = document.createElement('span');
+            heart.textContent = ['♥', '★', '♪'][i % 3];
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 600 + 'ms';
+            heart.style.fontSize = 18 + Math.random() * 28 + 'px';
+            heart.addEventListener('animationend', () => heart.remove());
+            box.append(heart);
+        }
+    };
+
+    const matchDialog = $('[data-match]');
+    const showMatch = (matches, title) => {
+        const names = matches.map((match) => match.pseudo).join(', ');
+        $('[data-match-text]').textContent = `${names} ${matches.length > 1 ? 'aiment' : 'aime'} aussi « ${title} ».`;
+        $('[data-match-chat]').href = `chat.php?id=${matches[0].friendship_id}`;
+        player.stop();
+        rain();
+        matchDialog.showModal();
+    };
+    $('[data-match-close]').addEventListener('click', () => matchDialog.close());
+
+    // --- Annuler le dernier swipe ------------------------------------------------
+    const undo = async () => {
+        if (busy || !canUndo) {
+            return;
+        }
+        busy = true;
+        setButtons(false);
+        try {
+            const data = await api('api/undo_swipe.php', { method: 'POST', body: {} });
+            busy = false;
+            canUndo = false;
+            superAvailable = data.super;
+            setRemaining(data.remaining);
+            if (data.track) {
+                player.stop();
+                if (current) {
+                    queue.unshift(current);
+                }
+                current = data.track;
+                renderCard(current);
+                showView('ready');
+                showToast('Swipe annulé');
+            }
+        } catch (error) {
+            busy = false;
+            canUndo = false;
+            showToast(error.message || "Le swipe n'a pas pu être annulé.");
+        }
+        setButtons(!card.hidden);
+    };
+
+    // --- Envoyer à un ami (le morceau est liké puis envoyé) ------------------------
+    const sendDialog = $('[data-send-dialog]');
+    const sendList = $('[data-send-list]');
+    const openSend = async () => {
+        if (!current || busy) {
+            return;
+        }
+        const track = current;
+        sendList.replaceChildren();
+        $('[data-send-empty]').hidden = true;
+        $('[data-send-state]').textContent = 'Chargement…';
+        sendDialog.showModal();
+        try {
+            const { friends } = await api('api/share_friends.php');
+            $('[data-send-state]').textContent = friends.length ? `« ${track.title} » sera aussi ajouté à tes likes.` : "Tu n'as pas encore d'amis ici.";
+            $('[data-send-empty]').hidden = friends.length > 0;
+            sendList.replaceChildren(...friends.map((friend) => {
+                const item = document.createElement('li');
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'picker__item';
+                button.textContent = friend.pseudo;
+                button.addEventListener('click', async () => {
+                    sendDialog.close();
+                    if (current !== track || !(await decide('like'))) {
+                        return;
+                    }
+                    try {
+                        await api('api/send_message.php', { method: 'POST', body: { friendship_id: friend.id, track_id: track.id } });
+                        showToast(`Envoyé à ${friend.pseudo}`);
+                    } catch (error) {
+                        showToast(error.message || "Le son n'a pas pu être envoyé.");
+                    }
+                });
+                item.append(button);
+                return item;
+            }));
+        } catch {
+            $('[data-send-state]').textContent = 'Impossible de charger tes amis. Ferme puis réessaie.';
+        }
+    };
+    $('[data-send-close]').addEventListener('click', () => sendDialog.close());
+
     // --- Glisser à la souris ou au doigt -------------------------------------
     let startX = null;
+    let startY = 0;
     let deltaX = 0;
+    let deltaY = 0;
 
     card.addEventListener('pointerdown', (event) => {
         if (busy || event.button !== 0 || event.target.closest('button')) {
             return;
         }
         startX = event.clientX;
+        startY = event.clientY;
         deltaX = 0;
+        deltaY = 0;
         card.setPointerCapture(event.pointerId);
         card.classList.add('is-dragging');
     });
@@ -205,8 +356,13 @@
             return;
         }
         deltaX = event.clientX - startX;
-        card.style.transform = `translateX(${deltaX}px) rotate(${deltaX / 20}deg)`;
-        if (deltaX > 40) {
+        deltaY = event.clientY - startY;
+        const up = Math.min(0, deltaY);
+        // Inclinaison 3D qui suit le doigt
+        card.style.transform = `perspective(900px) translate(${deltaX}px, ${up}px) rotate(${deltaX / 20}deg) rotateY(${Math.max(-18, Math.min(18, deltaX / 10))}deg) rotateX(${Math.max(-12, up / 20)}deg)`;
+        if (superAvailable && deltaY < -60 && Math.abs(deltaY) > Math.abs(deltaX)) {
+            card.dataset.intent = 'super';
+        } else if (deltaX > 40) {
             card.dataset.intent = 'like';
         } else if (deltaX < -40) {
             card.dataset.intent = 'dislike';
@@ -221,7 +377,9 @@
         }
         startX = null;
         card.classList.remove('is-dragging');
-        if (deltaX > SWIPE_THRESHOLD) {
+        if (superAvailable && deltaY < -SWIPE_THRESHOLD && Math.abs(deltaY) > Math.abs(deltaX)) {
+            decide('super');
+        } else if (deltaX > SWIPE_THRESHOLD) {
             decide('like');
         } else if (deltaX < -SWIPE_THRESHOLD) {
             decide('dislike');
@@ -235,10 +393,20 @@
     // --- Boutons et clavier --------------------------------------------------
     likeButton.addEventListener('click', () => decide('like'));
     dislikeButton.addEventListener('click', () => decide('dislike'));
+    superButton.addEventListener('click', () => decide('super'));
+    undoButton.addEventListener('click', undo);
+    sendButton.addEventListener('click', openSend);
     $('[data-swipe-retry]').addEventListener('click', () => decide(pendingAction));
     $('[data-reload]').addEventListener('click', loadTracks);
 
     document.addEventListener('keydown', (event) => {
+        if (document.querySelector('dialog[open]')) {
+            return;
+        }
+        if (event.key.toLowerCase() === 'z' && !event.ctrlKey && !event.metaKey) {
+            undo();
+            return;
+        }
         if (card.hidden || event.altKey || event.ctrlKey || event.metaKey
             || event.target.closest('input, textarea, select')) {
             return;
@@ -249,6 +417,9 @@
         } else if (event.key === 'ArrowLeft') {
             event.preventDefault();
             decide('dislike');
+        } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            decide('super');
         } else if (event.key === ' ' && !event.target.closest('a, button')) {
             // Sur un bouton ou un lien, Espace garde son comportement natif (activer l'élément)
             event.preventDefault();

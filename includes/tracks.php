@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/deezer.php';
+require_once __DIR__ . '/taste.php';
 
 /**
  * Morceaux, swipes et playlist « Mes likes ».
@@ -39,26 +40,31 @@ function count_remaining_tracks(PDO $pdo, int $userId): int
 }
 
 /**
- * Prochains morceaux à proposer : jamais swipés, genres préférés en premier.
+ * Prochains morceaux à proposer : jamais swipés, genres préférés puis meilleure compatibilité.
+ * $only : un seul morceau précis (annulation du dernier swipe).
  */
-function get_next_tracks(PDO $pdo, int $userId, int $limit = 10): array
+function get_next_tracks(PDO $pdo, int $userId, int $limit = 10, int $only = 0): array
 {
     $stmt = $pdo->prepare(
-        'SELECT t.id, t.title, t.artist, t.cover_url, t.album, t.artist_id, t.album_id, g.name AS genre,
+        'SELECT t.id, t.title, t.artist, t.cover_url, t.genre_id, t.album, t.artist_id, t.album_id, g.name AS genre,
                 (ug.genre_id IS NOT NULL) AS preferred
          FROM tracks t
          JOIN genres g ON g.id = t.genre_id
          LEFT JOIN user_genres ug ON ug.genre_id = t.genre_id AND ug.user_id = :uid_pref
          WHERE NOT EXISTS (SELECT 1 FROM swipes s WHERE s.track_id = t.id AND s.user_id = :uid_swipe)
+           AND (:only1 = 0 OR t.id = :only2)
          ORDER BY preferred DESC, RAND()
          LIMIT :lim'
     );
     $stmt->bindValue('uid_pref', $userId, PDO::PARAM_INT);
     $stmt->bindValue('uid_swipe', $userId, PDO::PARAM_INT);
-    $stmt->bindValue('lim', $limit, PDO::PARAM_INT);
+    $stmt->bindValue('only1', $only, PDO::PARAM_INT);
+    $stmt->bindValue('only2', $only, PDO::PARAM_INT);
+    $stmt->bindValue('lim', $limit * 4, PDO::PARAM_INT);
     $stmt->execute();
 
-    return array_map(static fn (array $row): array => [
+    $taste = get_taste($pdo, $userId);
+    $tracks = array_map(static fn (array $row): array => [
         'id'          => (int) $row['id'],
         'title'       => $row['title'],
         'artist'      => $row['artist'],
@@ -69,7 +75,10 @@ function get_next_tracks(PDO $pdo, int $userId, int $limit = 10): array
         'album_id'    => (int) $row['album_id'],
         'genre'       => $row['genre'],
         'preferred'   => (bool) $row['preferred'],
+        'score'       => track_score($taste, (int) $row['genre_id'], $row['artist']),
     ], $stmt->fetchAll());
+    usort($tracks, static fn (array $a, array $b): int => [$b['preferred'], $b['score']] <=> [$a['preferred'], $a['score']]);
+    return array_slice($tracks, 0, $limit);
 }
 
 /**

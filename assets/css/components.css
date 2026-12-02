@@ -1909,3 +1909,201 @@ select.field__input {
         animation: none;
     }
 }
+
+/* Swipe immersif (T12) -------------------------------------------------------- */
+.swipe__ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.swipe__ambient img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(60px) saturate(1.5);
+    opacity: 0.45;
+    transform: scale(1.2);
+    transition: opacity 600ms ease;
+}
+
+.swipe__stage .track-card {
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: clamp(360px, calc(100dvh - 330px), 600px);
+    padding: 0;
+    overflow: hidden;
+    touch-action: none;
+}
+
+.swipe__stage .track-card__cover {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
+}
+
+.track-card__overlay {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: var(--space-2);
+    padding: 96px var(--space-5) var(--space-5);
+    background: linear-gradient(to top, var(--bg-main) 45%, transparent);
+}
+
+.track-card__album:empty {
+    display: none;
+}
+
+.track-card__stamp--super {
+    top: 40%;
+    left: 50%;
+    color: var(--warning);
+    transform: translateX(-50%) rotate(-8deg);
+    white-space: nowrap;
+}
+
+.track-card[data-intent="super"] {
+    border-color: var(--warning);
+}
+
+.track-card[data-intent="super"] .track-card__stamp--super {
+    opacity: 1;
+}
+
+.swipe__stage .track-card--skeleton {
+    justify-content: flex-start;
+    padding: var(--space-4);
+}
+
+.score {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    z-index: 1;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-full);
+    background: var(--overlay);
+    color: var(--primary);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+}
+
+.track-peek {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    transform: translateY(12px) scale(0.95);
+}
+
+.track-peek--far {
+    transform: translateY(24px) scale(0.9);
+    opacity: 0.6;
+}
+
+.track-peek img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.5);
+}
+
+.equalizer {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 28px;
+}
+
+.equalizer span {
+    flex: 1;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--primary);
+    transform: scaleY(0.08);
+    transform-origin: bottom;
+}
+
+.track-card:has(.player[data-state="playing"]) .equalizer span {
+    animation: equalize 900ms ease-in-out infinite alternate;
+}
+
+.equalizer span:nth-child(2n) { animation-duration: 620ms !important; }
+.equalizer span:nth-child(3n) { animation-duration: 780ms !important; }
+.equalizer span:nth-child(5n) { animation-duration: 480ms !important; }
+
+@keyframes equalize {
+    from { transform: scaleY(0.15); }
+    to { transform: scaleY(1); }
+}
+
+.swipe .swipe__actions {
+    align-items: center;
+    gap: var(--space-3);
+    padding-top: var(--space-5);
+}
+
+.swipe-btn--sm {
+    width: 48px;
+    height: 48px;
+    background: var(--bg-surface);
+}
+
+.swipe-btn--undo { border-color: var(--border); color: var(--text-secondary); }
+.swipe-btn--super { border-color: var(--warning); color: var(--warning); }
+.swipe-btn--send { border-color: var(--success); color: var(--success); }
+
+.swipe-btn:hover:not(:disabled) {
+    transform: scale(1.1);
+}
+
+.match {
+    text-align: center;
+}
+
+.match__hearts {
+    font-size: 72px;
+    line-height: 1;
+    animation: celebrate-flame 700ms ease-out 3 alternate;
+}
+
+.match__title {
+    color: var(--primary);
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-bold);
+}
+
+.confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.confetti span {
+    position: absolute;
+    top: -48px;
+    color: var(--primary);
+    animation: fall 1.8s ease-in both;
+}
+
+.confetti span:nth-child(3n) { color: var(--warning); }
+.confetti span:nth-child(3n + 1) { color: var(--accent); }
+
+@keyframes fall {
+    to { transform: translateY(110vh) rotate(360deg); opacity: 0.2; }
+}
+
+.picker__item {
+    min-height: var(--touch-target);
+}

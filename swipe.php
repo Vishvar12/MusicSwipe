@@ -24,7 +24,11 @@ require __DIR__ . '/includes/header.php';
 
     <p class="visually-hidden" aria-live="polite" data-announce></p>
 
+    <div class="swipe__ambient" aria-hidden="true"><img data-ambient src="" alt="" hidden></div>
+
     <div class="swipe__stage">
+        <div class="track-peek track-peek--far" data-peek hidden aria-hidden="true"><img src="" alt=""></div>
+        <div class="track-peek" data-peek hidden aria-hidden="true"><img src="" alt=""></div>
         <!-- État : chargement -->
         <div class="track-card track-card--skeleton" data-view="loading" aria-hidden="true">
             <span class="skeleton skeleton--cover"></span>
@@ -38,16 +42,22 @@ require __DIR__ . '/includes/header.php';
             <span class="track-card__stamp track-card__stamp--like" aria-hidden="true">J'AIME</span>
             <span class="track-card__stamp track-card__stamp--dislike" aria-hidden="true">JE PASSE</span>
 
+            <span class="track-card__stamp track-card__stamp--super" aria-hidden="true">SUPER LIKE</span>
+
             <div class="track-card__cover">
                 <span class="track-card__cover-fallback"><?= icon('music', 96) ?></span>
-                <img data-track-cover src="" alt="" width="310" height="310" draggable="false" hidden>
+                <img data-track-cover src="" alt="" width="1000" height="1000" draggable="false" hidden>
             </div>
 
+            <p class="score" data-track-score></p>
+            <div class="track-card__overlay">
             <h2 class="track-card__title" id="track-title" data-track-title></h2>
             <p class="track-card__meta">
                 <span class="track-card__artist" data-track-artist></span>
                 <span class="badge" data-track-genre></span>
             </p>
+            <p class="text-small text-secondary track-card__album" data-track-album></p>
+            <div class="equalizer" aria-hidden="true"><?= str_repeat('<span></span>', 24) ?></div>
 
             <div class="player" data-player data-state="idle">
                 <button class="player__toggle" type="button" data-player-toggle aria-label="Écouter l'extrait">
@@ -74,6 +84,7 @@ require __DIR__ . '/includes/header.php';
                 <span data-swipe-error-text>Ton choix n'a pas pu être enregistré.</span>
                 <button class="btn btn--secondary btn--sm" type="button" data-swipe-retry>Réessayer</button>
             </div>
+            </div>
         </article>
 
         <!-- État : vide -->
@@ -97,26 +108,39 @@ require __DIR__ . '/includes/header.php';
     </div>
 
     <div class="swipe__actions" data-swipe-controls>
-        <div class="swipe__action">
-            <button class="swipe-btn swipe-btn--dislike" type="button" data-swipe-dislike aria-label="Je passe" disabled>
-                <?= icon('x', 28) ?>
-            </button>
-            <span class="text-small text-secondary" aria-hidden="true">Je passe</span>
-        </div>
-        <div class="swipe__action">
-            <button class="swipe-btn swipe-btn--like" type="button" data-swipe-like aria-label="J'aime" disabled>
-                <?= icon('heart', 28) ?>
-            </button>
-            <span class="text-small text-secondary" aria-hidden="true">J'aime</span>
-        </div>
+        <button class="swipe-btn swipe-btn--sm swipe-btn--undo" type="button" data-swipe-undo aria-label="Annuler le dernier swipe" disabled><?= icon('undo', 22) ?></button>
+        <button class="swipe-btn swipe-btn--dislike" type="button" data-swipe-dislike aria-label="Je passe" disabled><?= icon('x', 28) ?></button>
+        <button class="swipe-btn swipe-btn--sm swipe-btn--super" type="button" data-swipe-super aria-label="Super like (1 par jour)" disabled><?= icon('star', 22) ?></button>
+        <button class="swipe-btn swipe-btn--like" type="button" data-swipe-like aria-label="J'aime" disabled><?= icon('heart', 28) ?></button>
+        <button class="swipe-btn swipe-btn--sm swipe-btn--send" type="button" data-swipe-send aria-label="Liker et envoyer à un ami" disabled><?= icon('send', 20) ?></button>
     </div>
     <p class="swipe__hint text-small text-secondary" data-swipe-controls>
-        Glisse la carte ou utilise les flèches ← →. Espace : écouter / pause.
+        ← je passe · → j'aime · ↑ super like · Z annuler · Espace écouter
     </p>
 
     <div class="toast" data-toast role="status" hidden>
         <?= icon('check', 20) ?><span data-toast-text></span>
     </div>
+
+    <dialog class="modal match" data-match aria-labelledby="match-title">
+        <p class="match__hearts" aria-hidden="true">💘</p>
+        <h2 class="match__title" id="match-title">C'est un match !</h2>
+        <p data-match-text></p>
+        <div class="modal__actions">
+            <button class="btn btn--secondary" type="button" data-match-close>Continuer</button>
+            <a class="btn btn--primary" href="amis.php" data-match-chat>Discuter</a>
+        </div>
+    </dialog>
+
+    <dialog class="modal" data-send-dialog aria-labelledby="send-title">
+        <h2 class="subtitle" id="send-title">Envoyer à un ami</h2>
+        <p class="text-secondary" data-send-state role="status"></p>
+        <a class="btn btn--primary" href="amis.php" data-send-empty hidden>Ajouter un ami</a>
+        <ul class="picker__list" data-send-list></ul>
+        <div class="modal__actions"><button class="btn btn--secondary" type="button" data-send-close>Fermer</button></div>
+    </dialog>
+
+    <div class="confetti" data-confetti aria-hidden="true"></div>
 
     <audio data-audio preload="none"></audio>
 </section>
