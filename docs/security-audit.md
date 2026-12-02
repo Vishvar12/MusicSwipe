@@ -53,7 +53,8 @@ Compte A et compte B créés pour l'audit, chacun dans sa propre session. A like
 ## 4. Limites connues (non corrigées, assumées)
 
 - **Limite de tentatives par session :** le compteur est stocké dans la session ; un attaquant qui supprime ses cookies à chaque essai repart de zéro. Une protection complète demanderait une table des tentatives par adresse IP et par email (hors périmètre du MVP).
-- **Pas de réinitialisation de mot de passe ni de vérification d'email** (hors périmètre dans `PROJECT.md` : nécessite un serveur d'envoi d'e-mails).
+- **Emails (ajout après T7) :** envoi limité par compte (1 par minute, 5 par heure), pas par adresse IP : les inscriptions en masse ne sont pas bloquées. La réponse de « mot de passe oublié » part avant l'envoi ; à revérifier selon l'hébergeur.
 - **Données de test externes :** pochettes (picsum.photos) et extraits (soundhelix.com) sont chargés depuis des services tiers autorisés dans la CSP ; picsum renvoie parfois une 404, l'icône de remplacement s'affiche alors.
 - **HTTPS :** le cookie `Secure` et le chiffrement dépendent de l'hébergeur (actif sur alwaysdata, voir `docs/DEPLOY.md`) ; en local MAMP, la connexion est en HTTP.
 - **`.htaccess` :** les protections du §2 (point 3) supposent Apache avec `AllowOverride` actif (cas de MAMP et d'alwaysdata). À revérifier après déploiement.
+- **Messagerie (T9) :** messages non chiffrés de bout en bout (lisibles en base par l'administrateur) ; actualisation toutes les 3 s ; limites de 30 messages par minute (compte) et 20 codes par heure (session, contournable en se reconnectant).

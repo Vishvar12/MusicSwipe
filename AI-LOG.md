@@ -132,3 +132,31 @@
 - **Limites assumées :** blocage de connexion par session (contournable en supprimant les cookies) ; HTTPS dépendant de l'hébergeur ; protections `.htaccess` à revérifier en production.
 - **Reste à faire (par l'étudiant, avec ses identifiants) :** créer le compte d'hébergement, la base, `config.local.php` de production et envoyer le code ; puis tests en production avec Claude et ajout de l'URL dans le README. Bonus API Deezer/iTunes ensuite, sur `feature/bonus-api`.
 - **Décision :** à relire (`git diff`) puis committer.
+
+## 2026-12-02 — Mot de passe oublié et confirmation d'email
+- **Outil :** Claude Code (plan validé avant exécution)
+- **Branche :** `feature/email-auth`
+- **Prompt / Objectif :** Ajouter un « mot de passe oublié » avec un email soigné, et un email de bienvenue et de confirmation à l'inscription.
+- **Écart de périmètre validé :** la réinitialisation par email était dans « Won't have » ; `PROJECT.md` mis à jour.
+- **Résultat :** 4 pages (`forgot_password`, `reset_password`, `verify_email`, `resend_verification`), client SMTP sans librairie, modèles d'emails lisant les couleurs de `tokens.css`, table `email_tokens` (hash SHA-256, usage unique), `session_version` pour déconnecter les autres appareils, migration 003.
+- **Vérification :** base de test séparée et faux serveur SMTP : parcours complets, liens expirés / réutilisés / mauvais usage refusés, CSRF 403, compte B intact, limite d'envoi, panne SMTP ; `php -l` OK ; rendu 390 et 1440 px ; TLS vers smtp.gmail.com OK.
+- **Ajustement demandé :** réception confirmée par l'étudiant pour l'email de mot de passe oublié ; essai d'un fond blanc avec pied noir, refusé par l'étudiant : design sombre d'origine rétabli.
+- **Non vérifié :** réception de l'email de bienvenue, rendu dans les autres messageries.
+- **Décision :** à relire (`git diff`) puis committer.
+
+## 2026-12-02 — Ticket T8 — Photo de profil
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/avatar`
+- **Résultat :** envoi, aperçu et suppression de la photo ; image réencodée en JPEG 512 px (`includes/avatar.php`), fichiers hors Git, `uploads/.htaccess` sans exécution de scripts.
+- **Vérification :** 15 contrôles (PNG, JPEG piégé nettoyé, PHP / SVG / GIF / image géante / tronquée refusés, 5 Mo, CSRF, compte B intact) ; script PHP déposé dans `uploads/` → 403.
+
+## 2026-12-02 — Ticket T9 — Amis et messagerie
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/friends-chat`
+- **Écart de périmètre validé :** le social était dans « Won't have » ; `PROJECT.md` et `AGENTS.md` mis à jour à la demande de l'étudiant.
+- **Résultat :** `amis.php`, `chat.php`, 3 endpoints, migration 004, 4e onglet avec pastille.
+- **Vérification :** 51 contrôles à 3 comptes (C ne peut ni lire, ni écrire, ni agir sur la conversation A–B ; CSRF, XSS, limites, blocage, retrait).
+
+## 2026-12-02 — Ticket T10 — Sons du jour et flammes
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/flames`
+- **Résultat :** envoi d'un son depuis « Mes likes », lecteur 30 s, ajout aux likes, flammes, paliers, animation ; migration 005 ; PHP et MySQL réglés sur l'heure de Paris.
+- **Vérification :** 34 contrôles (jour manqué, changement de jour et d'heure d'été, 18 h, un seul point par jour, compte C refusé, CSRF) ; rendu 390 et 1440 px, console sans erreur.
+- **Décision :** branches à relire ; rien n'est fusionné dans `main`.

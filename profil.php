@@ -5,6 +5,7 @@ require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
 require __DIR__ . '/includes/genres.php';
 require __DIR__ . '/includes/stats.php';
+require_once __DIR__ . '/includes/avatar.php';
 
 $userId = require_login();
 
@@ -15,7 +16,30 @@ $selected = [];
 // --- Modification du profil (US-10) : identité tirée de la session uniquement ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
+    $action = $_POST['action'] ?? 'profile';
 
+    // Photo de profil : formulaire séparé du pseudo et des genres
+    if ($action === 'avatar' || $action === 'avatar_delete') {
+        try {
+            if ($action === 'avatar') {
+                $errors['avatar'] = save_avatar($pdo, $userId, $_FILES['avatar'] ?? null);
+                $done = 'Photo de profil mise à jour';
+            } else {
+                delete_avatar($pdo, $userId);
+                $done = 'Photo de profil supprimée';
+            }
+            if (!isset($errors['avatar'])) {
+                $_SESSION['flash'] = $done;
+                redirect('profil.php');
+            }
+        } catch (PDOException $e) {
+            error_log('MusicSwipe avatar : ' . $e->getMessage());
+            $errors['avatar'] = 'Une erreur est survenue. Réessaie dans un instant.';
+        }
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'profile') {
     $pseudo = is_string($_POST['pseudo'] ?? null) ? trim($_POST['pseudo']) : '';
     $selected = filter_valid_genre_ids($pdo, $_POST['genres'] ?? []);
 
@@ -56,10 +80,12 @@ unset($_SESSION['flash']);
 $stats = null;
 $genres = [];
 $loadError = false;
+$avatarUrl = null;
 try {
     $stats = get_user_stats($pdo, $userId);
     $genres = get_all_genres($pdo);
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $avatarUrl = get_avatar_url($pdo, $userId);
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || isset($errors['avatar'])) {
         $selected = get_user_genre_ids($pdo, $userId);
     }
 } catch (PDOException $e) {
@@ -68,20 +94,40 @@ try {
 }
 
 $displayPseudo = (string) ($_SESSION['pseudo'] ?? '');
-$initial = mb_strtoupper(mb_substr($displayPseudo, 0, 1));
 
 $pageTitle = 'Profil';
 $activeNav = 'profil';
-$pageScripts = ['assets/js/onboarding.js', 'assets/js/forms.js'];
+$pageScripts = ['assets/js/avatar.js', 'assets/js/onboarding.js', 'assets/js/forms.js'];
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="profile" aria-labelledby="page-title">
     <header class="profile__header">
-        <span class="profile__avatar" aria-hidden="true"><?= e($initial) ?></span>
+        <form class="avatar-form" method="post" action="profil.php" enctype="multipart/form-data"
+              data-avatar-form data-loading-text="Envoi…">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="avatar">
+            <label class="avatar-form__picker">
+                <span class="visually-hidden">Changer ma photo de profil (JPG, PNG ou WebP, 5 Mo maximum)</span>
+                <input class="visually-hidden" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required>
+                <?= avatar_html($displayPseudo, $avatarUrl, 'avatar profile__avatar') ?>
+                <span class="avatar-form__badge"><?= icon('camera', 16) ?></span>
+            </label>
+            <button class="btn btn--primary btn--sm" type="submit">Enregistrer la photo</button>
+            <p class="field__error" data-avatar-error role="alert" <?= isset($errors['avatar']) ? '' : 'hidden' ?>>
+                <?= icon('alert', 16) ?><span><?= e($errors['avatar'] ?? '') ?></span>
+            </p>
+        </form>
         <div>
             <h1 id="page-title" class="subtitle"><?= e($displayPseudo) ?></h1>
             <?php if ($stats !== null): ?>
                 <p class="text-small text-secondary">Membre depuis <?= e($stats['member_since']) ?></p>
+            <?php endif; ?>
+            <?php if ($avatarUrl !== null): ?>
+                <form method="post" action="profil.php">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="avatar_delete">
+                    <button class="link-btn text-small" type="submit">Supprimer la photo</button>
+                </form>
             <?php endif; ?>
         </div>
     </header>

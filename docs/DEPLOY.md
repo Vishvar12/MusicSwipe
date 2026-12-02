@@ -41,6 +41,13 @@ define('DB_NAME', '<compte>_musicswipe');
 define('DB_USER', '<utilisateur MySQL>');
 define('DB_PASS', '<mot de passe MySQL>');
 define('APP_DEBUG', false); // production : aucune erreur PHP à l'écran
+define('APP_URL', 'https://<compte>.alwaysdata.net');
+define('SMTP_HOST', 'smtp.gmail.com');
+define('SMTP_PORT', 587);
+define('SMTP_SECURE', 'tls');
+define('SMTP_USER', '<adresse Gmail>');
+define('SMTP_PASS', '<mot de passe d application Google>');
+define('MAIL_FROM', '');
 ```
 
 ### 5. Mettre à jour après un nouveau ticket
@@ -64,3 +71,5 @@ Si le ticket ajoute un fichier dans `migrations/`, l'exécuter une fois dans php
 | 7 | Console du navigateur | Aucune erreur, aucune violation CSP |
 
 Une fois validée, ajouter l'URL publique dans `README.md` (section « Liens »).
+
+**Photos de profil :** le dossier `uploads/avatars/` doit être accessible en écriture par PHP (extension GD active). `/uploads/avatars/test.php` doit répondre 403 ; après un nouveau clonage, recopier les photos, qui ne sont pas dans Git.

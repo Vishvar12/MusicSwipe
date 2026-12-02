@@ -12,12 +12,13 @@ MusicSwipe est une application web interactive de découverte musicale inspirée
 - **Dépôt GitHub :** https://github.com/Vishvar12/MusicSwipe
 
 ## Fonctionnalités (MVP)
-- Inscription, connexion, déconnexion ; pages privées protégées
+- Inscription avec confirmation par email, connexion, mot de passe oublié, déconnexion ; pages privées protégées
 - Onboarding : choix des genres musicaux préférés
 - Swipe like / dislike (glisser, boutons ou clavier ← →) avec extrait audio de 30 s
 - Playlist « Mes likes » : réécoute, note personnelle modifiable, suppression confirmée
 - Recherche, filtre par genre, tri et pagination (critères conservés dans l'URL)
-- Dashboard : swipes, likes, dislikes, taux de like, genre favori ; modification du pseudo et des genres
+- Dashboard : swipes, likes, dislikes, taux de like, genre favori ; modification du pseudo, de la photo et des genres
+- Amis par code, discussion à deux, blocage, sons du jour et flammes 🔥
 - Responsive mobile-first, Design System accessible (WCAG AA)
 
 ## Stack technique
@@ -53,6 +54,8 @@ MusicSwipe est une application web interactive de découverte musicale inspirée
 
    `config.local.php` est ignoré par Git : ne le committez jamais.
 
+   **Emails :** renseigner `APP_URL` et les constantes `SMTP_*` (voir `config.example.php`). Avec Gmail, créer un mot de passe d'application : https://myaccount.google.com/apppasswords
+
 4. **Lancer l'application :**
    - MAMP : démarrer les serveurs puis ouvrir http://localhost:8888/MusicSwipe/
    - XAMPP : http://localhost/MusicSwipe/
@@ -77,7 +80,7 @@ database.sql    schéma + données de test
 ```
 
 ## Base de données
-7 tables reliées par clés étrangères : `users`, `genres`, `user_genres`, `tracks`, `swipes`, `playlists`, `playlist_tracks`. Détail des colonnes et règles métier dans [`PROJECT.md`](PROJECT.md#6-entités-métier-et-relations-mysql).
+11 tables reliées par clés étrangères : `users`, `genres`, `user_genres`, `tracks`, `swipes`, `playlists`, `playlist_tracks`, `email_tokens`, `friendships`, `messages`, `streaks`. Détail des colonnes et règles métier dans [`PROJECT.md`](PROJECT.md#6-entités-métier-et-relations-mysql).
 
 ## Sécurité
 - Mots de passe hachés (`password_hash` / `password_verify`), limite de 5 tentatives de connexion puis blocage 5 minutes

@@ -77,12 +77,13 @@ function require_login(): int
 }
 
 /**
- * Vrai si le compte existe toujours en base.
+ * Vrai si le compte existe toujours en base et si la session n'a pas été révoquée
+ * (session_version augmente à chaque réinitialisation du mot de passe).
  */
 function user_exists(PDO $pdo, int $userId): bool
 {
-    $stmt = $pdo->prepare('SELECT 1 FROM users WHERE id = :uid');
-    $stmt->execute(['uid' => $userId]);
+    $stmt = $pdo->prepare('SELECT 1 FROM users WHERE id = :uid AND session_version = :version');
+    $stmt->execute(['uid' => $userId, 'version' => (int) ($_SESSION['session_version'] ?? 0)]);
     return (bool) $stmt->fetchColumn();
 }
 
@@ -115,11 +116,12 @@ function require_guest(PDO $pdo): void
 /**
  * Ouvre la session d'un utilisateur authentifié (nouvel identifiant de session : anti-fixation).
  */
-function login_user(int $userId, string $pseudo): void
+function login_user(int $userId, string $pseudo, int $sessionVersion): void
 {
     session_regenerate_id(true);
     $_SESSION['user_id'] = $userId;
     $_SESSION['pseudo'] = $pseudo;
+    $_SESSION['session_version'] = $sessionVersion;
     unset($_SESSION['csrf_token']); // nouveau jeton CSRF pour la session authentifiée
 }
 

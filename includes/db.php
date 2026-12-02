@@ -31,6 +31,9 @@ try {
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,       // Tableaux associatifs
         PDO::ATTR_EMULATE_PREPARES   => false,                  // Vraies requêtes préparées (anti-injection SQL)
     ]);
+    // Même heure (Paris) pour PHP et MySQL : jours des messages et des flammes
+    date_default_timezone_set('Europe/Paris');
+    $pdo->prepare('SET time_zone = :tz')->execute(['tz' => date('P')]);
 } catch (PDOException $e) {
     // Le détail technique va dans les logs PHP, jamais à l'écran
     error_log('MusicSwipe : connexion BDD impossible — ' . $e->getMessage());

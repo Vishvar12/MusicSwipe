@@ -59,7 +59,7 @@ config.example.php   modèle de config (versionné) ; config.local.php (ignoré)
 - Aucun secret ni mot de passe réel dans un fichier versionné.
 - Aucune concaténation SQL.
 - Aucune confiance au client pour l'identité ou la propriété d'une donnée.
-- Aucune fonctionnalité de la section « Won't have » de `PROJECT.md` (social, profils publics, admin, paiement, blind test, humeur…).
+- Aucune fonctionnalité de la section « Won't have » de `PROJECT.md` (groupes, partage de playlists, profils publics, admin, paiement, blind test, humeur…).
 - Aucun framework ni librairie (pas de React, Bootstrap, Tailwind, jQuery, Composer) sans validation explicite.
 - Pas de réécriture complète d'un fichier existant : modifications minimales.
 - Pas d'API externe avant que T1 → T6 soient terminés et déployés.

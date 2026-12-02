@@ -13,6 +13,9 @@ const LOGIN_LOCK_SECONDS = 300;
 
 $email = '';
 $error = null;
+$unverified = false;
+$flash = $_SESSION['flash'] ?? null;
+unset($_SESSION['flash']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
@@ -27,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($email === '' || $password === '') {
         $error = 'Renseigne ton email et ton mot de passe.';
     } else {
-        $stmt = $pdo->prepare('SELECT id, pseudo, password_hash FROM users WHERE email = :email');
+        $stmt = $pdo->prepare('SELECT id, pseudo, password_hash, email_verified_at, session_version FROM users WHERE email = :email');
         $stmt->execute(['email' => $email]);
         $user = $stmt->fetch();
 
@@ -46,8 +49,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $pdo->prepare('UPDATE users SET password_hash = :hash WHERE id = :id');
                 $stmt->execute(['hash' => password_hash($password, PASSWORD_DEFAULT), 'id' => $user['id']]);
             }
-            login_user((int) $user['id'], $user['pseudo']);
-            redirect(user_home($pdo, (int) $user['id']));
+            if ($user['email_verified_at'] === null) {
+                // Bon mot de passe, mais adresse non confirmée : aucune session ouverte
+                $unverified = true;
+                $error = 'Confirme ton adresse email avant de te connecter.';
+                $_SESSION['verify_email'] = $email;
+            } else {
+                login_user((int) $user['id'], $user['pseudo'], (int) $user['session_version']);
+                redirect(user_home($pdo, (int) $user['id']));
+            }
         }
     }
 }
@@ -67,8 +77,14 @@ require __DIR__ . '/includes/header.php';
         <p class="text-secondary">Connecte-toi pour reprendre tes découvertes.</p>
     </div>
 
+    <?php if ($flash !== null && $error === null): ?>
+        <p class="alert alert--success" role="status"><?= icon('check', 20) ?><span><?= e($flash) ?></span></p>
+    <?php endif; ?>
     <?php if ($error !== null): ?>
         <p class="alert alert--error" role="alert"><?= icon('alert', 20) ?><span><?= e($error) ?></span></p>
+    <?php endif; ?>
+    <?php if ($unverified): ?>
+        <p class="link-row text-small"><a href="resend_verification.php">Recevoir un nouvel email de confirmation</a></p>
     <?php endif; ?>
 
     <form class="form" method="post" action="login.php" data-loading-text="Connexion…">
@@ -79,6 +95,8 @@ require __DIR__ . '/includes/header.php';
             'required autocomplete="current-password"') ?>
         <button class="btn btn--primary btn--block" type="submit">Se connecter</button>
     </form>
+
+    <p class="link-row text-small"><a href="forgot_password.php">Mot de passe oublié ?</a></p>
 
     <p class="link-row text-small">
         <span class="text-secondary">Pas encore de compte ?</span>

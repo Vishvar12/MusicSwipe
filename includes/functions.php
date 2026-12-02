@@ -29,6 +29,49 @@ function redirect(string $path): never
 }
 
 /**
+ * Erreurs d'un nouveau mot de passe et de sa confirmation (tableau vide si tout est valide).
+ */
+function new_password_errors(string $password, string $confirm): array
+{
+    $errors = [];
+    if (strlen($password) < 8) {
+        $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+    } elseif (strlen($password) > 72) {
+        $errors['password'] = 'Le mot de passe ne doit pas dépasser 72 caractères.';
+    }
+    if ($confirm !== $password) {
+        $errors['password_confirm'] = 'Les deux mots de passe ne correspondent pas.';
+    }
+    return $errors;
+}
+
+/**
+ * Redirige tout de suite le navigateur puis exécute une tâche (envoi d'email).
+ * Le délai d'envoi ne révèle donc pas si un compte existe.
+ */
+function redirect_then(string $path, callable $task): never
+{
+    ignore_user_abort(true);
+    session_write_close();
+    header('Location: ' . $path);
+    header('Content-Length: 0');
+    header('Connection: close');
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    flush();
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    }
+    try {
+        $task();
+    } catch (Throwable $e) {
+        error_log('MusicSwipe tâche après réponse : ' . $e->getMessage());
+    }
+    exit;
+}
+
+/**
  * Envoie une réponse JSON { ok, data|error } avec le code HTTP donné puis arrête le script.
  */
 function json_response(array $payload, int $status = 200): never
@@ -97,6 +140,10 @@ function icon(string $name, int $size = 24): string
         'chevronRight' => '<path d="m9 18 6-6-6-6"/>',
         'pencil' =>'<path d="M21.17 6.81a1 1 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/>',
         'trash'  => '<path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+        'users'  => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',
+        'send'   => '<path d="m22 2-7 20-4-9-9-4ZM22 2 11 13"/>',
+        'more'   => '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+        'camera' => '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
         'check'  => '<path d="M20 6 9 17l-5-5"/>',
         'refresh' => '<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',
     ];

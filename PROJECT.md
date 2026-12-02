@@ -44,16 +44,15 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 
 ### Could have — bonus, uniquement quand le MVP est 100 % fonctionnel et déployé
 - Alimentation du catalogue via l'API Deezer ou iTunes Search (gratuites, sans clé), avec mise en cache dans `tracks`.
-- Avatar de profil (URL d'image).
+- Avatar de profil : photo envoyée depuis `profil.php` (réencodée, 512 px), initiale par défaut. **Fait.**
 
 ### Won't have (this time) — Hors périmètre, NE PAS IMPLÉMENTER
-- Aucune fonctionnalité sociale : amis, messagerie, partage de playlists, playlists collaboratives.
+- Pas de partage de playlists, de playlists collaboratives ni de conversations de groupe (amis et messagerie à deux : ajoutés par T9 et T10).
 - Pas de profils publics ni de classements communautaires.
 - Pas de blind test ni de découverte par humeur.
 - Pas de paiement, pas d'abonnement.
 - Pas de rôle administrateur ni de back-office de modération (le catalogue est alimenté par `database.sql`).
 - Pas de lecture de morceaux complets (extraits de 30 s uniquement).
-- Pas de réinitialisation de mot de passe par e-mail (nécessite un serveur d'envoi d'e-mails).
 - Pas de playlists multiples créées par l'utilisateur (une seule playlist « Mes likes » par compte).
 
 ## 5. Couverture du socle (tableau de contrôle 20/20)
@@ -77,7 +76,11 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 ## 6. Entités métier et relations (MySQL)
 | Table | Rôle | Colonnes principales | Relations / contraintes |
 |---|---|---|---|
-| `users` | Compte utilisateur | `id`, `email` (unique), `password_hash`, `pseudo`, `avatar_url` (nullable), `created_at` | 1 user → 1 playlist, N swipes, N genres |
+| `users` | Compte utilisateur | `id`, `email` (unique), `password_hash`, `pseudo`, `avatar_url` (nullable), `created_at`, `email_verified_at` (nullable), `session_version`, `friend_code` (unique) | 1 user → 1 playlist, N swipes, N genres |
+| `email_tokens` | Liens envoyés par email | `id`, `user_id`, `purpose` (`verify`/`reset`), `token_hash` (SHA-256, unique), `created_at`, `expires_at`, `used_at` | FK → `users` (CASCADE) |
+| `friendships` | Relation entre deux comptes | `id`, `user_low`, `user_high`, `requested_by`, `status`, `blocked_by`, `created_at` | UNIQUE (`user_low`, `user_high`) ; FK → `users` (CASCADE) |
+| `messages` | Messages d'une conversation | `id`, `friendship_id`, `sender_id`, `body`, `track_id` (nullable), `created_at`, `read_at` | FK → `friendships`, `users` (CASCADE) |
+| `streaks` | Flamme de deux amis | `friendship_id` (PK), `count`, `best`, `last_day`, `low_day`, `high_day` | FK → `friendships` (CASCADE) |
 | `genres` | Catalogue des genres (10 en base) | `id`, `name` (unique) | — |
 | `user_genres` | Genres préférés (N-N) | `user_id`, `genre_id` (PK composite) | FK → `users`, `genres` (CASCADE) |
 | `tracks` | Catalogue de morceaux | `id`, `title`, `artist`, `cover_url`, `preview_url`, `genre_id`, `created_at` | FK → `genres` (RESTRICT) |
@@ -114,11 +117,13 @@ flowchart TD
     C --> E[login.php]
     D --> D1{Formulaire valide ?<br/>email unique, mdp ≥ 8}
     D1 -- Non --> D2[Erreurs sous les champs] --> D
-    D1 -- Oui --> D3[Création user + playlist « Mes likes »<br/>session ouverte] --> O
+    D1 -- Oui --> D3[Création user + playlist « Mes likes »<br/>email de bienvenue] --> V
+    V[resend_verification.php] --> V1[Lien de l'email : verify_email.php] --> E
     E --> E1{Identifiants corrects ?}
     E1 -- Non --> E2[Message générique d'erreur] --> E
     E1 -- Oui --> E3{A au moins 1 genre ?}
     E3 -- Non --> O
+    E --> F[forgot_password.php] --> F1[Lien de l'email : reset_password.php] --> E
     E3 -- Oui --> SW
     O[onboarding.php : choix des genres] --> O1{≥ 1 genre ?}
     O1 -- Non --> O2[Message : choisis au moins 1 genre] --> O
@@ -145,13 +150,15 @@ flowchart TD
 
 ### US-01 — Inscription
 En tant que visiteur, je veux créer un compte afin de sauvegarder mes découvertes.
-- **Nominal :** Étant donné que je ne suis pas connecté, quand je soumets un pseudo (2–30 caractères), un email valide et un mot de passe d'au moins 8 caractères identique à sa confirmation, alors mon compte est créé (mot de passe haché), ma playlist « Mes likes » est créée, ma session est ouverte et je suis redirigé vers `onboarding.php`.
+- **Nominal :** Étant donné que je ne suis pas connecté, quand je soumets un pseudo (2–30 caractères), un email valide et un mot de passe d'au moins 8 caractères identique à sa confirmation, alors mon compte est créé (mot de passe haché), ma playlist « Mes likes » est créée, un email de bienvenue avec un lien de confirmation (24 h) m'est envoyé ; je peux me connecter une fois mon email confirmé.
 - **Erreur :** Étant donné qu'un compte existe déjà avec cet email, quand je valide, alors le message « Cet email est déjà utilisé » s'affiche, mes saisies (sauf mot de passe) sont conservées et aucun doublon n'est créé.
 - **Limite :** Étant donné que je contourne la validation HTML (champ vide envoyé), quand le serveur reçoit la requête, alors il refuse et réaffiche le formulaire avec l'erreur.
 
 ### US-02 — Connexion / déconnexion / pages protégées
 En tant qu'utilisateur, je veux me connecter et me déconnecter afin d'accéder à mon espace en sécurité.
 - **Nominal :** Étant donné un compte existant, quand je saisis les bons identifiants, alors je suis redirigé vers `swipe.php` (ou `onboarding.php` si je n'ai aucun genre).
+- **Email non confirmé :** Étant donné un compte non confirmé, quand je saisis les bons identifiants, alors la connexion est refusée et je peux demander un nouvel email.
+- **Mot de passe oublié :** Étant donné que je saisis mon email sur `forgot_password.php`, quand le compte existe, alors je reçois un lien à usage unique (1 h) ; la réponse affichée est la même si le compte n'existe pas.
 - **Erreur :** Étant donné un mauvais mot de passe, quand je valide, alors le message générique « Email ou mot de passe incorrect » s'affiche (sans préciser lequel).
 - **Protection :** Étant donné que je ne suis pas connecté, quand j'ouvre `swipe.php`, `likes.php`, `profil.php` ou `onboarding.php`, alors je suis redirigé vers `login.php`.
 - **Déconnexion :** Étant donné que je suis connecté, quand je clique sur « Se déconnecter », alors ma session est détruite et le bouton « Précédent » ne redonne pas accès aux pages privées.
@@ -210,3 +217,14 @@ En tant qu'utilisateur connecté, je veux modifier mon pseudo et mes genres pré
 - Catalogue MVP : 8 morceaux de test avec extraits SoundHelix (pas de vrais extraits 30 s). Ajouter au moins 20 morceaux couvrant les 10 genres avant la démo pour tester pagination et filtres.
 - Lecture limitée à 30 s côté JavaScript (les fichiers SoundHelix durent plusieurs minutes).
 - Hébergement : à choisir parmi les hébergeurs gratuits PHP 8 + MySQL (alwaysdata recommandé).
+
+### US-11 — Amis et messages (T9)
+En tant qu'utilisateur, je veux ajouter un ami et discuter avec lui.
+- **Nominal :** quand je saisis le code d'un ami et qu'il accepte, nous pouvons nous écrire (500 caractères maximum).
+- **Protection :** un tiers ne peut ni lire ni écrire dans ma conversation (404) ; un compte bloqué ne peut plus me joindre.
+
+### US-12 — Sons du jour et flammes (T10)
+En tant qu'utilisateur, je veux échanger un son par jour avec un ami pour faire grandir notre flamme.
+- **Nominal :** quand nous nous envoyons tous les deux un son le même jour (heure de Paris), la flamme gagne 1 ; elle s'affiche à partir de 3 jours, avec des paliers à 3, 7, 30 et 100.
+- **Limite :** un jour manqué remet la flamme à 0, le record est conservé ; après 18 h, une journée incomplète affiche « Flamme en danger ».
+- **Protection :** le compteur et la date viennent du serveur ; un son doit faire partie de mes likes.
