@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/music.php';
+require_once __DIR__ . '/includes/library.php';
 
 $userId = require_login();
 $id = positive_int64($_GET['id'] ?? null);
@@ -14,7 +14,27 @@ $picture = deezer_image($album['cover_xl'] ?? '');
 $subtitle = '';
 $retry = 'album.php?id=' . $id;
 $tracks = [];
+$saved = false;
+$error = null;
 if (!$notFound) {
+    try {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            csrf_check();
+            if (($_POST['action'] ?? '') === 'remove') {
+                remove_album($pdo, $userId, $id);
+                redirect($retry);
+            } elseif (($_POST['action'] ?? '') === 'save') {
+                if (save_album($pdo, $userId, $album)) {
+                    redirect($retry);
+                }
+                $error = 'Tu as déjà ' . SAVED_ALBUMS_MAX . ' albums enregistrés, le maximum.';
+            }
+        }
+        $saved = is_album_saved($pdo, $userId, $id);
+    } catch (PDOException $e) {
+        error_log('MusicSwipe album : ' . $e->getMessage());
+        $error = 'Une erreur est survenue. Réessaie dans un instant.';
+    }
     $subtitle = artist_link(['artist_id' => $album['artist']['id'] ?? 0, 'artist' => (string) ($album['artist']['name'] ?? '')])
         . ' · ' . e(substr((string) ($album['release_date'] ?? ''), 0, 4)) . ' · ' . (int) ($album['nb_tracks'] ?? 0) . ' titres';
     $tracks = mark_liked($pdo, $userId, deezer_tracks($album['tracks'] ?? null, $album));
@@ -41,6 +61,12 @@ require __DIR__ . '/includes/header.php';
             <h1 id="page-title"><?= e($title) ?></h1>
             <p class="text-secondary"><?= $subtitle ?></p>
             <?php if ($tracks): ?><button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button><?php endif; ?>
+            <form method="post" action="<?= e($retry) ?>">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="<?= $saved ? 'remove' : 'save' ?>">
+                <button class="btn btn--secondary" type="submit" aria-pressed="<?= $saved ? 'true' : 'false' ?>"><?= icon($saved ? 'check' : 'plus', 18) ?><span><?= $saved ? 'Enregistré' : 'Enregistrer' ?></span></button>
+            </form>
+            <?php if ($error !== null): ?><p class="alert alert--error" role="alert"><?= icon('alert', 20) ?><span><?= e($error) ?></span></p><?php endif; ?>
         </div>
     </header>
     <?php if ($tracks): ?>

@@ -210,3 +210,23 @@
 - **Résultat :** choix 1 min retiré ; `sw.js`, `offline.html`, `offline.js` ; Umm Kulthum (4 titres), WizKid – Essence (avec Justin Bieber & Tems) et Vivaldi – Le Printemps (Allegro) importés, likes conservés (sauvegarde faite avant).
 - **Vérification :** 254 contrôles rejoués ; Chrome en émulation mobile avec événements tactiles (390, 375 et 360 px) : swipe droite, gauche, super like ; critères d'installation sans erreur ; serveur arrêté : likes et playlists lisibles, page de secours ailleurs ; copies effacées à la déconnexion.
 - **Non vérifié :** vrai téléphone (ni Xcode ni Android SDK sur la machine ; aucun appareil accessible), Safari iOS ; mode installé simulé.
+
+## 2026-12-02 — Ticket T20 — Wrapped en images
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/wrapped-pro`
+- **Résultat :** écrans refaits avec photos et pochettes, quiz sur mes propres likes, musique par écran, 3 cartes à partager, Wrapped du mois.
+
+## 2026-12-02 — Ticket T21 — Écoute
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/listening`
+- **Résultat :** migration 010 ; historique, reprise, minuterie, répétition, file modifiable, écran verrouillé.
+- **Choix :** fondu de sortie puis d'entrée avec préchargement, sans superposer deux titres (règle « un seul extrait à la fois »).
+
+## 2026-12-02 — Ticket T22 — Découverte
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/discover`
+- **Résultat :** migration 011 ; découvertes de la semaine, radar, artistes suivis, titres similaires, recherches récentes.
+
+## 2026-12-02 — Ticket T23 — Bibliothèque
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/library`
+- **Résultat :** migration 012 ; albums, playlists intelligentes, ordre, description, couverture.
+- **Vérification (T20–T23) :** 332 contrôles à plusieurs comptes, aucun échec ; sauvegarde avant chaque migration ; Chrome en émulation mobile (390 px) et 1440 px, sans erreur de console. Corrigés au contrôle visuel : débordement de la page « Réorganiser », onglets sur deux lignes, boutons illisibles sur photo claire.
+- **Non vérifié :** vrai téléphone, commandes de l'écran verrouillé sur appareil, partage natif.
+- **Décision :** à relire ; rien n'est fusionné ni poussé.

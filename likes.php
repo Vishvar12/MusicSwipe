@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/deezer.php';
+require_once __DIR__ . '/includes/library.php';
 require __DIR__ . '/includes/likes.php';
 require __DIR__ . '/includes/genres.php';
 
@@ -49,10 +49,7 @@ require __DIR__ . '/includes/header.php';
         <?php endif; ?>
     </header>
 
-    <nav class="tabs" aria-label="Ma musique">
-        <a class="tabs__item" href="likes.php" aria-current="page">Mes likes</a>
-        <a class="tabs__item" href="playlists.php">Mes playlists</a>
-    </nav>
+    <?= library_tabs('likes') ?>
 
     <?php if ($loadError): ?>
         <!-- État : erreur -->

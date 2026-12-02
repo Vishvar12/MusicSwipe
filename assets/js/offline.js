@@ -25,7 +25,7 @@
 
     if (['login.php', 'register.php', 'reset_password.php'].includes(name) && signedOut && navigator.onLine) {
         caches.delete(PRIVATE).catch(() => {});
-    } else if (installed && navigator.onLine && ['likes.php', 'playlists.php', 'playlist.php'].includes(name) && !signedOut) {
+    } else if (installed && navigator.onLine && ['likes.php', 'playlists.php', 'playlist.php', 'bibliotheque.php'].includes(name) && !signedOut) {
         keep().catch(() => {});
     }
     // Déconnexion : effacement immédiat, sans attendre la page suivante

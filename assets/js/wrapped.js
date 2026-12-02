@@ -9,7 +9,13 @@
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const $ = (selector) => root.querySelector(selector);
     const stories = [...root.querySelectorAll('[data-story]')];
-    const bars = [...root.querySelectorAll('.stories__bars i')];
+    const bars = stories.map(() => {
+        const bar = document.createElement('span');
+        const fill = document.createElement('i');
+        bar.append(fill);
+        $('[data-story-bars]').append(bar);
+        return fill;
+    });
     const audio = $('[data-story-audio]');
     const soundButton = $('[data-story-sound]');
     const toast = $('[data-story-toast]');
@@ -17,6 +23,9 @@
     let elapsed = 0;
     let last = performance.now();
     let held = false;
+    let paused = false;
+    let sound = false;
+    let source = '';
 
     const showToast = (message) => {
         toast.textContent = message;
@@ -50,12 +59,13 @@
         if (number && !reduced) {
             countUp(number);
         }
+        playStory();
     };
 
     const tick = (now) => {
         const delta = now - last;
         last = now;
-        if (!held && !document.hidden && index < stories.length - 1) {
+        if (!held && !paused && !document.hidden && !('hold' in stories[index].dataset) && index < stories.length - 1) {
             elapsed += delta;
             bars[index].style.width = Math.min(100, (elapsed / DURATION) * 100) + '%';
             if (elapsed >= DURATION) {
@@ -79,20 +89,79 @@
         }
     });
 
-    // Son : 30 s maximum, seulement si on le demande
+    // Musique : seulement si on la demande ; elle change avec les écrans, en fondu
     const renderSound = () => soundButton.setAttribute('aria-pressed', String(!audio.paused));
-    soundButton.addEventListener('click', () => {
-        if (!audio.paused) {
-            audio.pause();
+    let fade = null;
+    function playStory() {
+        const next = stories[index].dataset.src;
+        if (!sound || !next || (next === source && !audio.paused)) {
             return;
         }
-        audio.src = root.dataset.src;
+        source = next;
+        clearInterval(fade);
+        audio.src = next;
+        audio.volume = reduced ? 1 : 0.05;
+        fade = setInterval(() => {
+            audio.volume = Math.min(1, audio.volume + 0.1);
+            if (audio.volume >= 1) {
+                clearInterval(fade);
+            }
+        }, 80);
         audio.play().catch((error) => {
             if (error.name !== 'AbortError') {
                 showToast('Extrait indisponible');
             }
         });
+    }
+    const lastSource = () => stories.slice(0, index + 1).reverse().find((story) => story.dataset.src)?.dataset.src;
+    soundButton.addEventListener('click', () => {
+        sound = audio.paused;
+        if (!sound) {
+            audio.pause();
+            return;
+        }
+        source = '';
+        const own = stories[index].dataset.src;
+        stories[index].dataset.src = own ?? lastSource() ?? stories[0].dataset.src;
+        playStory();
+        if (!own) {
+            delete stories[index].dataset.src;
+        }
     });
+    $('[data-story-begin]').addEventListener('click', () => {
+        sound = true;
+        source = '';
+        playStory();
+        show(1);
+    });
+    $('[data-story-pause]').addEventListener('click', (event) => {
+        paused = !paused;
+        event.currentTarget.setAttribute('aria-pressed', String(paused));
+        event.currentTarget.setAttribute('aria-label', paused ? 'Reprendre' : 'Mettre en pause');
+    });
+
+    // Quiz : mon titre n° 1
+    const confetti = $('[data-confetti]');
+    const choices = [...root.querySelectorAll('[data-quiz]')];
+    choices.forEach((choice) => choice.addEventListener('click', () => {
+        const won = choice.dataset.quiz === '1';
+        choices.forEach((other) => {
+            other.disabled = true;
+            other.classList.toggle('is-right', other.dataset.quiz === '1');
+        });
+        choice.classList.toggle('is-wrong', !won);
+        $('[data-quiz-result]').textContent = won ? 'Bien joué !' : 'Raté… Regarde la suite !';
+        if (won && !reduced) {
+            confetti.hidden = false;
+            setTimeout(() => { confetti.hidden = true; }, 3000);
+        }
+        setTimeout(() => {
+            if (stories[index].contains(choice)) {
+                show(index + 1);
+            }
+        }, 2200);
+    }));
+
     ['play', 'pause', 'ended'].forEach((name) => audio.addEventListener(name, renderSound));
     audio.addEventListener('timeupdate', () => {
         if (audio.currentTime >= MAX_SECONDS) {
@@ -100,44 +169,151 @@
         }
     });
 
-    // Image : texte seulement, couleurs de la charte
+    // Images à partager : photos et pochettes Deezer, couleurs de la charte
     const canvas = $('[data-story-canvas]');
-    const draw = () => {
-        const ctx = canvas.getContext('2d');
-        const style = getComputedStyle(document.documentElement);
-        const color = (name) => style.getPropertyValue(name).trim();
-        const { width, height } = canvas;
+    const data = JSON.parse(canvas.dataset.share);
+    const ctx = canvas.getContext('2d');
+    const { width, height } = canvas;
+    const style = getComputedStyle(document.documentElement);
+    const color = (name) => style.getPropertyValue(name).trim();
+    const pictures = new Map();
+    const picture = (url) => {
+        if (!pictures.has(url)) {
+            pictures.set(url, new Promise((resolve) => {
+                const image = new Image();
+                image.crossOrigin = 'anonymous'; // nécessaire pour pouvoir enregistrer le dessin
+                image.onload = () => resolve(image);
+                image.onerror = () => resolve(null);
+                image.src = url;
+            }));
+        }
+        return pictures.get(url);
+    };
+    const text = (value, x, y, size, name, { weight = 700, align = 'left', max = width - x - 80 } = {}) => {
+        let fit = size;
+        let shown = String(value);
+        do {
+            ctx.font = `${weight} ${fit}px Inter, system-ui, sans-serif`;
+            fit -= 2;
+        } while (ctx.measureText(shown).width > max && fit > size * 0.6);
+        while (ctx.measureText(shown).width > max && shown.length > 2) {
+            shown = shown.slice(0, -2) + '…';
+        }
+        ctx.textAlign = align;
+        ctx.fillStyle = color(name);
+        ctx.fillText(shown, x, y);
+    };
+    const cover = (image, x, y, w, h, radius) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, radius);
+        ctx.clip();
+        if (image) {
+            const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
+            const sw = w / scale;
+            const sh = h / scale;
+            ctx.drawImage(image, (image.naturalWidth - sw) / 2, (image.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
+        } else {
+            ctx.fillStyle = color('--bg-surface');
+            ctx.fillRect(x, y, w, h);
+        }
+        ctx.restore();
+    };
+    const background = (from, to) => {
         const gradient = ctx.createLinearGradient(0, 0, width, height);
-        gradient.addColorStop(0, color('--tile-0'));
+        gradient.addColorStop(0, color(from));
         gradient.addColorStop(0.55, color('--bg-main'));
-        gradient.addColorStop(1, color('--tile-1'));
+        gradient.addColorStop(1, color(to));
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, width, height);
-        const text = (value, y, size, name, weight = 700) => {
-            let fit = size;
-            do {
-                ctx.font = `${weight} ${fit}px Inter, system-ui, sans-serif`;
-                fit -= 2;
-            } while (ctx.measureText(value).width > width - 160 && fit > 24);
-            ctx.fillStyle = color(name);
-            ctx.fillText(value, width / 2, y);
-        };
-        ctx.textAlign = 'center';
-        const d = canvas.dataset;
-        text('MusicSwipe', 180, 56, '--accent');
-        text('Wrapped ' + d.year, 310, 110, '--text-primary');
-        text(d.emoji, 560, 180, '--text-primary');
-        text(d.personality, 700, 84, '--primary');
-        text('MON GENRE', 900, 40, '--text-secondary', 600);
-        text(d.genre, 990, 84, '--text-primary');
-        text('MON ARTISTE', 1140, 40, '--text-secondary', 600);
-        text(d.artist, 1230, 84, '--text-primary');
-        text(d.likes + ' likes · ' + d.swipes + ' swipes', 1460, 64, '--text-primary');
-        text('Niveau ' + d.level, 1570, 56, '--accent');
-        text('Swipe, découvre, crée ta playlist.', 1780, 40, '--text-secondary', 400);
+    };
+    const signature = (y) => {
+        text('MusicSwipe', 80, y, 52, '--accent', { max: 500 });
+        text('Wrapped ' + data.period, width - 80, y, 44, '--text-primary', { weight: 600, align: 'right', max: 480 });
+    };
+    const cards = {
+        summary: async () => {
+            const [photo, ...covers] = await Promise.all([picture(data.artistPicture), ...data.tracks.map((track) => picture(track.cover))]);
+            return () => {
+                background('--tile-0', '--tile-1');
+                signature(130);
+                cover(photo, 190, 200, 700, 700, 48);
+                text('Top artistes', 80, 1010, 40, '--accent', { weight: 600, max: 430 });
+                data.artists.forEach((name, i) => text(`${i + 1}  ${name}`, 80, 1080 + i * 66, 44, '--text-primary', { max: 430 }));
+                text('Top titres', 560, 1010, 40, '--accent', { weight: 600, max: 440 });
+                data.tracks.forEach((track, i) => text(`${i + 1}  ${track.title}`, 560, 1080 + i * 66, 44, '--text-primary', { max: 440 }));
+                covers.forEach((image, i) => cover(image, 80 + i * 188, 1420, 168, 168, 20));
+                text('Écoute', 80, 1690, 36, '--text-secondary', { weight: 600, max: 280 });
+                text(data.time, 80, 1760, 60, '--primary', { max: 280 });
+                text('Likes', 400, 1690, 36, '--text-secondary', { weight: 600, max: 200 });
+                text(data.likes, 400, 1760, 60, '--primary', { max: 200 });
+                text('Genre n° 1', 620, 1690, 36, '--text-secondary', { weight: 600, max: 380 });
+                text(data.genre, 620, 1760, 60, '--primary', { max: 380 });
+                text(`${data.personality} · niveau ${data.level}`, width / 2, 1850, 40, '--text-primary', { weight: 600, align: 'center', max: 900 });
+            };
+        },
+        tracks: async () => {
+            const covers = await Promise.all(data.tracks.map((track) => picture(track.cover)));
+            return () => {
+                background('--tile-3', '--tile-2');
+                signature(130);
+                text('Mes coups de cœur', 80, 300, 92, '--text-primary');
+                data.tracks.forEach((track, i) => {
+                    const y = 400 + i * 270;
+                    cover(covers[i], 80, y, 230, 230, 28);
+                    text(i + 1, 350, y + 145, 92, '--primary', { max: 90 });
+                    text(track.title, 450, y + 105, 52, '--text-primary');
+                    text(track.artist, 450, y + 170, 40, '--text-secondary', { weight: 400 });
+                });
+                text('Swipe, découvre, crée ta playlist.', width / 2, 1850, 38, '--text-secondary', { weight: 400, align: 'center', max: 900 });
+            };
+        },
+        artist: async () => {
+            const photo = await picture(data.artistPicture);
+            return () => {
+                ctx.fillStyle = color('--bg-main');
+                ctx.fillRect(0, 0, width, height);
+                cover(photo, 0, 0, width, 1500, 0);
+                const shade = ctx.createLinearGradient(0, 700, 0, 1500);
+                shade.addColorStop(0, 'transparent');
+                shade.addColorStop(1, color('--bg-main'));
+                ctx.fillStyle = shade;
+                ctx.fillRect(0, 700, width, 800);
+                text('Mon artiste n° 1', 80, 1460, 52, '--accent');
+                text(data.artist, 80, 1590, 128, '--text-primary');
+                signature(1800);
+            };
+        },
+    };
+    let card = 'summary';
+    const draw = async () => {
+        const asked = card;
+        const paint = await cards[asked]();
+        await document.fonts?.ready;
+        if (asked === card) {
+            paint();
+        }
     };
     draw();
-    document.fonts?.ready.then(draw);
+    const cardButtons = [...root.querySelectorAll('[data-card]')];
+    cardButtons.forEach((button) => button.addEventListener('click', () => {
+        card = button.dataset.card;
+        cardButtons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+        draw();
+    }));
+    const shareButton = $('[data-story-share]');
+    const toFile = () => new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob ? new File([blob], `musicswipe-wrapped-${card}.png`, { type: 'image/png' }) : null), 'image/png');
+    });
+    toFile().then((file) => { shareButton.hidden = !(file && navigator.canShare?.({ files: [file] })); }).catch(() => {});
+    shareButton.addEventListener('click', async () => {
+        const file = await toFile();
+        navigator.share({ files: [file], title: 'Mon Wrapped MusicSwipe' }).catch((error) => {
+            if (error.name !== 'AbortError') {
+                showToast('Partage impossible');
+            }
+        });
+    });
     $('[data-story-download]').addEventListener('click', () => {
         canvas.toBlob((blob) => {
             if (!blob) {
@@ -146,7 +322,7 @@
             }
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
-            link.download = `musicswipe-wrapped-${canvas.dataset.year}.png`;
+            link.download = `musicswipe-wrapped-${card}.png`;
             link.click();
             setTimeout(() => URL.revokeObjectURL(link.href), 1000);
         }, 'image/png');

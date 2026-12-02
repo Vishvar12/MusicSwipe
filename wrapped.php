@@ -4,19 +4,28 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/wrapped.php';
+require_once __DIR__ . '/includes/avatar.php';
 
 $userId = require_login();
 $year = (int) date('Y');
+$month = null;
+// Mini-Wrapped : wrapped.php?mois=AAAA-MM (jamais dans le futur)
+if (is_string($_GET['mois'] ?? null) && preg_match('/\A(20\d{2})-(0[1-9]|1[0-2])\z/', $_GET['mois'], $match) && $_GET['mois'] <= date('Y-m')) {
+    [$year, $month] = [(int) $match[1], (int) $match[2]];
+}
+$period = $month === null ? (string) $year : MONTH_NAMES[$month] . ' ' . $year;
+$url = 'wrapped.php' . ($month === null ? '' : sprintf('?mois=%04d-%02d', $year, $month));
 $loadError = false;
-$wrapped = $progress = $best = null;
+$wrapped = $progress = $best = $myAvatar = null;
 try {
-    $wrapped = get_wrapped($pdo, $userId, $year);
+    $wrapped = get_wrapped($pdo, $userId, $year, $month);
     $progress = get_progress($pdo, $userId);
+    $myAvatar = get_avatar_url($pdo, $userId);
     $compatibilities = friend_compatibilities($pdo, $userId);
     foreach (list_friendships($pdo, $userId) as $friend) {
         $match = $compatibilities[(int) $friend['id']] ?? null;
         if ($match && ($best === null || $match['percent'] > $best['percent'])) {
-            $best = $match + ['pseudo' => $friend['pseudo']];
+            $best = $match + ['pseudo' => $friend['pseudo'], 'avatar' => $friend['avatar_url']];
         }
     }
 } catch (PDOException $e) {
@@ -24,86 +33,195 @@ try {
     $loadError = true;
 }
 
-$pageTitle = 'Wrapped ' . $year;
+$pageTitle = 'Wrapped ' . $period;
 $activeNav = $wrapped ? null : 'accueil'; // plein écran : sans navigation
 $pageScripts = $wrapped ? ['assets/js/wrapped.js'] : [];
 require __DIR__ . '/includes/header.php';
 ?>
 <?php if ($loadError): ?>
     <h1 class="visually-hidden">Wrapped</h1>
-    <?= music_state('Impossible de charger ton Wrapped', 'Vérifie ta connexion puis réessaie.', 'wrapped.php', 'Réessayer', true) ?>
+    <?= music_state('Impossible de charger ton Wrapped', 'Vérifie ta connexion puis réessaie.', $url, 'Réessayer', true) ?>
 <?php elseif (!$wrapped): ?>
     <h1 class="visually-hidden">Wrapped</h1>
-    <?= music_state('Ton Wrapped se prépare', 'Like au moins ' . WRAPPED_MIN_LIKES . ' morceaux cette année pour le débloquer.', 'swipe.php', 'Commencer à swiper') ?>
+    <?= music_state('Ton Wrapped se prépare', 'Like au moins ' . WRAPPED_MIN_LIKES . ' morceaux ' . ($month === null ? 'cette année' : 'en ' . $period) . ' pour le débloquer.', 'swipe.php', 'Commencer à swiper') ?>
 <?php else: ?>
 <?php
 $topGenre = (string) array_key_first($wrapped['genres']);
+$artist = $wrapped['artists'][0];
+$first = $wrapped['tracks'][0];
+$clock = $wrapped['clock'];
 [$emoji, $personality, $why] = $wrapped['personality'];
-$stories = 5 + ($best ? 1 : 0) + 1;
+$plural = static fn (int $n): string => $n > 1 ? 's' : '';
+$src = static fn (array $track): string => ' data-src="' . e(preview_src($track)) . '"';
+$share = [
+    'period' => $period, 'likes' => $wrapped['likes'], 'swipes' => $wrapped['swipes'], 'time' => listening_label($wrapped['seconds']), 'genre' => $topGenre,
+    'artist' => $artist['name'], 'artistPicture' => $artist['picture'], 'personality' => $personality, 'level' => $progress['level'],
+    'artists' => array_column($wrapped['artists'], 'name'),
+    'tracks' => array_map(static fn (array $t): array => ['title' => $t['title'], 'artist' => $t['artist'], 'cover' => small_cover((string) $t['cover'])], $wrapped['tracks']),
+];
 ?>
-<section class="stories" data-stories aria-label="Wrapped <?= $year ?>"
-         data-src="<?= e(preview_src($wrapped['tracks'][0])) ?>">
-    <h1 class="visually-hidden">Mon Wrapped <?= $year ?></h1>
-    <div class="stories__bars" aria-hidden="true"><?= str_repeat('<span><i></i></span>', $stories) ?></div>
+<section class="stories" data-stories aria-label="Wrapped <?= e($period) ?>">
+    <h1 class="visually-hidden">Mon Wrapped <?= e($period) ?></h1>
+    <div class="stories__bars" aria-hidden="true" data-story-bars></div>
     <div class="stories__top">
-        <button class="icon-btn" type="button" data-story-sound aria-pressed="false" aria-label="Écouter mon titre n° 1"><?= icon('music', 20) ?></button>
+        <button class="icon-btn" type="button" data-story-sound aria-pressed="false" aria-label="Musique"><?= icon('volume', 20) ?></button>
+        <button class="icon-btn" type="button" data-story-pause aria-pressed="false" aria-label="Mettre en pause"><?= icon('pause', 18) ?></button>
         <a class="icon-btn" href="accueil.php" aria-label="Fermer"><?= icon('x', 20) ?></a>
     </div>
 
-    <article class="story story--0" data-story>
-        <p class="story__label">Wrapped <?= $year ?></p>
-        <h2 class="story__huge"><?= e((string) ($_SESSION['pseudo'] ?? '')) ?>, voici ton année.</h2>
-        <p><?= $wrapped['swipes'] ?> swipes · <?= $wrapped['days'] ?> jour<?= $wrapped['days'] > 1 ? 's' : '' ?> de découverte</p>
-        <p class="story__number" data-count="<?= $wrapped['likes'] ?>"><?= $wrapped['likes'] ?></p>
-        <p>morceaux likés</p>
+    <article class="story story--0" data-story<?= $src($first) ?>>
+        <div class="wall wall--story" aria-hidden="true">
+            <?php for ($row = 0; $row < 6; $row++): ?>
+                <div class="wall__row">
+                    <?php for ($i = 0; $i < 16; $i++): ?><img src="<?= e($wrapped['covers'][($row * 3 + $i) % count($wrapped['covers'])]) ?>" alt="" width="160" height="160"><?php endfor; ?>
+                </div>
+            <?php endfor; ?>
+        </div>
+        <p class="story__label">Wrapped <?= e($period) ?></p>
+        <h2 class="story__mega"><?= e((string) ($_SESSION['pseudo'] ?? '')) ?>, <?= $month === null ? 'voici ton année' : 'voici ton mois' ?></h2>
+        <button class="btn btn--primary" type="button" data-story-begin><?= icon('play', 18) ?><span>C'est parti, avec le son</span></button>
     </article>
-    <article class="story story--1" data-story hidden>
-        <p class="story__label">Ton genre</p>
-        <h2 class="story__huge"><?= e($topGenre) ?></h2>
+
+    <article class="story story--photo" data-story>
+        <img class="story__photo story__photo--blur" src="<?= e($wrapped['covers'][1] ?? $wrapped['covers'][0]) ?>" alt="">
+        <p class="story__label">En chiffres</p>
+        <p class="story__number" data-count="<?= $wrapped['likes'] ?>"><?= $wrapped['likes'] ?></p>
+        <p class="story__big">morceau<?= $wrapped['likes'] > 1 ? 'x' : '' ?> liké<?= $plural($wrapped['likes']) ?></p>
+        <ul class="story__stats">
+            <li><strong><?= e(listening_label($wrapped['seconds'])) ?></strong><span>d'écoute</span></li>
+            <li><strong><?= $wrapped['swipes'] ?></strong><span>swipe<?= $plural($wrapped['swipes']) ?></span></li>
+            <li><strong><?= $wrapped['days'] ?></strong><span>jour<?= $plural($wrapped['days']) ?> de découverte</span></li>
+            <li><strong><?= $wrapped['genre_total'] ?></strong><span>genre<?= $plural($wrapped['genre_total']) ?></span></li>
+        </ul>
+    </article>
+
+    <article class="story story--2" data-story>
+        <p class="story__label">Tes genres</p>
+        <h2 class="story__huge"><?= e($topGenre) ?>, ton n° 1</h2>
+        <ol class="podium">
+            <?php foreach (array_slice($wrapped['genres'], 0, 3, true) as $name => $count): ?>
+                <li><?= cover_html($wrapped['genre_pictures'][$name] ?? '') ?><strong><?= e((string) $name) ?></strong><span><?= $count ?> titre<?= $plural($count) ?></span></li>
+            <?php endforeach; ?>
+        </ol>
         <ul class="story__genres">
             <?php foreach ($wrapped['genres'] as $name => $count): ?>
                 <li><span><?= e((string) $name) ?></span><progress max="<?= reset($wrapped['genres']) ?>" value="<?= $count ?>" aria-label="<?= e((string) $name) ?>"></progress><span><?= $count ?></span></li>
             <?php endforeach; ?>
         </ul>
     </article>
-    <article class="story story--2" data-story hidden>
-        <p class="story__label">Ton artiste</p>
-        <?= cover_html($wrapped['artist_picture']) ?>
-        <h2 class="story__huge"><?= e($wrapped['artist']) ?></h2>
-        <p><?= $wrapped['artist_likes'] ?> titre<?= $wrapped['artist_likes'] > 1 ? 's' : '' ?> dans tes likes</p>
+
+    <article class="story story--photo" data-story<?= $src($artist['track']) ?>>
+        <img class="story__photo" src="<?= e($artist['picture']) ?>" alt="">
+        <div class="story__bottom">
+            <p class="story__label">Ton artiste n° 1</p>
+            <h2 class="story__mega"><?= e($artist['name']) ?></h2>
+            <p class="story__big"><?= $artist['likes'] ?> titre<?= $plural($artist['likes']) ?> dans tes likes</p>
+        </div>
     </article>
-    <article class="story story--3" data-story hidden>
-        <p class="story__label">Tes coups de cœur</p>
-        <ol class="story__tracks">
-            <?php foreach ($wrapped['tracks'] as $track): ?>
-                <li><?= cover_html(small_cover((string) $track['cover'])) ?><span class="story__track"><strong class="tile__title"><?= e($track['title']) ?></strong><span class="text-small tile__title"><?= e($track['artist']) ?></span></span></li>
+
+    <?php if (count($wrapped['artists']) > 1): ?>
+    <article class="story story--3" data-story>
+        <img class="story__photo story__photo--blur" src="<?= e($artist['picture']) ?>" alt="">
+        <p class="story__label">Ton top artistes</p>
+        <ol class="story__tracks story__tracks--round">
+            <?php foreach ($wrapped['artists'] as $i => $row): ?>
+                <li><span class="story__rank"><?= $i + 1 ?></span><?= cover_html($row['picture']) ?><span class="story__track"><strong class="tile__title"><?= e($row['name']) ?></strong><span class="text-small"><?= $row['likes'] ?> titre<?= $plural($row['likes']) ?></span></span></li>
             <?php endforeach; ?>
         </ol>
     </article>
-    <article class="story story--4" data-story hidden>
-        <p class="story__label">Ta personnalité musicale</p>
-        <p class="story__emoji" aria-hidden="true"><?= e($emoji) ?></p>
-        <h2 class="story__huge"><?= e($personality) ?></h2>
-        <p><?= e($why) ?></p>
+    <?php endif; ?>
+
+    <article class="story story--4" data-story data-hold>
+        <p class="story__label">À toi de jouer</p>
+        <h2 class="story__huge">Quel est ton titre n°&nbsp;1&nbsp;?</h2>
+        <div class="quiz">
+            <?php foreach ($wrapped['quiz'] as $track): ?>
+                <button class="quiz__choice" type="button" data-quiz="<?= $track['id'] === $first['id'] ? '1' : '0' ?>"><?= cover_html(small_cover((string) $track['cover'])) ?><span class="tile__title"><?= e($track['title']) ?></span></button>
+            <?php endforeach; ?>
+        </div>
+        <p class="story__big" role="status" data-quiz-result></p>
     </article>
+
+    <article class="story story--photo" data-story<?= $src($first) ?>>
+        <img class="story__photo story__photo--blur" src="<?= e((string) $first['cover']) ?>" alt="">
+        <p class="story__label">Ton titre n° 1</p>
+        <div class="vinyl vinyl--story" aria-hidden="true"><img src="<?= e((string) $first['cover']) ?>" alt=""></div>
+        <h2 class="story__huge"><?= e($first['title']) ?></h2>
+        <p class="story__big"><?= e($first['artist']) ?></p>
+        <?php if ((int) $first['heard'] > 0): ?><p><?= e(listening_label((int) $first['heard'])) ?> d'écoute</p><?php elseif ($first['is_super']): ?><p>⭐ Super like</p><?php endif; ?>
+    </article>
+
+    <article class="story story--3" data-story>
+        <p class="story__label">Tes coups de cœur</p>
+        <ol class="story__tracks story__tracks--reverse">
+            <?php foreach ($wrapped['tracks'] as $i => $track): ?>
+                <li><span class="story__rank"><?= $i + 1 ?></span><?= cover_html(small_cover((string) $track['cover'])) ?><span class="story__track"><strong class="tile__title"><?= e($track['title']) ?></strong><span class="text-small tile__title"><?= e($track['artist']) ?></span></span></li>
+            <?php endforeach; ?>
+        </ol>
+    </article>
+
+    <?php if ($month === null): ?>
+    <article class="story story--5" data-story>
+        <p class="story__label">Mois par mois</p>
+        <h2 class="story__huge">La bande-son de ton année</h2>
+        <ul class="months">
+            <?php foreach (MONTH_NAMES as $number => $name): $row = $wrapped['months'][$number] ?? null; ?>
+                <li class="<?= $row ? '' : 'is-empty' ?>"><?= cover_html($row['cover'] ?? '') ?><span class="text-small"><?= e(MONTH_SHORT[$number]) ?><?= $row ? ' · ' . $row['likes'] : '' ?></span></li>
+            <?php endforeach; ?>
+        </ul>
+    </article>
+    <?php endif; ?>
+
+    <?php if ($clock['total'] > 0): [$moment, $sentence] = day_moment($clock['hour']); ?>
+    <article class="story story--photo" data-story>
+        <img class="story__photo story__photo--blur" src="<?= e($wrapped['covers'][2] ?? $wrapped['covers'][0]) ?>" alt="">
+        <p class="story__label">Ton moment</p>
+        <h2 class="story__huge"><?= e($moment) ?></h2>
+        <svg class="clock" viewBox="0 0 480 160" role="img" aria-label="Activité par heure, la plus forte à <?= $clock['hour'] ?> h">
+            <?php foreach ($clock['hours'] as $hour => $n): $height = 6 + (int) round(140 * $n / max($clock['hours'])); ?>
+                <rect class="clock__bar<?= $hour === $clock['hour'] ? ' clock__bar--top' : '' ?>" x="<?= $hour * 20 + 3 ?>" y="<?= 154 - $height ?>" width="14" height="<?= $height ?>" rx="7"/>
+            <?php endforeach; ?>
+        </svg>
+        <p class="clock__legend text-small" aria-hidden="true"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></p>
+        <p class="story__big">Surtout le <?= e($clock['day']) ?>, vers <?= $clock['hour'] ?> h</p>
+        <p><?= e($sentence) ?></p>
+    </article>
+    <?php endif; ?>
+
+    <article class="story story--4" data-story>
+        <p class="story__label">Ta personnalité musicale</p>
+        <?= personality_art($emoji) ?>
+        <h2 class="story__mega"><?= e($personality) ?></h2>
+        <p class="story__big"><?= e($why) ?></p>
+    </article>
+
     <?php if ($best): ?>
-        <article class="story story--0" data-story hidden>
+        <article class="story story--0" data-story>
             <p class="story__label">Ton âme sœur musicale</p>
+            <div class="soulmates"><?= avatar_html((string) ($_SESSION['pseudo'] ?? ''), $myAvatar, 'avatar avatar--story') ?><span class="soulmates__heart" aria-hidden="true"><?= icon('heart', 40) ?></span><?= avatar_html($best['pseudo'], $best['avatar'], 'avatar avatar--story') ?></div>
             <p class="story__number" data-count="<?= $best['percent'] ?>" data-suffix=" %"><?= $best['percent'] ?> %</p>
-            <h2 class="story__huge"><?= e($best['pseudo']) ?></h2>
-            <p><?= $best['common'] ?> titre<?= $best['common'] > 1 ? 's' : '' ?> en commun</p>
+            <h2 class="story__huge">Toi et <?= e($best['pseudo']) ?></h2>
+            <p><?= $best['common'] ?> titre<?= $plural($best['common']) ?> en commun</p>
         </article>
     <?php endif; ?>
-    <article class="story story--1" data-story hidden>
-        <p class="story__label">Ton année en un coup d'œil</p>
-        <canvas class="story__canvas" data-story-canvas width="1080" height="1920" role="img" aria-label="Résumé de mon Wrapped"
-            data-year="<?= $year ?>" data-likes="<?= $wrapped['likes'] ?>" data-swipes="<?= $wrapped['swipes'] ?>" data-genre="<?= e($topGenre) ?>"
-            data-artist="<?= e($wrapped['artist']) ?>" data-emoji="<?= e($emoji) ?>" data-personality="<?= e($personality) ?>" data-level="<?= $progress['level'] ?>"></canvas>
-        <button class="btn btn--primary" type="button" data-story-download>Télécharger l'image</button>
+
+    <article class="story story--1" data-story data-hold>
+        <p class="story__label">À garder ou à partager</p>
+        <canvas class="story__canvas" data-story-canvas width="1080" height="1920" role="img" aria-label="Image de mon Wrapped" data-share="<?= e(json_encode($share, JSON_UNESCAPED_UNICODE)) ?>"></canvas>
+        <div class="story__choices" role="group" aria-label="Choisir l'image">
+            <button class="tabs__item" type="button" data-card="summary" aria-pressed="true">Résumé</button>
+            <button class="tabs__item" type="button" data-card="tracks" aria-pressed="false">Top titres</button>
+            <button class="tabs__item" type="button" data-card="artist" aria-pressed="false">Artiste</button>
+        </div>
+        <div class="story__choices">
+            <button class="btn btn--primary" type="button" data-story-download>Télécharger</button>
+            <button class="btn btn--secondary" type="button" data-story-share hidden>Partager</button>
+        </div>
     </article>
 
     <button class="stories__zone stories__zone--prev" type="button" data-story-prev aria-label="Précédent"></button>
     <button class="stories__zone stories__zone--next" type="button" data-story-next aria-label="Suivant"></button>
+    <div class="confetti" data-confetti aria-hidden="true" hidden><?= str_repeat('<i></i>', 24) ?></div>
     <p class="toast" role="status" data-story-toast hidden></p>
     <audio data-story-audio preload="none"></audio>
 </section>
