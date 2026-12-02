@@ -32,13 +32,21 @@ const ARTISTS = [
     'Films & jeux vidéo' => ['Hans Zimmer', 'John Williams', 'Ennio Morricone', 'Howard Shore', 'Joe Hisaishi', 'Vladimir Cosma', 'Ramin Djawadi', 'Koji Kondo', 'Danny Elfman', 'Alan Menken', 'Nobuo Uematsu', 'Toby Fox'],
     'Folk'              => ['Bob Dylan', 'Joni Mitchell', 'Simon & Garfunkel', 'Fleet Foxes', 'The Lumineers', 'Mumford & Sons', 'Nick Drake', 'Passenger', 'Iron & Wine', 'Ben Howard', 'Leonard Cohen', 'Cat Stevens'],
     'Metal'             => ['Metallica', 'Iron Maiden', 'Slipknot', 'Rammstein', 'Gojira', 'System of a Down', 'Black Sabbath', 'Megadeth', 'Ghost', 'Sleep Token', 'Bring Me The Horizon', 'Judas Priest'],
-    'Musique arabe'     => ['Fairuz', 'Amr Diab', 'Nancy Ajram', 'Oum Kalthoum', 'Khaled', 'Elissa', 'Cheb Mami', 'Mohammed Assaf', 'Saad Lamjarred', 'Warda', 'Sherine', 'TUL8TE'],
+    'Musique arabe'     => ['Fairuz', 'Amr Diab', 'Nancy Ajram', 'Umm Kulthum', 'Khaled', 'Elissa', 'Cheb Mami', 'Mohammed Assaf', 'Saad Lamjarred', 'Warda', 'Sherine', 'TUL8TE'],
     'Musique asiatique' => ['BTS', 'BLACKPINK', 'NewJeans', 'Stray Kids', 'TWICE', 'YOASOBI', 'Kenshi Yonezu', 'ATEEZ', 'SEVENTEEN', 'IU', 'Ado', 'LE SSERAFIM'],
     'Musique brésilienne' => ['Anitta', 'Caetano Veloso', 'Gilberto Gil', 'Antônio Carlos Jobim', 'João Gilberto', 'Seu Jorge', 'Jorge Ben Jor', 'Marisa Monte', 'Ludmilla', 'Gusttavo Lima', 'Elis Regina', 'Tim Maia'],
     'Musique indienne'  => ['A.R. Rahman', 'Arijit Singh', 'Shreya Ghoshal', 'Sonu Nigam', 'Lata Mangeshkar', 'Diljit Dosanjh', 'Anirudh Ravichander', 'Badshah', 'Neha Kakkar', 'Pritam', 'Kishore Kumar', 'AP Dhillon'],
     'Reggae'            => ['Bob Marley & The Wailers', 'Jimmy Cliff', 'Peter Tosh', 'Toots & The Maytals', 'Damian Marley', 'Burning Spear', 'Tiken Jah Fakoly', 'Alpha Blondy', 'UB40', 'Chronixx', 'Protoje', 'Naâman'],
     'Soul & Funk'       => ['Stevie Wonder', 'Marvin Gaye', 'James Brown', 'Aretha Franklin', 'Otis Redding', 'Earth, Wind & Fire', 'Kool & The Gang', 'Bill Withers', 'Al Green', 'Amy Winehouse', 'Chic', 'Jamiroquai'],
 ];
+
+/** Anciens morceaux dont le titre ne correspond pas à celui de Deezer : identifiant exact. */
+const EXACT_IDS = [
+    'Wizkid ft. Tems – Essence' => 1463057142,
+    'Antonio Vivaldi – Les Quatre Saisons : Printemps' => 4648087,
+];
+/** Artistes ajoutés après coup : importés même si leur genre est déjà rempli. */
+const LATE_ARTISTS = ['Umm Kulthum'];
 
 function pause_api(): void
 {
@@ -55,11 +63,13 @@ function plain(string $text): string
 $replaced = 0;
 $missing = [];
 foreach ($pdo->query('SELECT id, title, artist FROM tracks WHERE deezer_id IS NULL')->fetchAll() as $old) {
-    $result = deezer_get('search', ['q' => $old['artist'] . ' ' . $old['title'], 'limit' => 10]);
+    $exact = EXACT_IDS[$old['artist'] . ' – ' . $old['title']] ?? null;
+    $result = $exact ? ['data' => [deezer_get('track/' . $exact)]] : deezer_get('search', ['q' => $old['artist'] . ' ' . $old['title'], 'limit' => 10]);
     pause_api();
     $found = null;
     foreach (deezer_tracks($result) as $track) {
-        if (plain($track['artist']) === plain($old['artist']) && plain($track['title']) === plain($old['title']) && $track['cover'] !== '') {
+        $same = plain($track['artist']) === plain($old['artist']) && plain($track['title']) === plain($old['title']);
+        if (($exact || $same) && $track['cover'] !== '') {
             $found = $track;
             break;
         }
@@ -93,7 +103,7 @@ foreach (ARTISTS as $genre => $names) {
     $stmt = $pdo->prepare('SELECT COUNT(*) FROM tracks WHERE genre_id = :gid AND deezer_id IS NOT NULL');
     $stmt->execute(['gid' => $genres[$genre]]);
     if ((int) $stmt->fetchColumn() >= count($names) * TRACKS_PER_ARTIST * 0.8) {
-        continue;
+        $names = array_intersect($names, LATE_ARTISTS);
     }
     foreach ($names as $name) {
         $artist = null;
@@ -108,7 +118,9 @@ foreach (ARTISTS as $genre => $names) {
             $missing[] = 'artiste ' . $name;
             continue;
         }
-        $kept = 0;
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM tracks WHERE artist_id = :aid');
+        $stmt->execute(['aid' => (int) $artist['id']]);
+        $kept = in_array($name, LATE_ARTISTS, true) ? (int) $stmt->fetchColumn() : 0;
         foreach (deezer_tracks(deezer_get('artist/' . (int) $artist['id'] . '/top', ['limit' => 12])) as $track) {
             $key = plain($track['title']) . '|' . plain($track['artist']);
             if ($kept >= TRACKS_PER_ARTIST || isset($seen[$key]) || $track['cover'] === '') {
@@ -121,7 +133,9 @@ foreach (ARTISTS as $genre => $names) {
         }
         pause_api();
     }
-    echo $genre, " OK\n";
+    if ($names) {
+        echo $genre, " OK\n";
+    }
 }
 echo "$replaced anciens morceaux remplacés, $added ajoutés.\n";
 if ($missing) {

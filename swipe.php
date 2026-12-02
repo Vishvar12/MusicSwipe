@@ -71,7 +71,7 @@ require __DIR__ . '/includes/header.php';
                         <span class="player__fill" data-player-fill></span>
                     </div>
                     <p class="player__times text-small text-secondary">
-                        <span data-player-current>0:00</span><button class="link-btn text-small" type="button" data-player-length aria-label="Changer la durée d'écoute">0:30</button>
+                        <span data-player-current>0:00</span><span>0:30</span>
                     </p>
                     <p class="player__error text-small" data-player-error hidden>
                         <?= icon('alert', 16) ?><span>Extrait indisponible — tu peux quand même swiper.</span>

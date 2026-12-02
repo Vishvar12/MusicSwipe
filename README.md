@@ -14,12 +14,12 @@ MusicSwipe est une application web interactive de découverte musicale inspirée
 ## Fonctionnalités (MVP)
 - Inscription avec confirmation par email, connexion, mot de passe oublié, déconnexion ; pages privées protégées
 - Onboarding : choix des genres musicaux préférés
-- Swipe like / dislike (glisser, boutons ou clavier ← →) avec extrait audio (30 s, ou 1 min en boucle)
+- Swipe like / dislike (glisser, boutons ou clavier ← →) avec extrait audio de 30 s
 - Playlist « Mes likes » : réécoute, note personnelle modifiable, suppression confirmée
 - Recherche, filtre par genre, tri et pagination (critères conservés dans l'URL)
 - Dashboard : swipes, likes, dislikes, taux de like, genre favori ; modification du pseudo, de la photo et des genres
 - Amis par code, discussion à deux, blocage, sons du jour et flammes 🔥
-- Recherche dans tout Deezer, radios, playlists privées, lecteur plein écran, défi du jour, thèmes de couleur
+- Recherche dans tout Deezer, radios, playlists privées, lecteur plein écran, mode hors ligne, défi du jour, thèmes de couleur
 - Responsive mobile-first, Design System accessible (WCAG AA)
 
 ## Stack technique

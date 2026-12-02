@@ -50,7 +50,7 @@
     };
 
     const render = () => {
-        const playing = current !== null && (!audio.paused || clip.looping());
+        const playing = current !== null && !audio.paused;
         $$('[data-play]').forEach((button) => {
             const active = button === current && playing;
             button.classList.toggle('is-playing', active);
@@ -160,7 +160,7 @@
         }
     };
 
-    const clip = listen.attach(audio, {
+    listen.attach(audio, {
         tick,
         end: () => {
             if (!move(1)) {
@@ -202,16 +202,6 @@
     const volume = $('[data-full-volume]');
     volume.value = String(Math.round(listen.volume() * 100));
     volume.addEventListener('input', () => listen.setVolume(Number(volume.value) / 100));
-    const length = $('[data-full-length]');
-    const renderLength = () => {
-        length.textContent = listen.total() === 60 ? 'Durée : 1 min' : 'Durée : 30 s';
-        length.setAttribute('aria-label', length.textContent + ' — changer');
-    };
-    length.addEventListener('click', () => {
-        listen.setTotal(listen.total() === 60 ? 30 : 60);
-        renderLength();
-    });
-    renderLength();
 
     const like = async (button) => {
         button.disabled = true;

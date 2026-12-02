@@ -204,3 +204,9 @@
 - **Vérification :** scénarios T8 à T18 rejoués ; tests à plusieurs comptes ; rendu 390 et 1440 px ; console sans erreur hormis un avertissement de vibration dû aux clics simulés.
 - **Non vérifié :** installation et geste sur un vrai téléphone.
 - **Décision :** à relire ; rien n'est fusionné dans `main` ni poussé.
+
+## 2026-12-02 — Ticket T19 — Retour à 30 s, hors ligne, titres manquants
+- **Outil :** Claude Code (demandé par l'étudiant) — **Branche :** `feature/offline`
+- **Résultat :** choix 1 min retiré ; `sw.js`, `offline.html`, `offline.js` ; Umm Kulthum (4 titres), WizKid – Essence (avec Justin Bieber & Tems) et Vivaldi – Le Printemps (Allegro) importés, likes conservés (sauvegarde faite avant).
+- **Vérification :** 254 contrôles rejoués ; Chrome en émulation mobile avec événements tactiles (390, 375 et 360 px) : swipe droite, gauche, super like ; critères d'installation sans erreur ; serveur arrêté : likes et playlists lisibles, page de secours ailleurs ; copies effacées à la déconnexion.
+- **Non vérifié :** vrai téléphone (ni Xcode ni Android SDK sur la machine ; aucun appareil accessible), Safari iOS ; mode installé simulé.

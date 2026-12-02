@@ -62,3 +62,5 @@ Compte A et compte B créés pour l'audit, chacun dans sa propre session. A like
 - **Partage des goûts (T12–T14) :** désactivé par défaut ; matchs, likes d'amis et compatibilité exigent une amitié acceptée et l'accord des deux comptes (testé avec 3 comptes).
 
 - **Suggestions et playlists (T16–T18) :** chaque début de mot tapé dans la recherche est transmis à Deezer par le serveur, sans identité. Les playlists personnelles sont privées ; chaque requête filtre par propriétaire (B → 404, testé).
+
+- **Hors ligne (T19) :** `sw.js` n'enregistre ni l'API ni les extraits. Dans l'application installée seulement, « Mes likes » et les playlists ouverts sont copiés sur l'appareil ; effacés à la déconnexion et à l'arrivée sur la connexion. Si l'application est fermée sans déconnexion, ces copies restent lisibles sur l'appareil.
