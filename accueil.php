@@ -4,7 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/genres.php';
-require_once __DIR__ . '/includes/music.php';
+require_once __DIR__ . '/includes/wrapped.php';
 
 $userId = require_login();
 if (user_home($pdo, $userId) === 'onboarding.php') {
@@ -13,13 +13,14 @@ if (user_home($pdo, $userId) === 'onboarding.php') {
 
 $loadError = false;
 $mix = $trending = $friends = $genres = [];
-$because = null;
+$because = $progress = null;
 try {
     $mix = daily_mix($pdo, $userId);
     $trending = trending_tracks($pdo, $userId);
     $because = because_you_liked($pdo, $userId);
     $friends = friends_likes($pdo, $userId);
     $genres = get_all_genres($pdo);
+    $progress = get_progress($pdo, $userId);
 } catch (PDOException $e) {
     error_log('MusicSwipe accueil : ' . $e->getMessage());
     $loadError = true;
@@ -56,6 +57,7 @@ require __DIR__ . '/includes/header.php';
                     <div class="hero__actions">
                         <button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button>
                         <a class="btn btn--secondary" href="swipe.php">Swiper</a>
+                        <a class="btn btn--secondary" href="wrapped.php">Mon Wrapped</a>
                     </div>
                 </div>
             </section>
@@ -63,6 +65,7 @@ require __DIR__ . '/includes/header.php';
             <?= music_state('Ton mix arrive', 'Choisis des genres pour remplir ton mix du jour.', 'profil.php', 'Choisir mes genres') ?>
         <?php endif; ?>
 
+        <?= level_html($progress) ?>
         <?= music_row('Mix du jour', $tiles($mix, 'track_tile')) ?>
         <?= music_row('Tendances du moment', $tiles($trending, 'track_tile')) ?>
         <?php if ($because): ?><?= music_row('Parce que tu as aimé ' . $because[0], $tiles($because[1], 'artist_tile')) ?><?php endif; ?>

@@ -6,6 +6,7 @@ require_once __DIR__ . '/includes/auth.php';
 require __DIR__ . '/includes/genres.php';
 require __DIR__ . '/includes/stats.php';
 require_once __DIR__ . '/includes/avatar.php';
+require_once __DIR__ . '/includes/wrapped.php';
 
 $userId = require_login();
 
@@ -89,13 +90,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'profile') {
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
 
-$stats = null;
+$stats = $progress = null;
 $genres = [];
 $loadError = false;
 $avatarUrl = null;
 $shareTaste = false;
 try {
     $stats = get_user_stats($pdo, $userId);
+    $progress = get_progress($pdo, $userId);
     $genres = get_all_genres($pdo);
     $avatarUrl = get_avatar_url($pdo, $userId);
     $stmt = $pdo->prepare('SELECT share_taste FROM users WHERE id = :uid');
@@ -208,6 +210,21 @@ require __DIR__ . '/includes/header.php';
                     </dd>
                 </div>
             </dl>
+        </section>
+
+        <section class="profile__section" aria-labelledby="level-title">
+            <h2 id="level-title" class="subtitle">Niveau et badges</h2>
+            <?= level_html($progress) ?>
+            <ul class="badges">
+                <?php foreach ($progress['badges'] as [$emoji, $name, $goal, $value, $target]): ?>
+                    <li class="badge-card<?= $value >= $target ? '' : ' badge-card--locked' ?>">
+                        <span class="badge-card__icon" aria-hidden="true"><?= e($emoji) ?></span>
+                        <strong><?= e($name) ?></strong>
+                        <span class="text-small text-secondary"><?= e($goal) ?> · <?= $value >= $target ? 'débloqué' : $value . '/' . $target ?></span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+            <a class="btn btn--primary btn--block" href="wrapped.php">Voir mon Wrapped</a>
         </section>
 
         <section class="profile__section" aria-labelledby="share-title">

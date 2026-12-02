@@ -160,3 +160,24 @@
 - **Résultat :** envoi d'un son depuis « Mes likes », lecteur 30 s, ajout aux likes, flammes, paliers, animation ; migration 005 ; PHP et MySQL réglés sur l'heure de Paris.
 - **Vérification :** 34 contrôles (jour manqué, changement de jour et d'heure d'été, 18 h, un seul point par jour, compte C refusé, CSRF) ; rendu 390 et 1440 px, console sans erreur.
 - **Décision :** branches à relire ; rien n'est fusionné dans `main`.
+
+## 2026-12-02 — Ticket T11 — Vraie musique (Deezer)
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/deezer`
+- **Choix :** Deezer retenu (gratuit, sans clé, extraits 30 s) ; iTunes sans résultat, Audius / Jamendo limités aux indépendants ; morceaux complets hors périmètre.
+- **Résultat :** 468 titres, migration 006, cache, renouvellement des extraits ; 26 anciens titres remplacés, 2 introuvables conservés ; les 21 likes existants conservés.
+
+## 2026-12-02 — Ticket T12 — Swipe immersif
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/swipe-pro`
+- **Résultat :** super like, annulation, envoi, compatibilité, matchs ; migration 007 (additive, sauvegarde faite juste après et non avant).
+- **Vérification :** scénario à 3 comptes ; gestes contrôlés dans le navigateur. La carte suivante revenait depuis le bord : corrigé dans T14.
+
+## 2026-12-02 — Ticket T13 — Accueil et exploration
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/home`
+- **Corrigé pendant les tests :** like refusé depuis l'accueil (session libérée trop tôt, jeton CSRF absent) ; page artiste trop large à 390 px.
+- **Vérification :** 28 contrôles ; rendu 390 et 1440 px.
+
+## 2026-12-02 — Ticket T14 — Wrapped, niveaux, badges, compatibilité
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/wrapped`
+- **Corrigé pendant les tests :** couleur inexistante (image vide), navigation par-dessus les stories, contraste des tuiles.
+- **Vérification :** 16 contrôles à 3 comptes + calculs ; scénarios T8 à T13 rejoués ; console sans erreur après correction ; rendu 390 et 1440 px.
+- **Décision :** à relire ; rien n'est fusionné dans `main` ni poussé.

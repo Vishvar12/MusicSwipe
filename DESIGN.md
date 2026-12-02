@@ -162,3 +162,6 @@ Ajouter aussi le lien du fichier Figma (en lecture) dans le `README.md`.
 **Desktop (à faire)** : mêmes blocs que le mobile, `Header / Desktop` en haut à la place de la NavBar, contenu centré `max-width: 1100px` ; Swipe : carte centrée (max 420 px) ; Mes likes : filtres sur une ligne + liste en 2 colonnes ; Profil : 4 StatCards sur une ligne, formulaire à droite.
 
 **Défauts connus des maquettes** : sur `05-likes-mobile`, la pagination est partiellement masquée par la barre de navigation (le contenu défile en réalité) ; sur `06-profil-mobile-succes`, le toast recouvre l'avatar (en code, le placer en bas au-dessus de la NavBar).
+
+### Composants T12 → T14
+`feed` / `hero` / `row` / `tile` (accueil), `genre-tile--0…5`, `banner` + `lines` (artiste, album, genre, recherche), `mini` (mini-lecteur au-dessus de la barre d'onglets), `wall` (mur de pochettes de la page publique), `stories` / `story--0…4` (Wrapped plein écran, sans navigation), `level`, `badge-card`, `compat`. Le mouvement est coupé avec `prefers-reduced-motion`. L'égaliseur du swipe est décoratif : il n'analyse pas le son.

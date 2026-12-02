@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/friends.php';
+require_once __DIR__ . '/includes/wrapped.php';
 
 $userId = require_login();
 
@@ -37,11 +38,13 @@ unset($_SESSION['friend_flash']);
 
 $loadError = false;
 $received = $sent = $friends = $blocked = [];
+$compatibilities = [];
 $code = $state = '';
 try {
     $code = get_friend_code($pdo, $userId);
     $all = list_friendships($pdo, $userId);
     $state = friends_state($all);
+    $compatibilities = friend_compatibilities($pdo, $userId);
     foreach ($all as $row) {
         if ($row['status'] === 'accepted') {
             $friends[] = $row;
@@ -148,6 +151,9 @@ require __DIR__ . '/includes/header.php';
                                 <span class="friend-row__text">
                                     <span class="friend-row__name"><?= e($row['pseudo']) ?></span>
                                     <span class="friend-row__preview text-small"><?= e($preview) ?></span>
+                                    <?php if (isset($compatibilities[(int) $row['id']])): ?>
+                                        <span class="compat text-small">♥ <?= $compatibilities[(int) $row['id']]['percent'] ?> % compatibles · <?= $compatibilities[(int) $row['id']]['common'] ?> en commun</span>
+                                    <?php endif; ?>
                                     <?php if ($streak['danger']): ?>
                                         <span class="flame-hint flame-hint--danger text-small">⏳ Flamme en danger</span>
                                     <?php elseif ($streak['their_today'] && !$streak['mine_today']): ?>

@@ -67,8 +67,15 @@
     };
 
     const resetCardPosition = () => {
+        const leaving = card.classList.contains('is-leaving');
         card.classList.remove('is-dragging', 'is-leaving');
+        // Nouvelle carte : déjà en place sous la pile, sans revenir depuis le bord
+        card.style.transition = leaving ? 'none' : '';
         card.style.transform = '';
+        if (leaving) {
+            void card.offsetWidth;
+            card.style.transition = '';
+        }
         delete card.dataset.intent;
     };
 
