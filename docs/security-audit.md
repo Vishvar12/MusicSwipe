@@ -57,3 +57,4 @@ Compte A et compte B créés pour l'audit, chacun dans sa propre session. A like
 - **Données de test externes :** pochettes (picsum.photos) et extraits (soundhelix.com) sont chargés depuis des services tiers autorisés dans la CSP ; picsum renvoie parfois une 404, l'icône de remplacement s'affiche alors.
 - **HTTPS :** le cookie `Secure` et le chiffrement dépendent de l'hébergeur (actif sur alwaysdata, voir `docs/DEPLOY.md`) ; en local MAMP, la connexion est en HTTP.
 - **`.htaccess` :** les protections du §2 (point 3) supposent Apache avec `AllowOverride` actif (cas de MAMP et d'alwaysdata). À revérifier après déploiement.
+- **Messagerie (T9) :** messages non chiffrés de bout en bout (lisibles en base par l'administrateur) ; actualisation toutes les 3 s ; limites de 30 messages par minute (compte) et 20 codes par heure (session, contournable en se reconnectant).

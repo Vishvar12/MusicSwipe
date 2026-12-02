@@ -47,7 +47,7 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 - Avatar de profil : photo envoyée depuis `profil.php` (réencodée, 512 px), initiale par défaut. **Fait.**
 
 ### Won't have (this time) — Hors périmètre, NE PAS IMPLÉMENTER
-- Aucune fonctionnalité sociale : amis, messagerie, partage de playlists, playlists collaboratives.
+- Pas de partage de playlists, de playlists collaboratives ni de conversations de groupe (amis et messagerie à deux : ajoutés par T9 et T10).
 - Pas de profils publics ni de classements communautaires.
 - Pas de blind test ni de découverte par humeur.
 - Pas de paiement, pas d'abonnement.
@@ -76,8 +76,10 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 ## 6. Entités métier et relations (MySQL)
 | Table | Rôle | Colonnes principales | Relations / contraintes |
 |---|---|---|---|
-| `users` | Compte utilisateur | `id`, `email` (unique), `password_hash`, `pseudo`, `avatar_url` (nullable), `created_at`, `email_verified_at` (nullable), `session_version` | 1 user → 1 playlist, N swipes, N genres |
+| `users` | Compte utilisateur | `id`, `email` (unique), `password_hash`, `pseudo`, `avatar_url` (nullable), `created_at`, `email_verified_at` (nullable), `session_version`, `friend_code` (unique) | 1 user → 1 playlist, N swipes, N genres |
 | `email_tokens` | Liens envoyés par email | `id`, `user_id`, `purpose` (`verify`/`reset`), `token_hash` (SHA-256, unique), `created_at`, `expires_at`, `used_at` | FK → `users` (CASCADE) |
+| `friendships` | Relation entre deux comptes | `id`, `user_low`, `user_high`, `requested_by`, `status`, `blocked_by`, `created_at` | UNIQUE (`user_low`, `user_high`) ; FK → `users` (CASCADE) |
+| `messages` | Messages d'une conversation | `id`, `friendship_id`, `sender_id`, `body`, `created_at`, `read_at` | FK → `friendships`, `users` (CASCADE) |
 | `genres` | Catalogue des genres (10 en base) | `id`, `name` (unique) | — |
 | `user_genres` | Genres préférés (N-N) | `user_id`, `genre_id` (PK composite) | FK → `users`, `genres` (CASCADE) |
 | `tracks` | Catalogue de morceaux | `id`, `title`, `artist`, `cover_url`, `preview_url`, `genre_id`, `created_at` | FK → `genres` (RESTRICT) |
@@ -214,3 +216,8 @@ En tant qu'utilisateur connecté, je veux modifier mon pseudo et mes genres pré
 - Catalogue MVP : 8 morceaux de test avec extraits SoundHelix (pas de vrais extraits 30 s). Ajouter au moins 20 morceaux couvrant les 10 genres avant la démo pour tester pagination et filtres.
 - Lecture limitée à 30 s côté JavaScript (les fichiers SoundHelix durent plusieurs minutes).
 - Hébergement : à choisir parmi les hébergeurs gratuits PHP 8 + MySQL (alwaysdata recommandé).
+
+### US-11 — Amis et messages (T9)
+En tant qu'utilisateur, je veux ajouter un ami et discuter avec lui.
+- **Nominal :** quand je saisis le code d'un ami et qu'il accepte, nous pouvons nous écrire (500 caractères maximum).
+- **Protection :** un tiers ne peut ni lire ni écrire dans ma conversation (404) ; un compte bloqué ne peut plus me joindre.

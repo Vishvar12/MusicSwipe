@@ -148,3 +148,9 @@
 - **Outil :** Claude Code (plan validé) — **Branche :** `feature/avatar`
 - **Résultat :** envoi, aperçu et suppression de la photo ; image réencodée en JPEG 512 px (`includes/avatar.php`), fichiers hors Git, `uploads/.htaccess` sans exécution de scripts.
 - **Vérification :** 15 contrôles (PNG, JPEG piégé nettoyé, PHP / SVG / GIF / image géante / tronquée refusés, 5 Mo, CSRF, compte B intact) ; script PHP déposé dans `uploads/` → 403.
+
+## 2026-12-02 — Ticket T9 — Amis et messagerie
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/friends-chat`
+- **Écart de périmètre validé :** le social était dans « Won't have » ; `PROJECT.md` et `AGENTS.md` mis à jour à la demande de l'étudiant.
+- **Résultat :** `amis.php`, `chat.php`, 3 endpoints, migration 004, 4e onglet avec pastille.
+- **Vérification :** 49 contrôles à 3 comptes (C ne peut ni lire, ni écrire, ni agir sur la conversation A–B ; CSRF, XSS, limites, blocage, retrait).

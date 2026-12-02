@@ -18,6 +18,7 @@ MusicSwipe est une application web interactive de découverte musicale inspirée
 - Playlist « Mes likes » : réécoute, note personnelle modifiable, suppression confirmée
 - Recherche, filtre par genre, tri et pagination (critères conservés dans l'URL)
 - Dashboard : swipes, likes, dislikes, taux de like, genre favori ; modification du pseudo, de la photo et des genres
+- Amis par code, discussion à deux, blocage
 - Responsive mobile-first, Design System accessible (WCAG AA)
 
 ## Stack technique
@@ -79,7 +80,7 @@ database.sql    schéma + données de test
 ```
 
 ## Base de données
-8 tables reliées par clés étrangères : `users`, `genres`, `user_genres`, `tracks`, `swipes`, `playlists`, `playlist_tracks`, `email_tokens`. Détail des colonnes et règles métier dans [`PROJECT.md`](PROJECT.md#6-entités-métier-et-relations-mysql).
+10 tables reliées par clés étrangères : `users`, `genres`, `user_genres`, `tracks`, `swipes`, `playlists`, `playlist_tracks`, `email_tokens`, `friendships`, `messages`. Détail des colonnes et règles métier dans [`PROJECT.md`](PROJECT.md#6-entités-métier-et-relations-mysql).
 
 ## Sécurité
 - Mots de passe hachés (`password_hash` / `password_verify`), limite de 5 tentatives de connexion puis blocage 5 minutes

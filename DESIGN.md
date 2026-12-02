@@ -78,7 +78,7 @@
 | **Modal** | confirmation de suppression | ouverte (focus piégé, Échap ferme), fermée | `--overlay`, `--shadow-modal` |
 | **EmptyState** | avec / sans action | — | icône, message, Button |
 | **Pagination** | précédent / numéros / suivant | page courante (`aria-current="page"`), disabled | `--primary` |
-| **NavBar** | mobile : barre basse 3 onglets (Swipe, Mes likes, Profil) ; desktop : header | onglet actif (texte + soulignement, pas seulement la couleur) | `--bg-surface` |
+| **NavBar** | mobile : barre basse 4 onglets (Swipe, Mes likes, Amis, Profil) ; desktop : header | onglet actif (texte + soulignement, pas seulement la couleur) | `--bg-surface` |
 
 ## 4. États d'écran obligatoires
 | Écran | Chargement | Vide | Erreur (+ Réessayer) | Succès | Aucun résultat |

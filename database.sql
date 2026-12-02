@@ -152,7 +152,8 @@ CREATE TABLE `users` (
   `avatar_url` varchar(500) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `email_verified_at` datetime DEFAULT NULL,
-  `session_version` int UNSIGNED NOT NULL DEFAULT '0'
+  `session_version` int UNSIGNED NOT NULL DEFAULT '0',
+  `friend_code` varchar(16) COLLATE utf8mb4_general_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -211,7 +212,8 @@ ALTER TABLE `tracks`
 --
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `email` (`email`);
+  ADD UNIQUE KEY `email` (`email`),
+  ADD UNIQUE KEY `friend_code` (`friend_code`);
 
 --
 -- Index pour la table `user_genres`
@@ -306,6 +308,42 @@ CREATE TABLE `email_tokens` (
   UNIQUE KEY `token_hash` (`token_hash`),
   KEY `idx_email_tokens_user` (`user_id`,`purpose`,`created_at`),
   CONSTRAINT `fk_email_tokens_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Amis et messages
+--
+CREATE TABLE `friendships` (
+  `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_low` int UNSIGNED NOT NULL,
+  `user_high` int UNSIGNED NOT NULL,
+  `requested_by` int UNSIGNED NOT NULL,
+  `status` enum('pending','accepted','blocked') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'pending',
+  `blocked_by` int UNSIGNED DEFAULT NULL,
+  `created_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `pair` (`user_low`,`user_high`),
+  KEY `idx_friendships_high` (`user_high`),
+  KEY `idx_friendships_requested` (`requested_by`),
+  KEY `idx_friendships_blocked` (`blocked_by`),
+  CONSTRAINT `fk_friendships_low` FOREIGN KEY (`user_low`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_friendships_high` FOREIGN KEY (`user_high`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_friendships_requested` FOREIGN KEY (`requested_by`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_friendships_blocked` FOREIGN KEY (`blocked_by`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `messages` (
+  `id` int UNSIGNED NOT NULL AUTO_INCREMENT,
+  `friendship_id` int UNSIGNED NOT NULL,
+  `sender_id` int UNSIGNED NOT NULL,
+  `body` varchar(500) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `created_at` datetime NOT NULL,
+  `read_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_messages_thread` (`friendship_id`,`id`),
+  KEY `idx_messages_sender` (`sender_id`,`created_at`),
+  CONSTRAINT `fk_messages_friendship` FOREIGN KEY (`friendship_id`) REFERENCES `friendships` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_messages_sender` FOREIGN KEY (`sender_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 COMMIT;
 

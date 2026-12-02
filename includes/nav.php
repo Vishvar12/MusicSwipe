@@ -8,8 +8,20 @@
 $navItems = [
     'swipe'  => ['href' => 'swipe.php',  'label' => 'Découvrir', 'icon' => 'cards'],
     'likes'  => ['href' => 'likes.php',  'label' => 'Mes likes', 'icon' => 'heart'],
+    'amis'   => ['href' => 'amis.php',   'label' => 'Amis',      'icon' => 'users'],
     'profil' => ['href' => 'profil.php', 'label' => 'Profil',    'icon' => 'user'],
 ];
+
+require_once __DIR__ . '/friends.php';
+$friendAlerts = 0;
+try {
+    $friendAlerts = count_friend_alerts($GLOBALS['pdo'], (int) current_user_id());
+} catch (PDOException $e) {
+    error_log('MusicSwipe nav : ' . $e->getMessage());
+}
+$navBadge = static fn (string $key): string => $key === 'amis' && $friendAlerts > 0
+    ? '<span class="count-badge">' . ($friendAlerts > 99 ? '99+' : $friendAlerts) . '<span class="visually-hidden"> nouveautés</span></span>'
+    : '';
 ?>
 <header class="site-header">
     <a class="logo" href="swipe.php">
@@ -21,7 +33,7 @@ $navItems = [
             <a class="nav-link<?= $key === $activeNav ? ' is-active' : '' ?>" href="<?= e($item['href']) ?>"
                <?= $key === $activeNav ? 'aria-current="page"' : '' ?>>
                 <?= icon($item['icon'], 20) ?>
-                <span><?= e($item['label']) ?></span>
+                <span><?= e($item['label']) ?></span><?= $navBadge($key) ?>
             </a>
         <?php endforeach; ?>
     </nav>
@@ -39,7 +51,7 @@ $navItems = [
         <a class="tabbar__item<?= $key === $activeNav ? ' is-active' : '' ?>" href="<?= e($item['href']) ?>"
            <?= $key === $activeNav ? 'aria-current="page"' : '' ?>>
             <?= icon($item['icon'], 24) ?>
-            <span><?= e($item['label']) ?></span>
+            <span><?= e($item['label']) ?></span><?= $navBadge($key) ?>
         </a>
     <?php endforeach; ?>
 </nav>
