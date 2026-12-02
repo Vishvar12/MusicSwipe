@@ -2339,9 +2339,10 @@ select.field__input {
     position: relative;
     display: flex;
     align-items: flex-start;
-    min-height: 120px;
+    min-height: 136px;
     padding: var(--space-4);
     overflow: hidden;
+    line-height: var(--lh-tight);
     border-radius: var(--radius-md);
     color: var(--text-primary);
     font-size: var(--fs-lg);
@@ -2360,9 +2361,9 @@ select.field__input {
 .genre-tile img {
     position: absolute;
     right: -14px;
-    bottom: -14px;
-    width: 88px;
-    height: 88px;
+    bottom: -20px;
+    width: 76px;
+    height: 76px;
     border-radius: var(--radius-sm);
     object-fit: cover;
     box-shadow: var(--shadow-card);
@@ -2901,4 +2902,170 @@ select.field__input {
 
 .more {
     justify-self: center;
+}
+
+/* Lecteur plein écran (T17) --------------------------------------------------- */
+.mini__open {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mini__text {
+    display: grid;
+}
+
+.full {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden auto;
+    border: 0;
+    background: var(--bg-main);
+    color: var(--text-primary);
+}
+
+.full__ambient {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(60px) brightness(0.35) saturate(1.4);
+    transform: scale(1.3);
+}
+
+.full__body {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    max-width: 480px;
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-5) var(--space-7);
+}
+
+.full__top {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.vinyl {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(300px, 70vw, 42dvh);
+    margin: 0 auto;
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    background: repeating-radial-gradient(circle, var(--bg-main) 0 3px, var(--bg-surface) 3px 4px);
+    box-shadow: var(--shadow-modal);
+    animation: vinyl 6s linear infinite paused;
+}
+
+.vinyl img {
+    width: 62%;
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    object-fit: cover;
+}
+
+.vinyl::after {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-full);
+    background: var(--bg-main);
+    content: '';
+}
+
+.is-playing .vinyl {
+    animation-play-state: running;
+}
+
+@keyframes vinyl {
+    to { transform: rotate(360deg); }
+}
+
+.full__text {
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.full__controls,
+.full__settings {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+}
+
+.full__controls [aria-pressed="true"] {
+    background: var(--primary);
+    color: var(--primary-text);
+}
+
+.full__controls [data-full-like]:disabled {
+    color: var(--primary);
+    opacity: 1;
+}
+
+.full__toggle {
+    width: 64px;
+    height: 64px;
+}
+
+.full__volume {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.full__volume input {
+    flex: 1;
+    min-width: 0;
+    height: var(--touch-target);
+    accent-color: var(--primary);
+}
+
+.full__queue ol {
+    padding: 0;
+    list-style: none;
+}
+
+.full__item {
+    display: grid;
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.full__item:hover {
+    background: var(--veil);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vinyl {
+        animation: none;
+    }
 }

@@ -37,7 +37,7 @@ $summary = static fn (array $r): string => $r['total'] . ($r['total'] > 1 ? ' rÃ
 
 $pageTitle = 'Mes likes';
 $activeNav = 'likes';
-$pageScripts = ['assets/js/likes.js'];
+$pageScripts = ['assets/js/listen.js', 'assets/js/likes.js'];
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="likes" aria-labelledby="page-title" data-likes

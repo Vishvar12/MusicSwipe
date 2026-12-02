@@ -8,7 +8,7 @@ require_once __DIR__ . '/friends.php';
  * Accueil, artistes, albums, genres et recherche.
  * Un morceau affiché a toujours la forme : id?, deezer_id, title, artist, artist_id, album, album_id, cover, liked.
  */
-const MUSIC_SCRIPTS = ['assets/js/miniplayer.js', 'assets/js/more.js', 'assets/js/suggest.js'];
+const MUSIC_SCRIPTS = ['assets/js/listen.js', 'assets/js/miniplayer.js', 'assets/js/more.js', 'assets/js/suggest.js'];
 const SEARCH_TYPES = ['titres' => 'Titres', 'artistes' => 'Artistes', 'albums' => 'Albums', 'playlists' => 'Playlists'];
 const PAGE_SIZE = 50;
 const MUSIC_COLUMNS = 't.id, t.deezer_id, t.title, t.artist, t.artist_id, t.album, t.album_id, t.cover_url AS cover';
