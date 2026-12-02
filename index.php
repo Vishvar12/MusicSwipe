@@ -7,10 +7,28 @@ if (current_user_id() !== null) {
     redirect(user_home($pdo, current_user_id())); // $pdo est fourni par auth.php
 }
 
+$wall = [];
+try {
+    $wall = $pdo->query("SELECT cover_url FROM tracks WHERE deezer_id IS NOT NULL AND cover_url <> '' ORDER BY RAND() LIMIT 36")->fetchAll(PDO::FETCH_COLUMN);
+} catch (PDOException $e) {
+    error_log('MusicSwipe index : ' . $e->getMessage());
+}
+
 $pageTitle = 'Accueil';
 $activeNav = null;
 require __DIR__ . '/includes/header.php';
 ?>
+<?php if (count($wall) >= 12): ?>
+    <div class="wall" aria-hidden="true">
+        <?php foreach (array_chunk($wall, 12) as $row): ?>
+            <div class="wall__row">
+                <?php foreach (array_merge($row, $row) as $cover): ?>
+                    <img src="<?= e(str_replace('/1000x1000-', '/250x250-', $cover)) ?>" alt="" width="160" height="160">
+                <?php endforeach; ?>
+            </div>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
 <section class="home" aria-labelledby="home-title">
     <div class="home__logo">
         <span class="logo">

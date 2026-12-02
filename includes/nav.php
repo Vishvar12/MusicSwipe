@@ -6,6 +6,7 @@
  * L'onglet actif est signalé par aria-current, un texte en gras et un indicateur (pas seulement la couleur).
  */
 $navItems = [
+    'accueil' => ['href' => 'accueil.php', 'label' => 'Accueil', 'icon' => 'home'],
     'swipe'  => ['href' => 'swipe.php',  'label' => 'Découvrir', 'icon' => 'cards'],
     'likes'  => ['href' => 'likes.php',  'label' => 'Mes likes', 'icon' => 'heart'],
     'amis'   => ['href' => 'amis.php',   'label' => 'Amis',      'icon' => 'users'],
@@ -24,7 +25,7 @@ $navBadge = static fn (string $key): string => $key === 'amis' && $friendAlerts 
     : '';
 ?>
 <header class="site-header">
-    <a class="logo" href="swipe.php">
+    <a class="logo" href="accueil.php">
         <span class="logo__mark"><?= icon('music', 20) ?></span>
         <span class="logo__text">MusicSwipe</span>
     </a>
