@@ -3691,3 +3691,32 @@ select.field__input {
         animation: none;
     }
 }
+
+/* Ajustements vus au contrôle visuel (T20 → T23) */
+.reorder {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.tabs__item {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.mix-grid li {
+    display: grid;
+}
+
+.stories__top .icon-btn:not([aria-pressed="true"]) {
+    background: var(--veil);
+}
+
+.story--photo::before {
+    z-index: 1;
+    bottom: auto;
+    height: 120px;
+    background: linear-gradient(var(--veil), transparent);
+}
+
+.story__photo:not(.story__photo--blur) {
+    object-position: 50% 25%;
+}

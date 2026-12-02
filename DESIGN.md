@@ -168,3 +168,6 @@ Ajouter aussi le lien du fichier Figma (en lecture) dans le `README.md`.
 
 ### Composants T15 → T18
 Photo dans `genre-tile`, lecteur plein écran `full`, fenêtre « Ajouter à une playlist », mosaïque de playlist, carte `Défi du jour`, sélecteur `themes`. Cinq thèmes dans `tokens.css` (rose, océan, forêt, coucher de soleil, nuit noire) : tous les contrastes de texte sont ≥ 4,5:1.
+
+### Composants T20 → T23
+`story--photo`, `podium`, `quiz`, `months`, `clock`, `art` (personnalités animées), `confetti`, `soulmates` (Wrapped) ; `full__row` et `full__sleep` (file, minuterie) ; `mix-card`, `chips`, `reorder`. Toutes les animations sont coupées avec `prefers-reduced-motion`.

@@ -19,7 +19,7 @@ MusicSwipe est une application web interactive de découverte musicale inspirée
 - Recherche, filtre par genre, tri et pagination (critères conservés dans l'URL)
 - Dashboard : swipes, likes, dislikes, taux de like, genre favori ; modification du pseudo, de la photo et des genres
 - Amis par code, discussion à deux, blocage, sons du jour et flammes 🔥
-- Recherche dans tout Deezer, radios, playlists privées, lecteur plein écran, mode hors ligne, défi du jour, thèmes de couleur
+- Recherche dans tout Deezer, radios, playlists privées, lecteur plein écran, mode hors ligne, Wrapped en images, historique et minuterie, découvertes de la semaine, bibliothèque, défi du jour, thèmes de couleur
 - Responsive mobile-first, Design System accessible (WCAG AA)
 
 ## Stack technique
@@ -81,7 +81,7 @@ database.sql    schéma + données de test
 ```
 
 ## Base de données
-15 tables, reliées par clés étrangères (sauf le cache) : `users`, `genres`, `user_genres`, `tracks`, `swipes`, `playlists`, `playlist_tracks`, `email_tokens`, `friendships`, `messages`, `streaks`, `api_cache`, `custom_playlists`, `custom_playlist_tracks`, `challenge_wins`. Détail des colonnes et règles métier dans [`PROJECT.md`](PROJECT.md#6-entités-métier-et-relations-mysql).
+19 tables, reliées par clés étrangères (sauf le cache) : `users`, `genres`, `user_genres`, `tracks`, `swipes`, `playlists`, `playlist_tracks`, `email_tokens`, `friendships`, `messages`, `streaks`, `api_cache`, `custom_playlists`, `custom_playlist_tracks`, `challenge_wins`, `listens`, `followed_artists`, `search_history`, `saved_albums`. Détail des colonnes et règles métier dans [`PROJECT.md`](PROJECT.md#6-entités-métier-et-relations-mysql).
 
 ## Sécurité
 - Mots de passe hachés (`password_hash` / `password_verify`), limite de 5 tentatives de connexion puis blocage 5 minutes

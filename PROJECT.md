@@ -90,6 +90,10 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 | `custom_playlists` | Playlists personnelles privées (T18) | voir `database.sql` | FK → `users` (CASCADE) |
 | `custom_playlist_tracks` | Titres d'une playlist (N-N) | `playlist_id`, `track_id` | PK composite, FK CASCADE |
 | `challenge_wins` | Défis du jour réussis | voir `database.sql` | FK → `users` (CASCADE) |
+| `listens` | Historique d'écoute privé (T21) | `user_id`, `track_id`, `seconds`, `listened_at` | FK → `users`, `tracks` (CASCADE) |
+| `followed_artists` | Artistes suivis (T22) | `user_id`, `artist_id` (Deezer) | PK composite, FK → `users` (CASCADE) |
+| `search_history` | 10 dernières recherches (T22) | `user_id`, `q` | UNIQUE, FK → `users` (CASCADE) |
+| `saved_albums` | Albums enregistrés (T23) | `user_id`, `album_id` (Deezer) | PK composite, FK → `users` (CASCADE) |
 
 **Règles métier :**
 - Un morceau n'est proposé qu'une fois par utilisateur (contrainte unique sur `swipes`).
@@ -265,3 +269,16 @@ En tant qu'utilisateur, je veux échanger un son par jour avec un ami pour faire
 ### US-21 — Hors ligne (T19)
 - **Nominal :** installé, l'application garde « Mes likes » et les playlists déjà ouverts (lecture seule, sans son). Ailleurs : page « Tu es hors ligne ».
 - **Vie privée :** copies seulement dans l'application installée, effacées à la déconnexion ; HTTPS obligatoire (ou localhost).
+
+### US-22 — Wrapped en images (T20)
+- **Nominal :** une douzaine d'écrans (mur de pochettes, chiffres, podium, artiste, quiz sur mes propres likes, vinyle, mois, heures, personnalité animée, âme sœur), musique qui change, 3 images à télécharger ou partager ; `?mois=AAAA-MM` pour le mois.
+
+### US-23 — Écoute (T21)
+- **Nominal :** historique privé et effaçable, reprise, minutes d'écoute, minuterie, répétition, file d'attente modifiable, commandes de l'écran verrouillé.
+- **Règle :** une écoute compte à partir de 3 s, 30 s au plus, 20 par minute.
+
+### US-24 — Découverte (T22)
+- **Nominal :** découvertes de la semaine, radar des sorties (6 mois), mix d'artistes, titres similaires, artistes suivis, recherches récentes.
+
+### US-25 — Bibliothèque (T23)
+- **Nominal :** albums enregistrés, playlists intelligentes, ordre, description et couverture des playlists.
