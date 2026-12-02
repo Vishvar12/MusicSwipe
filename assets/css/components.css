@@ -3150,3 +3150,68 @@ select.field__input {
 .theme[aria-pressed="true"]::after {
     content: ' ✓';
 }
+
+/* File d'attente et minuterie (T21) --------------------------------------------- */
+.full__row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.full__row .full__item {
+    flex: 1;
+    min-width: 0;
+}
+
+.full__move {
+    width: var(--touch-target);
+    height: var(--touch-target);
+    flex-shrink: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    cursor: pointer;
+}
+
+.full__move:hover {
+    background: var(--veil);
+    color: var(--text-primary);
+}
+
+.full__sleep {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.full__sleep select {
+    flex: 1;
+    min-width: 0;
+}
+
+[data-full-repeat]:not([data-mode="off"]) {
+    position: relative;
+    background: var(--primary);
+    color: var(--primary-text);
+}
+
+[data-full-repeat][data-mode="one"]::after {
+    position: absolute;
+    right: 4px;
+    bottom: 2px;
+    font-size: 12px;
+    font-weight: var(--fw-bold);
+    content: '1';
+}
+
+.queue-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.queue-actions[hidden] {
+    display: none;
+}

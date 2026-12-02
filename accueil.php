@@ -7,6 +7,7 @@ require_once __DIR__ . '/includes/genres.php';
 require_once __DIR__ . '/includes/wrapped.php';
 require_once __DIR__ . '/includes/challenge.php';
 require_once __DIR__ . '/includes/playlists.php';
+require_once __DIR__ . '/includes/listens.php';
 
 $userId = require_login();
 if (user_home($pdo, $userId) === 'onboarding.php') {
@@ -16,7 +17,8 @@ if (user_home($pdo, $userId) === 'onboarding.php') {
 $loadError = false;
 $mix = $trending = $friends = $genres = [];
 $because = $progress = $challenge = null;
-$releases = $playlists = [];
+$releases = $playlists = $recent = [];
+$resume = null;
 try {
     $mix = daily_mix($pdo, $userId);
     $trending = trending_tracks($pdo, $userId);
@@ -26,6 +28,8 @@ try {
     $pictures = genre_pictures($pdo, $genres);
     $releases = new_releases($pdo, $userId);
     $playlists = list_playlists($pdo, $userId);
+    $recent = recent_listens($pdo, $userId);
+    $resume = resume_track($pdo, $userId);
     $challenge = get_challenge($pdo, $userId);
     $progress = get_progress($pdo, $userId);
 } catch (PDOException $e) {
@@ -58,7 +62,7 @@ require __DIR__ . '/includes/header.php';
                     <h2 id="mix-title" class="title">Mix du jour</h2>
                     <p class="text-secondary"><?= count($mix) ?> titres choisis dans tes genres. Nouveau mix demain.</p>
                     <div class="hero__actions">
-                        <button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button>
+                        <button class="btn btn--primary" type="button" data-play-first="Mix du jour"><?= icon('play', 18) ?><span>Écouter</span></button>
                         <a class="btn btn--secondary" href="swipe.php">Swiper</a>
                         <a class="btn btn--secondary" href="wrapped.php">Mon Wrapped</a>
                     </div>
@@ -70,6 +74,14 @@ require __DIR__ . '/includes/header.php';
 
         <?= level_html($progress) ?>
         <?php if ($challenge): ?><?= challenge_html($challenge) ?><?php endif; ?>
+        <?php if ($resume): ?>
+            <section class="row" aria-labelledby="resume-title">
+                <h2 class="subtitle" id="resume-title">Reprendre l'écoute</h2>
+                <ul class="lines resume" data-tracklist><?= str_replace(' data-play ', ' data-play data-start="' . $resume[1] . '" ', track_line($resume[0], 1)) ?></ul>
+            </section>
+        <?php endif; ?>
+        <?= music_row('Écoutés récemment', $tiles($recent, 'track_tile')) ?>
+        <?php if ($recent): ?><a class="btn btn--secondary btn--sm more" href="historique.php">Tout mon historique</a><?php endif; ?>
         <?= music_row('Mes playlists', $tiles($playlists, 'playlist_tile')) ?>
         <?= music_row('Mix du jour', $tiles($mix, 'track_tile')) ?>
         <?= music_row('Tendances du moment', $tiles($trending, 'track_tile')) ?>

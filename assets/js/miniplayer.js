@@ -16,6 +16,10 @@
     let list = null;      // liste affichée d'où vient la lecture
     let queue = [];       // boutons, dans l'ordre d'écoute
     let shuffled = false;
+    let repeat = 'off';   // off | all | one
+    let chosen = null;    // titre visé par « Lire ensuite »
+    const removed = new Set();
+    let sleepAt = 0;      // heure d'arrêt (ms), ou -1 : fin du titre
     let toastTimer = null;
     let failures = 0;
 
@@ -28,6 +32,36 @@
     };
 
     const likeOf = (button) => button?.closest('li')?.querySelector('[data-like]');
+
+    const icons = { up: '↑', down: '↓', remove: '×' };
+    const queueButton = (kind, label, action) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'full__move';
+        button.textContent = icons[kind];
+        button.setAttribute('aria-label', label);
+        button.addEventListener('click', action);
+        return button;
+    };
+    const shift = (item, step) => {
+        const from = queue.indexOf(item);
+        const to = from + step;
+        if (to > queue.indexOf(current) && to < queue.length) {
+            [queue[from], queue[to]] = [queue[to], queue[from]];
+            renderQueue();
+        }
+    };
+    const enqueue = (item, next) => {
+        if (!current || item === current) {
+            start(item);
+            return;
+        }
+        removed.delete(item);
+        queue = queue.filter((other) => other !== item);
+        queue.splice(next ? queue.indexOf(current) + 1 : queue.length, 0, item);
+        renderQueue();
+        showToast(next ? 'À écouter ensuite' : 'Ajouté à la file');
+    };
 
     const renderQueue = () => {
         const upcoming = queue.slice(queue.indexOf(current) + 1, queue.indexOf(current) + 16);
@@ -43,8 +77,17 @@
             artist.className = 'text-small text-secondary tile__title';
             artist.textContent = item.dataset.artist;
             button.append(title, artist);
-            button.addEventListener('click', () => start(item));
-            row.append(button);
+            button.addEventListener('click', () => start(item, true));
+            const label = item.dataset.title;
+            row.className = 'full__row';
+            row.append(button,
+                queueButton('up', 'Monter ' + label, () => shift(item, -1)),
+                queueButton('down', 'Descendre ' + label, () => shift(item, 1)),
+                queueButton('remove', 'Retirer ' + label, () => {
+                    removed.add(item);
+                    queue = queue.filter((other) => other !== item);
+                    renderQueue();
+                }));
             return row;
         }));
     };
@@ -83,13 +126,14 @@
 
     const buildQueue = () => {
         const all = [...list.querySelectorAll('[data-play]')];
+        removed.clear();
         queue = shuffled ? [current, ...shuffle(all.filter((item) => item !== current))] : all;
     };
 
-    const start = (button) => {
+    const start = (button, fromQueue = false) => {
         current = button;
         const source = button.closest('[data-tracklist]');
-        if (source !== list || !queue.includes(button)) {
+        if (!fromQueue && (source !== list || !queue.includes(button))) {
             list = source;
             buildQueue();
         }
@@ -112,6 +156,18 @@
         tick(0, listen.total());
         renderQueue();
         audio.src = button.dataset.src;
+        const from = Number(button.dataset.start) || 0;
+        if (from > 0) {
+            delete button.dataset.start; // « Reprendre » : une seule fois
+            audio.addEventListener('loadedmetadata', () => { audio.currentTime = Math.min(from, 27); }, { once: true });
+        }
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: button.dataset.title, artist: button.dataset.artist, album: 'MusicSwipe',
+                artwork: button.dataset.cover ? [{ src: button.dataset.cover }] : [],
+            });
+        }
+        preload();
         audio.play().then(() => { failures = 0; }).catch((error) => {
             if (error.name === 'AbortError' || current !== button) {
                 return;
@@ -139,9 +195,9 @@
         if (!current) {
             return false;
         }
-        const target = queue[queue.indexOf(current) + step];
+        const target = queue[queue.indexOf(current) + step] ?? (repeat === 'all' && step > 0 ? queue[0] : undefined);
         if (target) {
-            start(target);
+            start(target, true);
             return true;
         }
         const more = document.querySelector('[data-more]');
@@ -154,15 +210,47 @@
 
     const syncQueue = () => {
         if (list) {
-            const extra = [...list.querySelectorAll('[data-play]')].filter((item) => !queue.includes(item));
+            const extra = [...list.querySelectorAll('[data-play]')].filter((item) => !queue.includes(item) && !removed.has(item));
             queue.push(...(shuffled ? shuffle(extra) : extra));
             renderQueue();
         }
     };
 
+    // Le titre suivant est préparé pour un enchaînement sans blanc (fondu de sortie puis d'entrée)
+    const ahead = new Audio();
+    ahead.preload = 'auto';
+    ahead.muted = true;
+    const preload = () => {
+        const next = queue[queue.indexOf(current) + 1];
+        if (next) {
+            ahead.src = next.dataset.src;
+        }
+    };
+    const sleepReached = () => sleepAt !== 0 && (sleepAt === -1 || Date.now() >= sleepAt);
+    const sleepNow = () => {
+        sleepAt = 0;
+        $('[data-full-sleep]').value = '0';
+        audio.pause();
+        render();
+        showToast('Minuterie terminée. Bonne nuit !');
+    };
+
     listen.attach(audio, {
-        tick,
+        tick: (position, total) => {
+            tick(position, total);
+            if (sleepAt > 0 && sleepReached()) {
+                sleepNow();
+            }
+        },
         end: () => {
+            if (sleepReached()) {
+                sleepNow();
+                return;
+            }
+            if (repeat === 'one') {
+                audio.play().catch(() => showToast('Extrait indisponible'));
+                return;
+            }
             if (!move(1)) {
                 render();
             }
@@ -174,8 +262,9 @@
     $$('[data-mini-toggle]').forEach((button) => button.addEventListener('click', () => current && toggle(current)));
     $$('[data-mini-next]').forEach((button) => button.addEventListener('click', () => move(1)));
     $$('[data-mini-prev]').forEach((button) => button.addEventListener('click', () => move(-1)));
-    $('[data-play-first]')?.addEventListener('click', () => {
-        const first = $('[data-tracklist] [data-play]');
+    $('[data-play-first]')?.addEventListener('click', (event) => {
+        const name = event.currentTarget.dataset.playFirst; // liste précise, sinon la première de la page
+        const first = $(`[data-tracklist]${name ? `[aria-label="${name}"]` : ''} [data-play]`);
         if (first) {
             toggle(first);
         }
@@ -193,6 +282,32 @@
         }
         showToast(shuffled ? 'Lecture aléatoire' : "Lecture dans l'ordre");
     });
+    const repeatModes = { off: 'Répétition désactivée', all: 'Répéter toute la liste', one: 'Répéter ce titre' };
+    $('[data-full-repeat]').addEventListener('click', (event) => {
+        const modes = Object.keys(repeatModes);
+        repeat = modes[(modes.indexOf(repeat) + 1) % modes.length];
+        event.currentTarget.dataset.mode = repeat;
+        event.currentTarget.setAttribute('aria-label', repeatModes[repeat]);
+        showToast(repeatModes[repeat]);
+    });
+    $('[data-full-sleep]').addEventListener('change', (event) => {
+        const value = event.target.value;
+        sleepAt = value === 'end' ? -1 : (Number(value) > 0 ? Date.now() + Number(value) * 60000 : 0);
+        showToast(sleepAt === 0 ? 'Minuterie désactivée' : 'Minuterie réglée');
+    });
+    document.addEventListener('music:choose', (event) => {
+        chosen = event.detail;
+        $('[data-queue-actions]').hidden = !chosen;
+    });
+    [['[data-queue-next]', true], ['[data-queue-last]', false]].forEach(([selector, next]) => $(selector).addEventListener('click', () => {
+        $('[data-add-dialog]').close();
+        enqueue(chosen, next);
+    }));
+    // Écran verrouillé, casque, clavier multimédia
+    if ('mediaSession' in navigator) {
+        const actions = { play: () => audio.play().catch(() => {}), pause: () => audio.pause(), previoustrack: () => move(-1), nexttrack: () => move(1) };
+        Object.entries(actions).forEach(([name, action]) => navigator.mediaSession.setActionHandler(name, action));
+    }
     $('[data-full-like]').addEventListener('click', () => {
         const heart = likeOf(current);
         if (heart && !heart.disabled) {

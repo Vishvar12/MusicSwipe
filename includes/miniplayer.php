@@ -37,8 +37,19 @@
         </div>
         <div class="full__settings">
             <label class="full__volume"><?= icon('volume', 20) ?><span class="visually-hidden">Volume</span><input type="range" min="0" max="100" value="100" data-full-volume></label>
+            <button class="icon-btn" type="button" data-full-repeat data-mode="off" aria-label="Répétition désactivée"><?= icon('repeat', 20) ?></button>
             <button class="icon-btn" type="button" data-add data-full-add aria-label="Ajouter à une playlist"><?= icon('plus', 20) ?></button>
         </div>
+        <label class="full__sleep"><?= icon('moon', 20) ?><span>Minuterie</span>
+            <select class="field__input" data-full-sleep>
+                <option value="0">Désactivée</option>
+                <option value="end">Fin du titre</option>
+                <option value="5">5 minutes</option>
+                <option value="15">15 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="60">1 heure</option>
+            </select>
+        </label>
         <section class="full__queue" aria-labelledby="queue-title">
             <h3 class="subtitle" id="queue-title">À suivre</h3>
             <ol data-full-queue></ol>
@@ -47,6 +58,10 @@
 </dialog>
 <dialog class="modal" data-add-dialog aria-labelledby="add-title">
     <h2 class="subtitle" id="add-title">Ajouter à une playlist</h2>
+    <div class="queue-actions" data-queue-actions>
+        <button class="btn btn--secondary btn--sm" type="button" data-queue-next>Lire ensuite</button>
+        <button class="btn btn--secondary btn--sm" type="button" data-queue-last>Ajouter à la file</button>
+    </div>
     <p class="text-secondary" data-add-state role="status"></p>
     <ul class="picker__list" data-add-list></ul>
     <form class="form playlist-form" data-add-form>

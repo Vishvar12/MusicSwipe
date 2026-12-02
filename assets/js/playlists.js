@@ -58,6 +58,7 @@
 
     const open = async (button) => {
         track = button.dataset.track ? { track_id: Number(button.dataset.track) } : { deezer_id: Number(button.dataset.deezer) };
+        document.dispatchEvent(new CustomEvent('music:choose', { detail: button.closest('li')?.querySelector('[data-play]') ?? null }));
         list.replaceChildren();
         state.textContent = 'Chargement…';
         dialog.showModal();
