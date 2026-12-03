@@ -43,6 +43,20 @@ function track_score(array $taste, int $genreId, string $artist): int
     return max(1, min(99, (int) round($score * 100)));
 }
 
+/** Pourquoi ce morceau est proposé, d'après les vrais swipes de l'utilisateur. */
+function track_reason(array $taste, array $row): string
+{
+    [$likes, $total] = $taste['artists'][$row['artist']] ?? [0, 0];
+    if ($likes > 0 && 2 * $likes >= $total) {
+        return 'Tu as déjà liké ' . $row['artist'];
+    }
+    [$likes, $total] = $taste['genres'][(int) $row['genre_id']] ?? [0, 0];
+    if ($likes >= 3 && 2 * $likes >= $total) {
+        return 'Tu aimes ' . $likes . ' titres sur ' . $total . ' en ' . $row['genre'];
+    }
+    return in_array((int) $row['genre_id'], $taste['preferred'], true) ? $row['genre'] . ' fait partie de tes genres' : 'Pour sortir de tes habitudes';
+}
+
 /**
  * Amis qui ont liké ce morceau. Les DEUX personnes doivent avoir activé « Partager mes goûts ».
  */

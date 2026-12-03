@@ -16,7 +16,7 @@ La création du compte, les mots de passe et l'envoi des fichiers se font avec *
 2. Créer (ou utiliser) un **utilisateur MySQL** avec tous les droits sur cette base ; noter son mot de passe.
 3. Noter l'**hôte MySQL** affiché par l'interface (de la forme `mysql-<compte>.alwaysdata.net`) et le **port** (3306).
 4. Ouvrir **phpMyAdmin** depuis l'administration, sélectionner la base, onglet **Importer** → `database.sql` → **Exécuter**.
-   Le fichier `database.sql` à jour contient déjà les colonnes et les 28 morceaux de départ : les fichiers de `migrations/` ne sont pas nécessaires sur une base neuve (base existante : 003 à 012, dans l'ordre). Puis, en SSH, une fois, à relancer après la migration 008 : `php scripts/import_deezer.php` (importe la vraie musique ; l'extension curl et l'accès sortant à `api.deezer.com` sont nécessaires).
+   Le fichier `database.sql` à jour contient déjà les colonnes et les 28 morceaux de départ : les fichiers de `migrations/` ne sont pas nécessaires sur une base neuve (base existante : 003 à 014, dans l'ordre ; après la 013, lancer une fois `php scripts/fill_years.php`). Puis, en SSH, une fois, à relancer après la migration 008 : `php scripts/import_deezer.php` (importe la vraie musique ; l'extension curl et l'accès sortant à `api.deezer.com` sont nécessaires).
 
 ### 3. Envoyer le code
 Le site est servi depuis le dossier `www/` du compte (dossier par défaut d'alwaysdata).

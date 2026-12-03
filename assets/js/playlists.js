@@ -59,6 +59,7 @@
     const open = async (button) => {
         track = button.dataset.track ? { track_id: Number(button.dataset.track) } : { deezer_id: Number(button.dataset.deezer) };
         document.dispatchEvent(new CustomEvent('music:choose', { detail: button.closest('li')?.querySelector('[data-play]') ?? null }));
+        $('[data-track-page]').href = 'titre.php?' + (track.track_id ? 'track=' + track.track_id : 'deezer=' + track.deezer_id);
         const artist = button.closest('li')?.querySelector('a[href^="artiste.php?id="]')?.href.split('id=')[1];
         $('[data-similar]').hidden = !artist;
         if (artist) {

@@ -19,7 +19,7 @@ $mix = $trending = $friends = $genres = [];
 $because = $progress = $challenge = null;
 $releases = $playlists = $recent = [];
 $resume = $similar = null;
-$myGenres = [];
+$myGenres = $decades = [];
 try {
     $mix = daily_mix($pdo, $userId);
     $trending = trending_tracks($pdo, $userId);
@@ -31,6 +31,7 @@ try {
     $playlists = list_playlists($pdo, $userId);
     $recent = recent_listens($pdo, $userId);
     $myGenres = my_genres($pdo, $userId);
+    $decades = available_decades($pdo);
     $resume = resume_track($pdo, $userId);
     $similar = because_track($pdo, $userId);
     $challenge = get_challenge($pdo, $userId);
@@ -84,6 +85,7 @@ require __DIR__ . '/includes/header.php';
                 <?= mix_card('nouveautes.php', 'Radar des sorties', 'Tes artistes', 1) ?>
                 <?= mix_card('mix.php?type=artistes', 'Mix de tes artistes', 'Nouveau chaque jour', 2) ?>
                 <?= mix_card('wrapped.php?mois=' . date('Y-m'), 'Mini-Wrapped', 'Ton mois en images', 0) ?>
+                <?= mix_card('decris.php', 'Décris ta playlist', 'Quelques mots suffisent', 4) ?>
             </ul>
         </section>
         <?php if ($myGenres): ?>
@@ -91,6 +93,14 @@ require __DIR__ . '/includes/header.php';
                 <h2 class="subtitle" id="genre-mixes-title">Mix par genre</h2>
                 <ul class="mix-grid">
                     <?php $color = 0; foreach ($myGenres as $gid => $name): ?><?= mix_card('mix.php?type=genre&genre=' . (int) $gid, 'Mix ' . $name, 'Nouveau chaque jour', $color++) ?><?php endforeach; ?>
+                </ul>
+            </section>
+        <?php endif; ?>
+        <?php if ($decades): ?>
+            <section class="row" aria-labelledby="decades-title">
+                <h2 class="subtitle" id="decades-title">Voyage dans le temps</h2>
+                <ul class="mix-grid">
+                    <?php $color = 2; foreach ($decades as $decade => $name): ?><?= mix_card('mix.php?type=epoque&d=' . $decade, $name, 'Nouveau chaque jour', $color++) ?><?php endforeach; ?>
                 </ul>
             </section>
         <?php endif; ?>

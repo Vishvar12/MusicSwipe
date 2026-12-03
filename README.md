@@ -81,7 +81,7 @@ database.sql    schéma + données de test
 ```
 
 ## Base de données
-19 tables, reliées par clés étrangères (sauf le cache) : `users`, `genres`, `user_genres`, `tracks`, `swipes`, `playlists`, `playlist_tracks`, `email_tokens`, `friendships`, `messages`, `streaks`, `api_cache`, `custom_playlists`, `custom_playlist_tracks`, `challenge_wins`, `listens`, `followed_artists`, `search_history`, `saved_albums`. Détail des colonnes et règles métier dans [`PROJECT.md`](PROJECT.md#6-entités-métier-et-relations-mysql).
+20 tables, reliées par clés étrangères (sauf le cache) : `users`, `genres`, `user_genres`, `tracks`, `swipes`, `playlists`, `playlist_tracks`, `email_tokens`, `friendships`, `messages`, `message_reactions`, `streaks`, `api_cache`, `custom_playlists`, `custom_playlist_tracks`, `challenge_wins`, `listens`, `followed_artists`, `search_history`, `saved_albums`. Détail des colonnes et règles métier dans [`PROJECT.md`](PROJECT.md#6-entités-métier-et-relations-mysql).
 
 ## Sécurité
 - Mots de passe hachés (`password_hash` / `password_verify`), limite de 5 tentatives de connexion puis blocage 5 minutes

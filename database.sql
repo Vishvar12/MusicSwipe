@@ -107,7 +107,9 @@ CREATE TABLE `tracks` (
   `artist_id` bigint UNSIGNED DEFAULT NULL,
   `album` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `album_id` bigint UNSIGNED DEFAULT NULL,
-  `popularity` int UNSIGNED NOT NULL DEFAULT 0
+  `popularity` int UNSIGNED NOT NULL DEFAULT 0,
+  `release_year` smallint UNSIGNED DEFAULT NULL,
+  KEY `idx_tracks_year` (`release_year`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -160,7 +162,8 @@ CREATE TABLE `users` (
   `email_verified_at` datetime DEFAULT NULL,
   `session_version` int UNSIGNED NOT NULL DEFAULT '0',
   `friend_code` varchar(16) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `share_taste` tinyint UNSIGNED NOT NULL DEFAULT '0'
+  `share_taste` tinyint UNSIGNED NOT NULL DEFAULT '0',
+  `share_listening` tinyint UNSIGNED NOT NULL DEFAULT '0'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -356,6 +359,17 @@ CREATE TABLE `messages` (
   CONSTRAINT `fk_messages_track` FOREIGN KEY (`track_id`) REFERENCES `tracks` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_messages_friendship` FOREIGN KEY (`friendship_id`) REFERENCES `friendships` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_messages_sender` FOREIGN KEY (`sender_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Une réaction par personne à un son reçu
+CREATE TABLE `message_reactions` (
+  `message_id` int UNSIGNED NOT NULL,
+  `user_id` int UNSIGNED NOT NULL,
+  `reaction` varchar(10) COLLATE utf8mb4_general_ci NOT NULL,
+  PRIMARY KEY (`message_id`,`user_id`),
+  KEY `idx_reactions_user` (`user_id`),
+  CONSTRAINT `fk_reactions_message` FOREIGN KEY (`message_id`) REFERENCES `messages` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_reactions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- low_day / high_day : dernier jour (heure de Paris) où chaque ami a envoyé un son

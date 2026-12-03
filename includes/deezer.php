@@ -5,7 +5,10 @@ declare(strict_types=1);
  * Client Deezer (gratuit, sans clé) : titres, albums, photos et extraits de 30 s.
  * Les appels partent du serveur et ne contiennent aucune donnée sur l'utilisateur.
  */
+require_once __DIR__ . '/years.php';
+
 const DEEZER_TIMEOUT = 6;
+
 /**
  * Appelle Deezer. Retourne null en cas d'échec (journalisé) : la page reste utilisable.
  */
@@ -131,7 +134,10 @@ function import_deezer_id(PDO $pdo, int $deezerId): ?int
     if ($track === null) {
         return null;
     }
-    return store_deezer_track($pdo, $track, guess_genre_id($pdo, $track));
+    $id = store_deezer_track($pdo, $track, guess_genre_id($pdo, $track));
+    $stmt = $pdo->prepare('UPDATE tracks SET release_year = :year WHERE id = :id');
+    $stmt->execute(['year' => deezer_year($data) ?? 0, 'id' => $id]);
+    return $id;
 }
 
 /**
@@ -201,4 +207,5 @@ function refill_catalog(PDO $pdo, int $userId): void
             }
         }
     }
+    fill_years($pdo, 8);
 }

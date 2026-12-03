@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/discover.php';
+require_once __DIR__ . '/includes/track_page.php';
 
 $userId = require_login();
 $id = positive_int64($_GET['id'] ?? null);
@@ -40,7 +40,10 @@ if (!$notFound) {
 if (!$notFound) {
     $tracks = mark_liked($pdo, $userId, deezer_tracks(deezer_cached($pdo, 'artist/' . $id . '/top', ['limit' => 100], 86400)));
     $related = deezer_artists(deezer_cached($pdo, 'artist/' . $id . '/related', ['limit' => 12], 604800));
-    $albums = deezer_cached($pdo, 'artist/' . $id . '/albums', ['limit' => 100], 86400)['data'] ?? [];
+    $albums = artist_discography($pdo, $id);
+    $released = array_filter(array_column($albums, 'year'));
+    $count = count($albums);
+    $subtitle .= $released ? ' · ' . $count . ' sortie' . ($count > 1 ? 's' : '') . ' depuis ' . min($released) : '';
 }
 
 if ($notFound) {
@@ -79,15 +82,11 @@ require __DIR__ . '/includes/header.php';
     <?php else: ?>
         <?= music_state('Aucun morceau à écouter', 'Impossible de charger les extraits pour le moment.', $retry, 'Réessayer', true) ?>
     <?php endif; ?>
-    <?php if ($albums): ?>
-        <section class="row"><h2 class="subtitle">Albums et singles</h2><ul class="row__list" tabindex="0" aria-label="Albums et singles">
-            <?php foreach ($albums as $album): ?>
-                <li class="tile"><a class="album-tile" href="album.php?id=<?= (int) $album['id'] ?>"><?= cover_html(deezer_image($album['cover_big'] ?? '')) ?>
-                    <span class="tile__title"><?= e((string) $album['title']) ?></span>
-                    <span class="text-small text-secondary"><?= e(substr((string) ($album['release_date'] ?? ''), 0, 4)) ?></span></a></li>
-            <?php endforeach; ?>
-        </ul></section>
-    <?php endif; ?>
+    <?php foreach (RECORD_TYPES as $type => $name):
+        $group = array_slice(array_filter($albums, static fn (array $album): bool => $album['type'] === $type), 0, 15); ?>
+        <?= music_row($name, implode('', array_map(static fn (array $album): string => album_tile('album.php?id=' . $album['id'], $album['title'], $album['cover'], (string) ($album['year'] ?: '')), $group))) ?>
+    <?php endforeach; ?>
+    <?php if ($albums): ?><a class="btn btn--secondary" href="discographie.php?id=<?= $id ?>">Discographie par année</a><?php endif; ?>
     <?= music_row('Artistes similaires', implode('', array_map('artist_tile', $related))) ?>
     <?php endif; ?>
     <?php require __DIR__ . '/includes/miniplayer.php'; ?>

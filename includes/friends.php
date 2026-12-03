@@ -14,6 +14,8 @@ const MESSAGES_PER_MINUTE = 30;
 const MESSAGES_PAGE = 50;
 const FRIEND_PENDING_MAX = 20;
 const FRIEND_CODE_TRIES_PER_HOUR = 20;
+const LISTENING_MINUTES = 3; // au-delà, l'écoute n'est plus « en ce moment »
+const REACTIONS = ['love' => '❤️', 'fire' => '🔥', 'dance' => '💃', 'wow' => '😮', 'laugh' => '😂', 'meh' => '👎'];
 
 /**
  * Code ami de l'utilisateur (ex. VISH-7K2Q), créé à la première visite.
@@ -83,19 +85,72 @@ function list_friendships(PDO $pdo, int $userId): array
     $stmt = $pdo->prepare(
         'SELECT f.id, f.status, f.requested_by, f.blocked_by, f.created_at, f.user_low, u.pseudo, u.avatar_url,
                 s.count, s.best, s.last_day, s.low_day, s.high_day, mt.title AS last_track,
+                IF(f.status = \'accepted\' AND u.share_listening = 1 AND me.share_listening = 1, u.id, NULL) AS listener_id,
                 m.body AS last_body, m.sender_id AS last_sender, m.created_at AS last_at, m.id AS last_id,
                 (SELECT COUNT(*) FROM messages n
                  WHERE n.friendship_id = f.id AND n.sender_id <> :uid1 AND n.read_at IS NULL) AS unread
          FROM friendships f
          JOIN users u ON u.id = IF(f.user_low = :uid2, f.user_high, f.user_low)
+         JOIN users me ON me.id = :uid5
          LEFT JOIN messages m ON m.id = (SELECT MAX(x.id) FROM messages x WHERE x.friendship_id = f.id)
          LEFT JOIN tracks mt ON mt.id = m.track_id
          LEFT JOIN streaks s ON s.friendship_id = f.id
          WHERE f.user_low = :uid3 OR f.user_high = :uid4
          ORDER BY COALESCE(m.created_at, f.created_at) DESC, f.id DESC'
     );
-    $stmt->execute(['uid1' => $userId, 'uid2' => $userId, 'uid3' => $userId, 'uid4' => $userId]);
-    return $stmt->fetchAll();
+    $stmt->execute(['uid1' => $userId, 'uid2' => $userId, 'uid3' => $userId, 'uid4' => $userId, 'uid5' => $userId]);
+    return array_map(static function (array $row) use ($pdo): array {
+        $row['listening'] = $row['listener_id'] === null ? null : current_listen($pdo, (int) $row['listener_id']);
+        return $row;
+    }, $stmt->fetchAll());
+}
+
+/**
+ * Titre écouté en ce moment, ou null. Accord des deux amis vérifié par l'appelant (listener_id ou friend_listening).
+ */
+function current_listen(PDO $pdo, int $friendId): ?string
+{
+    $stmt = $pdo->prepare('SELECT CONCAT(t.title, \' · \', t.artist) FROM listens l JOIN tracks t ON t.id = l.track_id
+        WHERE l.user_id = :uid AND l.listened_at > NOW() - INTERVAL ' . LISTENING_MINUTES . ' MINUTE ORDER BY l.id DESC LIMIT 1');
+    $stmt->execute(['uid' => $friendId]);
+    return $stmt->fetchColumn() ?: null;
+}
+
+/** Écoute d'un ami accepté, seulement si les deux ont activé « Écoute en ce moment ». */
+function friend_listening(PDO $pdo, int $userId, array $friendship): ?string
+{
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM users WHERE id IN (:me, :friend) AND share_listening = 1');
+    $stmt->execute(['me' => $userId, 'friend' => $friendship['friend_id']]);
+    return $friendship['status'] === 'accepted' && (int) $stmt->fetchColumn() === 2 ? current_listen($pdo, (int) $friendship['friend_id']) : null;
+}
+
+/** Réagir à un son reçu (ou retirer sa réaction). Faux si l'utilisateur n'en est pas le destinataire. */
+function set_reaction(PDO $pdo, int $userId, int $messageId, string $reaction): bool
+{
+    $stmt = $pdo->prepare(
+        "SELECT 1 FROM messages m JOIN friendships f ON f.id = m.friendship_id
+         WHERE m.id = :id AND m.track_id IS NOT NULL AND m.sender_id <> :u1 AND f.status = 'accepted' AND (f.user_low = :u2 OR f.user_high = :u3)"
+    );
+    $stmt->execute(['id' => $messageId, 'u1' => $userId, 'u2' => $userId, 'u3' => $userId]);
+    if (!$stmt->fetchColumn()) {
+        return false;
+    }
+    if ($reaction === '') {
+        $stmt = $pdo->prepare('DELETE FROM message_reactions WHERE message_id = :id AND user_id = :uid');
+        $stmt->execute(['id' => $messageId, 'uid' => $userId]);
+    } else {
+        $stmt = $pdo->prepare('REPLACE INTO message_reactions (message_id, user_id, reaction) VALUES (:id, :uid, :r)');
+        $stmt->execute(['id' => $messageId, 'uid' => $userId, 'r' => $reaction]);
+    }
+    return true;
+}
+
+/** Réactions d'une conversation à partir d'un message : identifiant => réaction (accès déjà vérifié par get_friendship). */
+function list_reactions(PDO $pdo, int $friendshipId, int $from): array
+{
+    $stmt = $pdo->prepare('SELECT m.id, r.reaction FROM message_reactions r JOIN messages m ON m.id = r.message_id WHERE m.friendship_id = :fid AND m.id >= :from');
+    $stmt->execute(['fid' => $friendshipId, 'from' => $from]);
+    return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
 }
 
 /**

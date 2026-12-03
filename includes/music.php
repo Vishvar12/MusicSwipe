@@ -204,7 +204,7 @@ function track_tile(array $track): string
     $play = '<button class="tile__play" type="button" data-play' . play_attributes($track) . ' aria-label="Écouter ' . e($track['title']) . '">'
         . '<span class="icon-play">' . icon('play', 22) . '</span><span class="icon-pause">' . icon('pause', 22) . '</span></button>';
     return '<li class="tile"><div class="tile__cover">' . cover_html(small_cover((string) $track['cover'])) . $play . '</div>'
-        . '<div class="tile__row"><div class="tile__text"><p class="tile__title">' . e($track['title']) . '</p>'
+        . '<div class="tile__row"><div class="tile__text"><p class="tile__title">' . title_link($track) . '</p>'
         . '<p class="text-small text-secondary tile__title">' . artist_link($track) . '</p>'
         . (isset($track['friend']) ? '<p class="text-small tile__friend tile__title">♥ ' . e($track['friend']) . '</p>' : '')
         . '</div>' . like_button($track) . '</div></li>';
@@ -219,8 +219,14 @@ function track_line(array $track, int $number, ?string $action = null): string
         . '<button class="line__play" type="button" data-play' . play_attributes($track) . ' aria-label="Écouter ' . e($track['title']) . '">'
         . cover_html(small_cover((string) $track['cover']))
         . '<span class="icon-play">' . icon('play', 20) . '</span><span class="icon-pause">' . icon('pause', 20) . '</span></button>'
-        . '<div class="line__text"><p class="tile__title">' . e($track['title']) . '</p><p class="text-small text-secondary tile__title">'
-        . artist_link($track) . $album . '</p></div>' . ($action ?? add_button($track)) . like_button($track) . '</li>';
+        . '<div class="line__text"><p class="tile__title">' . title_link($track) . '</p><p class="text-small text-secondary tile__title">'
+        . artist_link($track) . $album . '</p>' . (!empty($track['reason']) ? '<p class="text-small line__reason">' . e((string) $track['reason']) . '</p>' : '') . '</div>' . ($action ?? add_button($track)) . like_button($track) . '</li>';
+}
+
+/** Titre cliquable vers sa fiche (les morceaux sans fiche Deezer restent du texte). */
+function title_link(array $track): string
+{
+    return empty($track['deezer_id']) ? e($track['title']) : '<a href="titre.php?deezer=' . (int) $track['deezer_id'] . '">' . e($track['title']) . '</a>';
 }
 
 function artist_link(array $track): string

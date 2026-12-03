@@ -5,6 +5,7 @@ require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/friends.php';
 require_once __DIR__ . '/includes/wrapped.php';
+require_once __DIR__ . '/includes/discover.php';
 
 $userId = require_login();
 
@@ -128,6 +129,13 @@ require __DIR__ . '/includes/header.php';
             </section>
         <?php endif; ?>
 
+        <?php $duos = array_filter($friends, static fn (array $row): bool => isset($compatibilities[(int) $row['id']])); ?>
+        <?php if ($duos): ?>
+            <section class="friends__section" aria-labelledby="duo-title">
+                <h2 class="subtitle" id="duo-title">Mix à deux</h2>
+                <ul class="mix-grid"><?php $color = 0; foreach ($duos as $row): ?><?= mix_card('duo.php?id=' . (int) $row['id'], 'Toi + ' . $row['pseudo'], 'Vos goûts mélangés', $color++) ?><?php endforeach; ?></ul>
+            </section>
+        <?php endif; ?>
         <section class="friends__section" aria-labelledby="friends-title">
             <h2 class="subtitle" id="friends-title">Mes amis</h2>
             <?php if (!$friends): ?>
@@ -151,6 +159,7 @@ require __DIR__ . '/includes/header.php';
                                 <span class="friend-row__text">
                                     <span class="friend-row__name"><?= e($row['pseudo']) ?></span>
                                     <span class="friend-row__preview text-small"><?= e($preview) ?></span>
+                                    <?php if ($row['listening'] !== null): ?><span class="listening text-small">♪ Écoute <?= e($row['listening']) ?></span><?php endif; ?>
                                     <?php if (isset($compatibilities[(int) $row['id']])): ?>
                                         <span class="compat text-small">♥ <?= $compatibilities[(int) $row['id']]['percent'] ?> % compatibles · <?= $compatibilities[(int) $row['id']]['common'] ?> en commun</span>
                                     <?php endif; ?>
