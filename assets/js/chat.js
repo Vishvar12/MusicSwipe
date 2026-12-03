@@ -85,6 +85,58 @@
         return cover;
     };
 
+    // --- Réactions aux sons : boutons chez la personne qui reçoit, pastille chez celle qui envoie ---
+    let reactionBusy = false;
+    const renderReactions = (messageId) => {
+        const group = $('[data-reactions]').content.cloneNode(true).firstElementChild;
+        group.addEventListener('click', async (event) => {
+            const button = event.target.closest('[data-reaction]');
+            if (!button || reactionBusy) {
+                return;
+            }
+            reactionBusy = true;
+            const reaction = button.getAttribute('aria-pressed') === 'true' ? '' : button.dataset.reaction;
+            try {
+                await api('api/react.php', { message_id: messageId, reaction });
+                await refreshing?.catch(() => {}); // une réponse partie avant l'enregistrement serait périmée
+                press(group, reaction);
+            } catch (err) {
+                showSendError(err.message || "Ta réaction n'a pas pu être enregistrée.");
+            }
+            reactionBusy = false;
+        });
+        return group;
+    };
+    const press = (group, reaction) => group.querySelectorAll('[data-reaction]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.reaction === reaction));
+    });
+    const syncReactions = (reactions) => list.querySelectorAll('.message').forEach((item) => {
+        const reaction = reactions[item.dataset.id] ?? '';
+        const group = item.querySelector('.reactions');
+        if (group) {
+            if (!reactionBusy) {
+                press(group, reaction);
+            }
+            return;
+        }
+        let badge = item.querySelector('.message__reaction');
+        if (reaction === '') {
+            badge?.remove();
+            return;
+        }
+        if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'message__reaction';
+            item.querySelector('.message__bubble').append(badge);
+        }
+        const choice = [...$('[data-reactions]').content.querySelectorAll('[data-reaction]')].find((button) => button.dataset.reaction === reaction);
+        if (choice && badge.textContent !== choice.textContent) {
+            badge.textContent = choice.textContent;
+            badge.setAttribute('role', 'img');
+            badge.setAttribute('aria-label', 'Réaction de ton ami : ' + choice.getAttribute('aria-label'));
+        }
+    });
+
     const renderSound = (message) => {
         const { track } = message;
         const box = document.createElement('div');
@@ -133,7 +185,7 @@
                     showSendError(err.message || "Le morceau n'a pas pu être ajouté.");
                 }
             });
-            box.append(like);
+            box.append(like, renderReactions(message.id));
         }
         return box;
     };
@@ -280,11 +332,14 @@
     };
 
     const load = async () => {
-        const data = await api(`api/get_messages.php?friendship=${friendshipId}${lastId ? `&after=${lastId}` : ''}`);
+        const data = await api(`api/get_messages.php?friendship=${friendshipId}${lastId ? `&after=${lastId}&first=${firstId}` : ''}`);
         root.dataset.today = data.today;
         renderStreak(data.streak);
         const stick = !loaded || nearBottom();
         const added = addMessages(data.messages);
+        syncReactions(data.reactions);
+        $('[data-listening]').hidden = !data.listening;
+        $('[data-listening] span').textContent = data.listening ? 'Écoute ' + data.listening : '';
         if (!loaded) {
             loaded = true;
             older.hidden = data.messages.length < PAGE_SIZE;
@@ -370,6 +425,7 @@
             const data = await api(`api/get_messages.php?friendship=${friendshipId}&before=${firstId}`);
             const height = scroller.scrollHeight;
             addMessages(data.messages, true);
+            refresh().catch(() => {});
             scroller.scrollTop += scroller.scrollHeight - height;
             older.hidden = data.messages.length < PAGE_SIZE;
         } catch (err) {

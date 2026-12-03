@@ -21,6 +21,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? 'profile';
 
     // Photo de profil : formulaire séparé du pseudo et des genres
+    if ($action === 'listening') {
+        try {
+            $stmt = $pdo->prepare('UPDATE users SET share_listening = :share WHERE id = :uid');
+            $stmt->execute(['share' => ($_POST['share'] ?? '') === '1' ? 1 : 0, 'uid' => $userId]);
+            $_SESSION['flash'] = ($_POST['share'] ?? '') === '1' ? 'Écoute en ce moment activée' : 'Écoute en ce moment désactivée';
+            redirect('profil.php');
+        } catch (PDOException $e) {
+            error_log('MusicSwipe écoute en ce moment : ' . $e->getMessage());
+            $errors['form'] = 'Une erreur est survenue. Réessaie dans un instant.';
+        }
+    }
     if ($action === 'share') {
         try {
             $stmt = $pdo->prepare('UPDATE users SET share_taste = :share WHERE id = :uid');
@@ -110,15 +121,15 @@ $stats = $progress = null;
 $genres = [];
 $loadError = false;
 $avatarUrl = null;
-$shareTaste = false;
+$shareTaste = $shareListening = false;
 try {
     $stats = get_user_stats($pdo, $userId);
     $progress = get_progress($pdo, $userId);
     $genres = get_choosable_genres($pdo);
     $avatarUrl = get_avatar_url($pdo, $userId);
-    $stmt = $pdo->prepare('SELECT share_taste FROM users WHERE id = :uid');
+    $stmt = $pdo->prepare('SELECT share_taste, share_listening FROM users WHERE id = :uid');
     $stmt->execute(['uid' => $userId]);
-    $shareTaste = (bool) $stmt->fetchColumn();
+    [$shareTaste, $shareListening] = array_map('boolval', $stmt->fetch(PDO::FETCH_NUM));
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $action !== 'profile') {
         $selected = get_user_genre_ids($pdo, $userId);
     }
@@ -265,6 +276,17 @@ require __DIR__ . '/includes/header.php';
                 <input type="hidden" name="action" value="share">
                 <input type="hidden" name="share" value="<?= $shareTaste ? '0' : '1' ?>">
                 <button class="btn btn--secondary" type="submit"><?= $shareTaste ? 'Désactiver' : 'Activer' ?></button>
+            </form>
+        </section>
+
+        <section class="profile__section" aria-labelledby="listening-title">
+            <h2 id="listening-title" class="subtitle">Écoute en ce moment</h2>
+            <p class="text-secondary"><?= $shareListening ? 'Activé : tes amis qui l\'ont aussi activé voient le titre que tu écoutes.' : 'Désactivé : personne ne voit ce que tu écoutes.' ?></p>
+            <form method="post" action="profil.php">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="listening">
+                <input type="hidden" name="share" value="<?= $shareListening ? '0' : '1' ?>">
+                <button class="btn btn--secondary" type="submit"><?= $shareListening ? 'Désactiver' : 'Activer' ?></button>
             </form>
         </section>
 

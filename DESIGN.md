@@ -177,3 +177,6 @@ Photo dans `genre-tile`, lecteur plein écran `full`, fenêtre « Ajouter à une
 
 ### Composants T25 (page publique)
 `landing-bar`, `demo`, `steps`, `features`, `tags`, `promo`, `team`, `faq`, `cta`, `landing-foot`. Apparition au défilement, coupée avec `prefers-reduced-motion`.
+
+### Composants T26 → T28
+`describe` (formulaire de playlist décrite), `line__reason` (pourquoi ce titre), `facts` (fiche du titre), `reactions` et `message__reaction` (discussion), `listening` (écoute d'un ami).

@@ -245,3 +245,22 @@
 - **Vérification :** 15 contrôles dans Chrome à 320, 390, 768 et 1440 px, sans échec ni erreur de console ; `php -l` OK.
 - **À compléter :** rôles, phrases et photos de l'équipe (non fournis).
 - **Décision :** à relire.
+
+## 2026-12-03 — Ticket T26 — Découvrir autrement
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/discover-plus`
+- **Résultat :** migration 013 (sauvegarde faite avant) ; 1135 morceaux datés par `scripts/fill_years.php` ; playlist décrite, époques, raisons.
+- **Écart :** « rythme » retiré, car Deezer renvoie un tempo souvent nul et sa recherche par tempo est vide. Année la plus ancienne entre l'album et l'ISRC ; une réédition peut rester datée trop tard.
+- **Vérification :** 28 contrôles HTTP, dont `' OR 1=1 --`, balise script, CSRF, compte B.
+
+## 2026-12-03 — Ticket T27 — Titres et artistes
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/track-page`
+- **Résultat :** `titre.php`, `discographie.php`, page d'artiste par type de sortie.
+- **Écart :** pas de biographie (autre source que Deezer interdite par AGENTS.md).
+- **Vérification :** 19 contrôles ; B ne voit ni les likes ni les écoutes de A.
+
+## 2026-12-03 — Ticket T28 — Entre amis
+- **Outil :** Claude Code (plan validé) — **Branche :** `feature/duo`
+- **Résultat :** migration 014 (sauvegarde faite avant) ; mix à deux, écoute en ce moment, réactions.
+- **Vérification (T26–T28) :** 34 contrôles à 3 comptes ; Chrome 390 et 1440 px sans erreur de console ni débordement ; scénarios précédents rejoués (117 HTTP, 62 Chrome) ; `php -l` OK. Corrigés au contrôle visuel : textes coupés en 390 px.
+- **Non vérifié :** vrai téléphone.
+- **Décision :** à relire ; rien n'est fusionné ni poussé.

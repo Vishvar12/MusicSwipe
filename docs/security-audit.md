@@ -68,3 +68,4 @@ Compte A et compte B créés pour l'audit, chacun dans sa propre session. A like
 - **Historique, suivis, recherches, albums (T21–T23) :** privés, filtrés par `user_id`, effaçables (historique, recherches) ; nom, titre et image viennent de Deezer, jamais du formulaire. Testé à 2 comptes. Les secondes d'écoute sont envoyées par le navigateur : bornées (3 à 30 s, 20 par minute), donc un utilisateur ne peut fausser que ses propres chiffres.
 
 - **Cadre (T24) :** `frame-ancestors 'self'` et `X-Frame-Options: SAMEORIGIN` remplacent l'interdiction totale, pour garder la musique entre les pages. Un autre site ne peut toujours pas afficher MusicSwipe.
+- **Entre amis (T28) :** mix à deux et écoute en ce moment vérifient côté serveur l'amitié acceptée et l'accord des deux comptes ; réaction réservée au destinataire du son, valeur en liste blanche, jeton CSRF. Testé à 3 comptes (dont un extérieur) : 404 ; après blocage, plus aucun accès.

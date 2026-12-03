@@ -80,6 +80,7 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 | `email_tokens` | Liens envoyés par email | `id`, `user_id`, `purpose` (`verify`/`reset`), `token_hash` (SHA-256, unique), `created_at`, `expires_at`, `used_at` | FK → `users` (CASCADE) |
 | `friendships` | Relation entre deux comptes | `id`, `user_low`, `user_high`, `requested_by`, `status`, `blocked_by`, `created_at` | UNIQUE (`user_low`, `user_high`) ; FK → `users` (CASCADE) |
 | `messages` | Messages d'une conversation | `id`, `friendship_id`, `sender_id`, `body`, `track_id` (nullable), `created_at`, `read_at` | FK → `friendships`, `users` (CASCADE) |
+| `message_reactions` | Réaction à un son reçu (T28) | `message_id`, `user_id`, `reaction` | PK composite, FK → `messages`, `users` (CASCADE) |
 | `streaks` | Flamme de deux amis | `friendship_id` (PK), `count`, `best`, `last_day`, `low_day`, `high_day` | FK → `friendships` (CASCADE) |
 | `genres` | Catalogue des genres (25 en base, « Autre » n'est pas proposé) | `id`, `name` (unique), `deezer_genre_id` (nullable) | — |
 | `user_genres` | Genres préférés (N-N) | `user_id`, `genre_id` (PK composite) | FK → `users`, `genres` (CASCADE) |
@@ -288,3 +289,15 @@ En tant qu'utilisateur, je veux échanger un son par jour avec un ami pour faire
 
 ### US-27 — Page publique (T25)
 - **Nominal :** accroche, démo du swipe sans compte (rien n'est enregistré), étapes, fonctions, Wrapped, équipe, questions, pied de page. Rôles et phrases dans `includes/team.php`, photos dans `assets/img/equipe/`.
+
+### US-28 — Découvrir autrement (T26)
+- **Nominal :** « Décris ta playlist » (`decris.php`) reconnaît genre, époque et envie, sans intelligence artificielle, et enregistre une playlist privée ; voyage par époque (`mix.php?type=epoque&d=1980`, colonne `tracks.release_year`) ; la raison de chaque proposition s'affiche dans le swipe et les découvertes.
+- **Erreur :** texte non reconnu ou aucun titre : message et « Recommencer ». Le rythme n'est pas proposé : Deezer ne fournit plus le tempo.
+
+### US-29 — Titres et artistes (T27)
+- **Nominal :** fiche du titre (`titre.php`) : infos, versions, reprises, mes likes et écoutes ; discographie par année (`discographie.php`). Pas de biographie : Deezer n'en fournit pas.
+- **Erreur :** titre ou artiste introuvable : 404 avec message.
+
+### US-30 — Entre amis (T28)
+- **Nominal :** mix à deux (`duo.php`) si les deux amis partagent leurs goûts ; écoute en ce moment (3 min), désactivée par défaut et visible seulement si les deux l'activent ; réactions aux sons reçus.
+- **Erreur :** sans accord des deux, le mix reste verrouillé ; amitié absente ou bloquée : 404.

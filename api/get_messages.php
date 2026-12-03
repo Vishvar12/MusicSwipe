@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /**
- * GET api/get_messages.php?friendship=ID[&after=ID|&before=ID]
- * Réponse : { ok: true, data: { messages, streak, today, seen } } — réservé aux deux membres de la conversation.
+ * GET api/get_messages.php?friendship=ID[&after=ID|&before=ID][&first=ID]
+ * Réponse : { ok: true, data: { messages, streak, today, reactions, listening, seen } } — réservé aux deux membres de la conversation.
  */
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/auth.php';
@@ -28,6 +28,8 @@ try {
         'messages' => $messages,
         'streak'   => get_streak_view($pdo, $friendship, $userId),
         'today'    => date('Y-m-d'),
+        'reactions' => (object) list_reactions($pdo, $friendshipId, max(0, positive_int($_GET['first'] ?? null))),
+        'listening' => friend_listening($pdo, $userId, $friendship),
         'seen'     => last_seen_message_id($pdo, $userId, $friendshipId),
     ]]);
 } catch (PDOException $e) {
