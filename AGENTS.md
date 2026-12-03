@@ -21,8 +21,8 @@ includes/
   csrf.php           csrf_token() / csrf_check()
   functions.php      e() = htmlspecialchars(..., ENT_QUOTES, 'UTF-8'), helpers
   header.php, footer.php, nav.php
-assets/css/          tokens.css, base.css, components.css
-assets/js/           swipe.js, player.js, likes.js
+assets/css/          tokens.css, base.css, components.css (partagé), pages.css (par page)
+assets/js/           swipe.js, player.js, likes.js ; boot.js, light.js, sound.js, fx.js (effets)
 docs/screens/        exports Figma (référence visuelle)
 database.sql         schéma + données de test (importable phpMyAdmin)
 config.example.php   modèle de config (versionné) ; config.local.php (ignoré)
