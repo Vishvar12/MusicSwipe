@@ -26,7 +26,7 @@ $pageScripts = MUSIC_SCRIPTS;
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="feed" aria-labelledby="page-title" data-music>
-    <h1 id="page-title">Bibliothèque</h1>
+    <h1 class="eq feed__title" id="page-title" data-eq>Bibliothèque</h1>
     <?= library_tabs('bibliotheque') ?>
     <?php if ($loadError): ?>
         <?= music_state('Impossible de charger ta bibliothèque', 'Vérifie ta connexion puis réessaie.', 'bibliotheque.php', 'Réessayer', true) ?>

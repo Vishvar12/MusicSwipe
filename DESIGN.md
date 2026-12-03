@@ -3,65 +3,68 @@
 > Fichier « à quoi ça ressemble ». Tous les tokens vivent dans `assets/css/tokens.css` ; aucun écran ne doit contenir de couleur hexadécimale en dur.
 
 ## 1. Principes directeurs
+- **La pochette éclaire tout (T29) :** le fond est une lumière liquide (WebGL) aux couleurs de la pochette en cours ; elle bat sur le son réel de l'extrait.
+- **Les titres sont des égaliseurs :** chaque lettre s'étire (police variable) sous la souris et sur les basses ; la ligne garde toujours sa largeur.
+- **Des objets de disquaire :** vinyles qui sortent de leur pochette, disques d'or, billets, éventails de pochettes. Les panneaux sont du verre teinté.
 - **Mobile d'abord :** swipe pensé pour le pouce (390 px), puis élargi (768 px tablette, 1440 px desktop).
-- **Mode sombre immersif :** fond très sombre, surfaces violettes, accents roses.
-- **Lisibilité avant décoration :** la pochette et les boutons Cœur / Croix sont toujours visibles sans scroller sur mobile.
+- **Lisibilité avant décoration :** la lumière est plafonnée pour que le texte reste lisible ; la pochette et les boutons Cœur / Croix sont toujours visibles sans scroller sur mobile.
 - **Jamais la couleur seule :** chaque statut porte un texte ou une icône avec libellé.
+- **Textes :** phrases normales (pas de petits titres en capitales, pas de flèches décoratives).
 
 ## 2. Design tokens (`assets/css/tokens.css`)
 
-### Couleurs (contrastes calculés selon la formule WCAG 2.x)
-| Token | Valeur | Usage | Contraste sur `--bg-main` | Contraste sur `--bg-surface` |
+### Couleurs du thème « Rose » (contrastes calculés selon la formule WCAG 2.x)
+| Token | Valeur | Usage | Sur `--bg-main` | Sur `--bg-surface` |
 |---|---|---|---|---|
-| `--bg-main` | `#161522` | Fond de page | — | — |
-| `--bg-surface` | `#413f5b` | Cartes, header, modales, champs | 1,79 (bordure obligatoire) | — |
-| `--text-primary` | `#f0dcc5` | Texte principal | 13,5:1 ✅ | 7,6:1 ✅ |
-| `--text-secondary` | `#c2c3dc` | Texte secondaire, métadonnées | 10,4:1 ✅ | 5,8:1 ✅ |
-| `--primary` | `#e9a4b7` | Bouton principal, Cœur, lien actif | 9,0:1 ✅ | 5,0:1 ✅ |
-| `--primary-text` | `#161522` | Texte sur fond `--primary` / `--danger` | 9,0:1 sur primary ✅ | — |
-| `--accent` | `#fbd5da` | Survol, focus, badge actif | 13,4:1 ✅ | 7,5:1 ✅ |
-| `--border` | `#a3a1bf` | Bordures de champs et de cartes | 7,2:1 ✅ | 4,0:1 ✅ (≥ 3:1) |
-| `--danger` | `#fca5a5` | Croix, Supprimer, messages d'erreur | 9,5:1 ✅ | 5,3:1 ✅ |
-| `--success` | `#86efac` | Messages de succès | 12,8:1 ✅ | 7,2:1 ✅ |
-| `--warning` | `#fcd34d` | Avertissements (extrait indisponible) | 12,5:1 ✅ | 7,0:1 ✅ |
-| `--tile-0` … `--tile-5` | voir `tokens.css` | Tuiles de genre (texte `--text-primary`) | ≥ 4,5:1 | — |
-| `--overlay` | `rgba(22, 21, 34, 0.8)` | Fond derrière les modales | — | — |
-| `--primary-soft` | `rgba(233, 164, 183, 0.3)` | Fond des pochettes de remplacement | décoratif | décoratif |
-| `--skeleton` | `rgba(194, 195, 220, 0.18)` | Blocs squelettes (état chargement) | décoratif | décoratif |
-| `--border-subtle` | `rgba(163, 161, 191, 0.4)` | Séparateurs, bordure de la barre de navigation | décoratif | décoratif |
-| `--veil` | `rgba(22, 21, 34, 0.75)` | Fond du tampon « J'AIME » pendant le glissement | — | — |
+| `--bg-main` | `#22061a` | Fond de page, verre (`--glass`, `--glass-strong`) | — | — |
+| `--bg-surface` | `#47163a` | Modales, bulles, panneaux (`--panel`) | — | — |
+| `--text-primary` | `#fff0e6` | Texte principal | 17,0:1 ✅ | 13,1:1 ✅ |
+| `--text-secondary` | `#e9c3cd` | Texte secondaire, métadonnées | 11,9:1 ✅ | 9,1:1 ✅ |
+| `--primary` | `#ff86a4` | Bouton principal, Cœur | 8,3:1 ✅ | 6,4:1 ✅ |
+| `--primary-text` | `#22061a` | Texte sur `--primary` / `--danger` / `--accent` | 8,3:1 sur primary ✅ | — |
+| `--accent` | `#ffd5bf` | Survol, focus, badge | 14,0:1 ✅ | 10,8:1 ✅ |
+| `--border` | `#bf8aa0` | Bordures de champs | 6,6:1 ✅ | 5,1:1 ✅ |
+| `--danger` | `#ff9f96` | Croix, Retirer, erreurs (sur fond de verre foncé) | 9,6:1 ✅ | 7,4:1 ✅ |
+| `--success` | `#8df0b6` | Messages de succès | 13,8:1 ✅ | 10,6:1 ✅ |
+| `--warning` | `#ffd873` | Avertissements, flamme | 13,8:1 ✅ | 10,6:1 ✅ |
+| `--light-1` … `--light-4` | voir `tokens.css` | Couleurs de la lumière ; remplacées par celles de la pochette (`light.js`) | — | — |
+| `--tile-0` … `--tile-5` | voir `tokens.css` | Cartes de mix, genres, Wrapped (texte `--text-primary`) | ≥ 5,6:1 ✅ | — |
+| `--vinyl`, `--gold-1…3`, `--shine`, `--shadow` | voir `tokens.css` | Disques, disques d'or, reflets | décoratif | décoratif |
 
-> Décision : l'ancien `--danger: #f87171` ne donnait que 3,6:1 sur `--bg-surface` (échec AA pour le texte) → remplacé par `#fca5a5` (voir `AI-LOG.md`).
-> `--bg-surface` sur `--bg-main` = 1,79:1 : toute carte ou champ porte une bordure `1px solid var(--border)` pour rester repérable.
+Cinq thèmes (rose, océan, forêt, coucher de soleil, nuit noire) : texte principal ≥ 15,9:1, secondaire ≥ 11,5:1 sur `--bg-main` ; texte sur `--primary` ≥ 8,3:1. Le **premier bloc `:root` reste en hexadécimal simple** : les emails et le manifeste le lisent.
 
-### Typographie
+### Lumière du fond
+| Intensité (`$lightMood`, lu dans `data-light`) | Luminance maximale | Texte principal | Texte secondaire | Pages |
+|---|---|---|---|---|
+| `calm` | 0,07 | ≥ 7:1 | ≥ 5:1 | pages de lecture |
+| `normal` (par défaut) | 0,082 | ≥ 7,1:1 | ≥ 4,7:1 | la plupart |
+| `vivid` | 0,14 | ≥ 5,0:1 | remplacé par le texte principal | page publique, genres, swipe, Wrapped, lecteur plein écran |
+
+`light.js` calcule aussi `--primary` et `--accent` depuis la pochette, avec un contraste d'au moins 7:1 sur `--bg-main`. Pochette noir et blanc : les couleurs du thème restent. Sans WebGL : dégradé fixe.
+
+### Typographie (Google Fonts, variables)
 | Token | Valeur | Usage |
 |---|---|---|
-| `--font-family` | `'Inter', system-ui, -apple-system, sans-serif` | Tout le site |
-| `--fs-sm` | `14px` | Métadonnées, aides de champ |
-| `--fs-md` | `16px` | Corps de texte, champs (évite le zoom iOS) |
-| `--fs-lg` | `20px` | Sous-titres, artiste sur la carte |
-| `--fs-xl` | `24px` | Titre de carte / morceau |
-| `--fs-2xl` | `32px` | Titre de page, compteurs du dashboard |
-| `--fw-regular` / `--fw-semibold` / `--fw-bold` | `400` / `600` / `700` | Graisses |
-| `--lh` | `1.5` | Hauteur de ligne du corps |
+| `--font-display` | `'Anybody'` (largeur 50–150 %, graisse 100–900) | Titres, chiffres, boutons |
+| `--font-family` | `'Instrument Sans'` | Texte |
+| `--fs-xs` … `--fs-xl` | `12px`, `14px`, `16px`, `20px`, `26px` | Métadonnées → sous-titres |
+| `--fs-2xl`, `--fs-3xl` | fluides (`clamp`) | Titres de page |
+| `--fw-regular` … `--fw-black` | `400`, `600`, `700`, `850` | Graisses |
+| `--stretch`, `--stretch-tight`, `--stretch-wide` | `92%`, `68%`, `132%` | Largeurs de lettres |
 
-### Espacements, rayons, ombres, mouvement
+### Espacements, rayons, mouvement
 | Token | Valeur |
 |---|---|
-| `--space-1` … `--space-7` | `4px`, `8px`, `12px`, `16px`, `24px`, `32px`, `48px` |
-| `--radius-sm` | `8px` (champs, petits boutons) |
-| `--radius-md` | `16px` (cartes, modales) |
-| `--radius-full` | `9999px` (boutons ronds, pills) |
-| `--shadow-card` | `0 8px 24px rgba(0, 0, 0, 0.35)` |
-| `--shadow-modal` | `0 16px 48px rgba(0, 0, 0, 0.5)` |
-| `--focus-ring` | `2px solid var(--accent)` + `outline-offset: 2px` |
-| `--transition` | `200ms ease` (désactivée si `prefers-reduced-motion: reduce`) |
+| `--space-1` … `--space-9` | `4px` → `clamp(96px, 14vw, 200px)` |
+| `--radius-xs` / `sm` / `md` / `lg` / `full` | `4px` (pochettes), `10px`, `20px`, `32px` (panneaux), rond |
+| `--glass`, `--glass-strong`, `--glass-blur`, `--panel` | Verre teinté, plus ou moins opaque |
+| `--focus-ring` | `2px solid var(--accent)` + `outline-offset: 3px` |
+| `--ease`, `--spring`, `--transition` | Courbes ; tout est coupé si `prefers-reduced-motion: reduce` |
 
 ### Points de rupture (mobile-first, `min-width`)
 - Base : 0–767 px (cible maquette 390 × 844)
 - `768px` : tablette — liste en 2 colonnes possible
-- `1024px` : desktop — navigation latérale ou header large, contenu centré `max-width: 1100px` (cible maquette 1440 × 900)
+- `1024px` : desktop — pastille de navigation en haut, contenu centré `--container-max: 1280px` (cible 1440 × 900)
 
 ## 3. Composants
 | Composant | Variantes | États | Tokens clés |
@@ -70,16 +73,16 @@
 | **SwipeButton** | `like` (Cœur), `dislike` (Croix) — ronds 64 px, `aria-label` explicite | hover, active (scale 0.95), disabled pendant l'envoi | `--primary`, `--danger`, `--radius-full` |
 | **TrackCard** (swipe) | — | normal, glissement (rotation + badge « J'AIME » / « JE PASSE »), skeleton | `--bg-surface`, `--radius-md`, `--shadow-card` |
 | **AudioPlayer** | intégré à TrackCard et TrackRow | lecture, pause, chargement, erreur (« Extrait indisponible ») ; barre 0–30 s | `--primary`, `--border` |
-| **TrackRow** (playlist) | — | normal, survol, lecture en cours, édition de note, skeleton | `--bg-surface`, `--border` |
+| **TrackRow** (Mes likes) | carte de verre, disque qui sort de la pochette | normal, survol, lecture en cours, édition de note, skeleton | `--bg-surface`, `--border` |
 | **GenrePill** | sélectionnable (onboarding, profil), filtre | inactif, actif (fond `--primary` + icône ✓), focus | `--radius-full` |
 | **Input** | texte, email, mot de passe (afficher/masquer), recherche, textarea (note) | focus, erreur (bordure + message `--danger` sous le champ), disabled | `--border`, `--radius-sm` |
 | **Select** | filtre genre, tri | focus, disabled | idem Input |
-| **StatCard** | compteur du dashboard | normal, skeleton | `--fs-2xl`, `--bg-surface` |
+| **StatCard** | très grand chiffre qui monte (`data-count-up`) | normal, skeleton | `--font-display` |
 | **Alert / Toast** | `success`, `error`, `warning` (icône + texte) | visible, fermé ; `role="status"` ou `role="alert"` | `--success`, `--danger`, `--warning` |
 | **Modal** | confirmation de suppression | ouverte (focus piégé, Échap ferme), fermée | `--overlay`, `--shadow-modal` |
 | **EmptyState** | avec / sans action | — | icône, message, Button |
 | **Pagination** | précédent / numéros / suivant | page courante (`aria-current="page"`), disabled | `--primary` |
-| **NavBar** | mobile : barre basse 5 onglets (Accueil, Découvrir, Mes likes, Amis, Profil) ; desktop : header | onglet actif (texte + soulignement, pas seulement la couleur) | `--bg-surface` |
+| **NavBar** | pastille de verre flottante, 5 onglets (Accueil, Découvrir, Mes likes, Amis, Profil) : en bas sur mobile, en haut sur desktop | onglet actif (pastille pleine + texte foncé, `aria-current`), glisse d'une page à l'autre | `--glass` |
 
 ## 4. États d'écran obligatoires
 | Écran | Chargement | Vide | Erreur (+ Réessayer) | Succès | Aucun résultat |
@@ -91,7 +94,8 @@
 | Profil / Dashboard | skeleton des StatCards | compteurs à 0 + « Commencer à swiper » | message + Réessayer | toast « Profil mis à jour » | — |
 
 ## 5. Accessibilité (WCAG AA)
-- Contrastes : ≥ 4,5:1 texte normal, ≥ 3:1 grand texte et composants (vérifiés dans le tableau ci-dessus).
+- Contrastes : ≥ 4,5:1 texte normal, ≥ 3:1 grand texte et composants (vérifiés au §2, y compris sur la lumière).
+- Titres égaliseurs : les lettres animées sont masquées aux lecteurs d'écran, qui lisent le titre entier.
 - Focus visible partout via `--focus-ring` ; ordre de tabulation logique.
 - Zones tactiles ≥ 44 × 44 px (Cœur / Croix 64 px).
 - Swipe : toujours une alternative boutons + clavier (← = je passe, → = j'aime, Espace = lecture/pause).
@@ -101,6 +105,8 @@
 - `lang="fr"` sur `<html>`.
 
 ## 6. Maquettes Figma (`docs/screens/`)
+
+> Ces maquettes datent d'avant la refonte T29 : elles restent la référence pour le **contenu et les états** de chaque écran, plus pour les couleurs ni la typographie.
 
 ### Cadres à créer
 - Mobile : frame **390 × 844** (iPhone 14). Desktop : frame **1440 × 900**.
@@ -180,3 +186,18 @@ Photo dans `genre-tile`, lecteur plein écran `full`, fenêtre « Ajouter à une
 
 ### Composants T26 → T28
 `describe` (formulaire de playlist décrite), `line__reason` (pourquoi ce titre), `facts` (fiche du titre), `reactions` et `message__reaction` (discussion), `listening` (écoute d'un ami).
+
+### Refonte T29 (« La pochette éclaire tout »)
+Trois feuilles : `base.css` (page, typographie), `components.css` (partagé), `pages.css` (propre à une page). Scripts, tous en JavaScript natif : `boot.js` (avant l'affichage), `light.js` (fond), `sound.js` (analyse de l'extrait, formes d'onde `canvas[data-wave]`), `fx.js` (effets).
+
+| Attribut | Effet |
+|---|---|
+| `class="eq" data-eq` | titre égaliseur ; `max-height` fixe sa taille maximale |
+| `data-light-cover="url"` | la pochette éclaire la page à l'ouverture |
+| `data-glow` | la pochette survolée éclaire la page |
+| `data-tilt` | carte inclinée et reflet holographique |
+| `data-beat` | `--bass` (0 à 1) suit les basses |
+| `data-count-up="n"` | compteur qui monte |
+| `data-marquee` | bande défilante |
+
+Composants : `fan` (éventail, `fan_html()`), `sleeve` (pochette et vinyle, `sleeve_html()`), `holo`, `mix-card`, `gold` (disque d'or des badges), `tickets`, `friend-code` (billet), `disc-avatar` (avatar au centre d'un disque, tourne si l'ami écoute), `sound` (son envoyé dans la discussion), `profile__disc`, `theme`, `story--*` (Wrapped, `data-cover` = lumière de l'écran).

@@ -34,7 +34,7 @@ $pageScripts = MUSIC_SCRIPTS;
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="feed" aria-labelledby="page-title" data-music>
-    <h1 id="page-title"><?= e($title) ?></h1>
+    <h1 class="eq feed__title" id="page-title" data-eq><?= e($title) ?></h1>
     <?php if ($artist === null): ?>
         <?= music_state('Artiste introuvable', 'Cet artiste est indisponible pour le moment.', 'accueil.php', "Retour à l'accueil", true) ?>
     <?php else: ?>

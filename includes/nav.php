@@ -1,8 +1,8 @@
 <?php
 /**
  * Navigation des pages privées.
- * - Mobile (< 1024 px) : barre d'onglets fixée en bas.
- * - Desktop (≥ 1024 px) : en-tête en haut avec logo et déconnexion.
+ * - Mobile (< 1024 px) : pastille de verre flottante en bas.
+ * - Desktop (≥ 1024 px) : pastille de verre en haut, logo à gauche et déconnexion à droite.
  * L'onglet actif est signalé par aria-current, un texte en gras et un indicateur (pas seulement la couleur).
  */
 $navItems = [
@@ -26,7 +26,7 @@ $navBadge = static fn (string $key): string => $key === 'amis' && $friendAlerts 
 ?>
 <header class="site-header">
     <a class="logo" href="accueil.php">
-        <span class="logo__mark"><?= icon('music', 20) ?></span>
+        <span class="logo__mark"><?= icon('logo', 24) ?></span>
         <span class="logo__text">MusicSwipe</span>
     </a>
     <nav class="site-header__nav" aria-label="Navigation principale">
@@ -40,7 +40,7 @@ $navBadge = static fn (string $key): string => $key === 'amis' && $friendAlerts 
     </nav>
     <form class="site-header__logout" action="logout.php" method="post">
         <?= csrf_field() ?>
-        <button class="btn btn--secondary btn--sm" type="submit">
+        <button class="btn btn--ghost btn--sm" type="submit">
             <?= icon('logout', 18) ?>
             <span>Se déconnecter</span>
         </button>
@@ -51,7 +51,7 @@ $navBadge = static fn (string $key): string => $key === 'amis' && $friendAlerts 
     <?php foreach ($navItems as $key => $item): ?>
         <a class="tabbar__item<?= $key === $activeNav ? ' is-active' : '' ?>" href="<?= e($item['href']) ?>"
            <?= $key === $activeNav ? 'aria-current="page"' : '' ?>>
-            <?= icon($item['icon'], 24) ?>
+            <?= icon($item['icon'], 22) ?>
             <span><?= e($item['label']) ?></span><?= $navBadge($key) ?>
         </a>
     <?php endforeach; ?>

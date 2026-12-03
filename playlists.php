@@ -44,7 +44,7 @@ $pageScripts = ['assets/js/forms.js'];
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="feed" aria-labelledby="page-title">
-    <h1 id="page-title">Mes playlists</h1>
+    <h1 class="eq feed__title" id="page-title" data-eq>Mes playlists</h1>
     <?= library_tabs('playlists') ?>
     <?php if ($flash !== null): ?><p class="alert alert--success" role="status"><?= icon('check', 20) ?><span><?= e($flash) ?></span></p><?php endif; ?>
     <form class="form playlist-form" method="post" action="playlists.php" data-loading-text="Création…">

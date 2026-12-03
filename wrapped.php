@@ -36,6 +36,7 @@ try {
 $pageTitle = 'Wrapped ' . $period;
 $activeNav = $wrapped ? null : 'accueil'; // plein écran : sans navigation
 $pageScripts = $wrapped ? ['assets/js/wrapped.js'] : [];
+$lightMood = $wrapped ? 'vivid' : 'normal';
 require __DIR__ . '/includes/header.php';
 ?>
 <?php if ($loadError): ?>
@@ -53,6 +54,7 @@ $clock = $wrapped['clock'];
 [$emoji, $personality, $why] = $wrapped['personality'];
 $plural = static fn (int $n): string => $n > 1 ? 's' : '';
 $src = static fn (array $track): string => ' data-src="' . e(preview_src($track)) . '"';
+$glow = static fn (?string $cover): string => ' data-cover="' . e((string) $cover) . '"'; // pochette qui éclaire l'écran
 $share = [
     'period' => $period, 'likes' => $wrapped['likes'], 'swipes' => $wrapped['swipes'], 'time' => listening_label($wrapped['seconds']), 'genre' => $topGenre,
     'artist' => $artist['name'], 'artistPicture' => $artist['picture'], 'personality' => $personality, 'level' => $progress['level'],
@@ -69,7 +71,7 @@ $share = [
         <a class="icon-btn" href="accueil.php" aria-label="Fermer"><?= icon('x', 20) ?></a>
     </div>
 
-    <article class="story story--0" data-story<?= $src($first) ?>>
+    <article class="story story--intro" data-story<?= $src($first) ?><?= $glow($wrapped['covers'][0]) ?>>
         <div class="wall wall--story" aria-hidden="true">
             <?php for ($row = 0; $row < 6; $row++): ?>
                 <div class="wall__row">
@@ -78,12 +80,11 @@ $share = [
             <?php endfor; ?>
         </div>
         <p class="story__label">Wrapped <?= e($period) ?></p>
-        <h2 class="story__mega"><?= e((string) ($_SESSION['pseudo'] ?? '')) ?>, <?= $month === null ? 'voici ton année' : 'voici ton mois' ?></h2>
+        <h2 class="story__mega eq" data-eq><?= e((string) ($_SESSION['pseudo'] ?? '')) ?>, <?= $month === null ? 'voici ton année' : 'voici ton mois' ?></h2>
         <button class="btn btn--primary" type="button" data-story-begin><?= icon('play', 18) ?><span>C'est parti, avec le son</span></button>
     </article>
 
-    <article class="story story--photo" data-story>
-        <img class="story__photo story__photo--blur" src="<?= e($wrapped['covers'][1] ?? $wrapped['covers'][0]) ?>" alt="">
+    <article class="story story--numbers" data-story<?= $glow($wrapped['covers'][1] ?? null) ?>>
         <p class="story__label">En chiffres</p>
         <p class="story__number" data-count="<?= $wrapped['likes'] ?>"><?= $wrapped['likes'] ?></p>
         <p class="story__big">morceau<?= $wrapped['likes'] > 1 ? 'x' : '' ?> liké<?= $plural($wrapped['likes']) ?></p>
@@ -96,9 +97,9 @@ $share = [
         </ul>
     </article>
 
-    <article class="story story--2" data-story>
+    <article class="story story--genres" data-story>
         <p class="story__label">Tes genres</p>
-        <h2 class="story__huge"><?= e($topGenre) ?>, ton n° 1</h2>
+        <h2 class="story__huge eq" data-eq><?= e($topGenre) ?>, ton n° 1</h2>
         <ol class="podium">
             <?php foreach (array_slice($wrapped['genres'], 0, 3, true) as $name => $count): ?>
                 <li><?= cover_html($wrapped['genre_pictures'][$name] ?? '') ?><strong><?= e((string) $name) ?></strong><span><?= $count ?> titre<?= $plural($count) ?></span></li>
@@ -111,18 +112,17 @@ $share = [
         </ul>
     </article>
 
-    <article class="story story--photo" data-story<?= $src($artist['track']) ?>>
+    <article class="story story--photo" data-story<?= $src($artist['track']) ?><?= $glow($artist['picture']) ?>>
         <img class="story__photo" src="<?= e($artist['picture']) ?>" alt="">
         <div class="story__bottom">
             <p class="story__label">Ton artiste n° 1</p>
-            <h2 class="story__mega"><?= e($artist['name']) ?></h2>
+            <h2 class="story__mega eq" data-eq><?= e($artist['name']) ?></h2>
             <p class="story__big"><?= $artist['likes'] ?> titre<?= $plural($artist['likes']) ?> dans tes likes</p>
         </div>
     </article>
 
     <?php if (count($wrapped['artists']) > 1): ?>
-    <article class="story story--3" data-story>
-        <img class="story__photo story__photo--blur" src="<?= e($artist['picture']) ?>" alt="">
+    <article class="story story--list" data-story<?= $glow($wrapped['artists'][1]['picture']) ?>>
         <p class="story__label">Ton top artistes</p>
         <ol class="story__tracks story__tracks--round">
             <?php foreach ($wrapped['artists'] as $i => $row): ?>
@@ -132,9 +132,9 @@ $share = [
     </article>
     <?php endif; ?>
 
-    <article class="story story--4" data-story data-hold>
+    <article class="story story--quiz" data-story data-hold>
         <p class="story__label">À toi de jouer</p>
-        <h2 class="story__huge">Quel est ton titre n°&nbsp;1&nbsp;?</h2>
+        <h2 class="story__huge eq" data-eq>Quel est ton titre n°&nbsp;1&nbsp;?</h2>
         <div class="quiz">
             <?php foreach ($wrapped['quiz'] as $track): ?>
                 <button class="quiz__choice" type="button" data-quiz="<?= $track['id'] === $first['id'] ? '1' : '0' ?>"><?= cover_html(small_cover((string) $track['cover'])) ?><span class="tile__title"><?= e($track['title']) ?></span></button>
@@ -143,16 +143,18 @@ $share = [
         <p class="story__big" role="status" data-quiz-result></p>
     </article>
 
-    <article class="story story--photo" data-story<?= $src($first) ?>>
-        <img class="story__photo story__photo--blur" src="<?= e((string) $first['cover']) ?>" alt="">
+    <article class="story story--record" data-story<?= $src($first) ?><?= $glow((string) $first['cover']) ?>>
         <p class="story__label">Ton titre n° 1</p>
-        <div class="vinyl vinyl--story" aria-hidden="true"><img src="<?= e((string) $first['cover']) ?>" alt=""></div>
-        <h2 class="story__huge"><?= e($first['title']) ?></h2>
+        <div class="story__record" data-beat aria-hidden="true">
+            <div class="full__sleeve"><img src="<?= e((string) $first['cover']) ?>" alt=""></div>
+            <div class="vinyl"><img src="<?= e((string) $first['cover']) ?>" alt=""></div>
+        </div>
+        <h2 class="story__huge eq" data-eq><?= e($first['title']) ?></h2>
         <p class="story__big"><?= e($first['artist']) ?></p>
         <?php if ((int) $first['heard'] > 0): ?><p><?= e(listening_label((int) $first['heard'])) ?> d'écoute</p><?php elseif ($first['is_super']): ?><p>⭐ Super like</p><?php endif; ?>
     </article>
 
-    <article class="story story--3" data-story>
+    <article class="story story--list" data-story<?= $glow((string) ($wrapped['tracks'][1]['cover'] ?? '')) ?>>
         <p class="story__label">Tes coups de cœur</p>
         <ol class="story__tracks story__tracks--reverse">
             <?php foreach ($wrapped['tracks'] as $i => $track): ?>
@@ -162,9 +164,9 @@ $share = [
     </article>
 
     <?php if ($month === null): ?>
-    <article class="story story--5" data-story>
+    <article class="story story--months" data-story>
         <p class="story__label">Mois par mois</p>
-        <h2 class="story__huge">La bande-son de ton année</h2>
+        <h2 class="story__huge eq" data-eq>La bande-son de ton année</h2>
         <ul class="months">
             <?php foreach (MONTH_NAMES as $number => $name): $row = $wrapped['months'][$number] ?? null; ?>
                 <li class="<?= $row ? '' : 'is-empty' ?>"><?= cover_html($row['cover'] ?? '') ?><span class="text-small"><?= e(MONTH_SHORT[$number]) ?><?= $row ? ' · ' . $row['likes'] : '' ?></span></li>
@@ -174,10 +176,9 @@ $share = [
     <?php endif; ?>
 
     <?php if ($clock['total'] > 0): [$moment, $sentence] = day_moment($clock['hour']); ?>
-    <article class="story story--photo" data-story>
-        <img class="story__photo story__photo--blur" src="<?= e($wrapped['covers'][2] ?? $wrapped['covers'][0]) ?>" alt="">
+    <article class="story story--clock" data-story<?= $glow($wrapped['covers'][2] ?? null) ?>>
         <p class="story__label">Ton moment</p>
-        <h2 class="story__huge"><?= e($moment) ?></h2>
+        <h2 class="story__huge eq" data-eq><?= e($moment) ?></h2>
         <svg class="clock" viewBox="0 0 480 160" role="img" aria-label="Activité par heure, la plus forte à <?= $clock['hour'] ?> h">
             <?php foreach ($clock['hours'] as $hour => $n): $height = 6 + (int) round(140 * $n / max($clock['hours'])); ?>
                 <rect class="clock__bar<?= $hour === $clock['hour'] ? ' clock__bar--top' : '' ?>" x="<?= $hour * 20 + 3 ?>" y="<?= 154 - $height ?>" width="14" height="<?= $height ?>" rx="7"/>
@@ -189,24 +190,24 @@ $share = [
     </article>
     <?php endif; ?>
 
-    <article class="story story--4" data-story>
+    <article class="story story--self" data-story>
         <p class="story__label">Ta personnalité musicale</p>
         <?= personality_art($emoji) ?>
-        <h2 class="story__mega"><?= e($personality) ?></h2>
+        <h2 class="story__mega eq" data-eq><?= e($personality) ?></h2>
         <p class="story__big"><?= e($why) ?></p>
     </article>
 
     <?php if ($best): ?>
-        <article class="story story--0" data-story>
+        <article class="story story--mate" data-story>
             <p class="story__label">Ton âme sœur musicale</p>
-            <div class="soulmates"><?= avatar_html((string) ($_SESSION['pseudo'] ?? ''), $myAvatar, 'avatar avatar--story') ?><span class="soulmates__heart" aria-hidden="true"><?= icon('heart', 40) ?></span><?= avatar_html($best['pseudo'], $best['avatar'], 'avatar avatar--story') ?></div>
+            <div class="soulmates"><span class="disc-avatar is-spinning"><?= avatar_html((string) ($_SESSION['pseudo'] ?? ''), $myAvatar) ?></span><span class="soulmates__heart" aria-hidden="true"><?= icon('heart', 40) ?></span><span class="disc-avatar is-spinning"><?= avatar_html($best['pseudo'], $best['avatar']) ?></span></div>
             <p class="story__number" data-count="<?= $best['percent'] ?>" data-suffix=" %"><?= $best['percent'] ?> %</p>
-            <h2 class="story__huge">Toi et <?= e($best['pseudo']) ?></h2>
+            <h2 class="story__huge eq" data-eq>Toi et <?= e($best['pseudo']) ?></h2>
             <p><?= $best['common'] ?> titre<?= $plural($best['common']) ?> en commun</p>
         </article>
     <?php endif; ?>
 
-    <article class="story story--1" data-story data-hold>
+    <article class="story story--share" data-story data-hold<?= $glow((string) $first['cover']) ?>>
         <p class="story__label">À garder ou à partager</p>
         <canvas class="story__canvas" data-story-canvas width="1080" height="1920" role="img" aria-label="Image de mon Wrapped" data-share="<?= e(json_encode($share, JSON_UNESCAPED_UNICODE)) ?>"></canvas>
         <div class="story__choices" role="group" aria-label="Choisir l'image">

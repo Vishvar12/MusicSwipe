@@ -175,6 +175,22 @@ function cover_html(string $url): string
     return '<span class="cover">' . icon('music', 32) . ($url !== '' ? '<img src="' . e($url) . '" alt="" loading="lazy" width="250" height="250">' : '') . '</span>';
 }
 
+/** Grande pochette d'en-tête, avec son vinyle : elle éclaire la page (light.js). */
+function sleeve_html(string $cover, string $light, string $kind = 'album'): string
+{
+    return '<div class="sleeve sleeve--' . e($kind) . '" data-beat data-light-cover="' . e($light) . '">' . $cover . '</div>';
+}
+
+/** Éventail de pochettes (mix) : la première éclaire la page. */
+function fan_html(array $tracks, int $most = 7): string
+{
+    $covers = '';
+    foreach (array_slice($tracks, 0, $most) as $track) {
+        $covers .= cover_html(str_replace('/1000x1000-', '/500x500-', (string) $track['cover']));
+    }
+    return '<div class="fan" aria-hidden="true" data-glow data-light-cover="' . e((string) ($tracks[0]['cover'] ?? '')) . '">' . $covers . '</div>';
+}
+
 /** Pochette de taille réduite (les images Deezer portent leur taille dans l'adresse). */
 function small_cover(string $url): string
 {

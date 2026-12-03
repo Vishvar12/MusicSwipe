@@ -264,3 +264,12 @@
 - **Vérification (T26–T28) :** 34 contrôles à 3 comptes ; Chrome 390 et 1440 px sans erreur de console ni débordement ; scénarios précédents rejoués (117 HTTP, 62 Chrome) ; `php -l` OK. Corrigés au contrôle visuel : textes coupés en 390 px.
 - **Non vérifié :** vrai téléphone.
 - **Décision :** à relire ; rien n'est fusionné ni poussé.
+
+## 2026-12-03 — Ticket T29 — Refonte du design
+- **Outil :** Claude Code (direction « La pochette éclaire tout » et deux exceptions validées) — **Branche :** `feature/redesign`
+- **Exceptions validées :** réécriture de `components.css` et du HTML des pages (logique PHP, base et sécurité identiques) ; `connect-src https://*.dzcdn.net` dans la CSP pour analyser le son des extraits.
+- **Résultat :** toutes les pages refaites ; fond liquide WebGL aux couleurs de la pochette, titres égaliseurs, formes d'onde réelles, carte holographique, vinyles, disques d'or, Wrapped avec une lumière par écran, nouvelle icône. Effets inspirés de reactbits, skiper-ui et vengenceui, **réécrits à la main** : aucune librairie ajoutée. Polices Anybody et Instrument Sans (Google Fonts, déjà autorisé par la CSP).
+- **Vérification :** `php -l` sur les 39 fichiers PHP modifiés ; toutes les pages à 390 et 1440 px sans débordement ni erreur de console ; swipe (clavier et glissé), note, retrait, recherche, message, son, 5 thèmes ; plan à 2 comptes (suppression et note chez l'autre : 404, sans jeton : 403, déconnecté : connexion / 401) ; `<script>` affiché tel quel, `' OR 1=1 --` sans résultat ; mouvement réduit : 0 animation en boucle ; aucune couleur hors `tokens.css`, aucun style ni script en ligne.
+- **Corrigé au contrôle visuel :** vinyle sur le texte du lecteur, en-tête illisible au défilement, lumière terne sur les pochettes grises, cartes de mix orphelines, ombre de l'éventail sur les titres, texte secondaire sur lumière vive.
+- **Non vérifié :** vrai téléphone, Safari, Firefox, fluidité sur un ordinateur ancien.
+- **Décision :** accepté, fusionné dans `main` le 2026-12-03 ; pas encore poussé.

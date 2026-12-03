@@ -1,5 +1,6 @@
 <?php /** Mini-lecteur et lecteur plein écran communs (miniplayer.js). */ ?>
-<div class="mini" data-mini hidden>
+<div class="mini" data-mini data-beat hidden>
+    <canvas class="mini__wave" data-wave aria-hidden="true"></canvas>
     <button class="mini__open" type="button" data-full-open aria-label="Ouvrir le lecteur plein écran">
         <img class="mini__cover" data-mini-cover src="" alt="" width="48" height="48">
         <span class="mini__text"><span class="tile__title" data-mini-title></span><span class="text-small text-secondary tile__title" data-mini-artist></span></span>
@@ -12,17 +13,20 @@
     <span class="mini__bar" aria-hidden="true"><span data-mini-fill></span></span>
 </div>
 <dialog class="full" data-full aria-labelledby="full-title">
-    <img class="full__ambient" data-full-ambient src="" alt="" aria-hidden="true">
     <div class="full__body">
         <div class="full__top">
             <button class="icon-btn" type="button" data-full-close aria-label="Fermer le lecteur"><?= icon('x', 20) ?></button>
         </div>
-        <div class="vinyl" data-vinyl aria-hidden="true"><img data-full-cover src="" alt=""></div>
+        <div class="full__stage" data-beat aria-hidden="true">
+            <div class="full__sleeve"><img data-full-cover src="" alt=""></div>
+            <div class="vinyl" data-vinyl><img data-full-cover src="" alt=""></div>
+        </div>
         <div class="full__text">
-            <h2 class="title" id="full-title" data-full-title></h2>
+            <h2 class="title eq" id="full-title" data-full-title data-eq></h2>
             <p class="text-secondary" data-full-artist></p>
         </div>
-        <div>
+        <div class="full__progress">
+            <canvas class="wave" data-wave aria-hidden="true"></canvas>
             <div class="player__bar" role="progressbar" aria-label="Progression" aria-valuemin="0" data-full-bar><span class="player__fill" data-full-fill></span></div>
             <p class="player__times text-small text-secondary"><span data-full-current>0:00</span><span data-full-total>0:30</span></p>
         </div>
@@ -40,6 +44,7 @@
             <button class="icon-btn" type="button" data-full-repeat data-mode="off" aria-label="Répétition désactivée"><?= icon('repeat', 20) ?></button>
             <button class="icon-btn" type="button" data-add data-full-add aria-label="Ajouter à une playlist"><?= icon('plus', 20) ?></button>
         </div>
+        <div class="full__options">
         <label class="full__sleep"><?= icon('moon', 20) ?><span>Minuterie</span>
             <select class="field__input" data-full-sleep>
                 <option value="0">Désactivée</option>
@@ -58,6 +63,7 @@
                 <option value="5">5 secondes</option>
             </select>
         </label>
+        </div>
         <section class="full__queue" aria-labelledby="queue-title">
             <h3 class="subtitle" id="queue-title">À suivre</h3>
             <ol data-full-queue></ol>

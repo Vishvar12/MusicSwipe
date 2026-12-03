@@ -26,7 +26,7 @@ $pageScripts = MUSIC_SCRIPTS;
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="feed" aria-labelledby="page-title" data-music>
-    <h1 id="page-title">Radar des sorties</h1>
+    <h1 class="eq feed__title" id="page-title" data-eq>Radar des sorties</h1>
     <p class="text-secondary">Les nouveaux albums et singles de tes artistes suivis et likés, depuis 6 mois.</p>
     <?php if ($loadError): ?>
         <?= music_state('Impossible de charger les sorties', 'Vérifie ta connexion puis réessaie.', 'nouveautes.php', 'Réessayer', true) ?>

@@ -80,13 +80,14 @@ $pageTitle = 'Créer un compte';
 $pageScripts = ['assets/js/forms.js'];
 require __DIR__ . '/includes/header.php';
 ?>
+<?php require __DIR__ . '/includes/auth_aside.php'; ?>
 <section class="auth" aria-labelledby="auth-title">
     <a class="logo" href="index.php">
-        <span class="logo__mark"><?= icon('music', 20) ?></span>
+        <span class="logo__mark"><?= icon('logo', 24) ?></span>
         <span class="logo__text">MusicSwipe</span>
     </a>
 
-    <h1 id="auth-title">Crée ton compte</h1>
+    <h1 class="eq" id="auth-title" data-eq>Crée ton compte</h1>
 
     <?php if (isset($errors['form'])): ?>
         <p class="alert alert--error" role="alert"><?= icon('alert', 20) ?><span><?= e($errors['form']) ?></span></p>

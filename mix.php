@@ -56,13 +56,10 @@ require __DIR__ . '/includes/header.php';
             : music_state('Sélection introuvable', "Cette page n'existe pas.", 'accueil.php', "Retour à l'accueil", true) ?>
     <?php else: ?>
         <header class="hero">
-            <?php if ($tracks): ?><div class="hero__covers" aria-hidden="true">
-                <?php foreach (array_slice($tracks, 0, 4) as $track): ?><?= cover_html(small_cover((string) $track['cover'])) ?><?php endforeach; ?>
-            </div><?php endif; ?>
+            <?php if ($tracks): ?><?= fan_html($tracks) ?><?php endif; ?>
             <div class="hero__text">
-                <p class="text-small hero__label">POUR TOI</p>
-                <h1 id="page-title"><?= e($title) ?></h1>
-                <p class="text-secondary"><?= e($text) ?></p>
+                <h1 class="eq hero__title" id="page-title" data-eq><?= e($title) ?></h1>
+                <p><?= e($text) ?></p>
                 <?php if ($tracks): ?><div class="hero__actions"><button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button></div><?php endif; ?>
             </div>
         </header>

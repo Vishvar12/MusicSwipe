@@ -30,10 +30,9 @@ require __DIR__ . '/includes/header.php';
         <?= music_state('Playlist introuvable', 'Cette playlist est indisponible pour le moment.', 'accueil.php', "Retour à l'accueil", true) ?>
     <?php else: ?>
         <header class="banner">
-            <?= cover_html($picture) ?>
+            <?= sleeve_html(cover_html($picture), $picture) ?>
             <div>
-                <p class="text-small hero__label">PLAYLIST</p>
-                <h1 id="page-title"><?= e($title) ?></h1>
+                <h1 class="eq" id="page-title" data-eq><?= e($title) ?></h1>
                 <p class="text-secondary"><?= e($subtitle) ?></p>
                 <?php if ($tracks): ?><button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button><?php endif; ?>
             </div>

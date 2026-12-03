@@ -27,7 +27,6 @@
     const superButton = $('[data-swipe-super]');
     const undoButton = $('[data-swipe-undo]');
     const sendButton = $('[data-swipe-send]');
-    const ambient = $('[data-ambient]');
     const peeks = root.querySelectorAll('[data-peek]');
     let superAvailable = false;
     let canUndo = false;
@@ -69,6 +68,8 @@
     const resetCardPosition = () => {
         const leaving = card.classList.contains('is-leaving');
         card.classList.remove('is-dragging', 'is-leaving');
+        window.MusicSwipeLight?.lean(0);
+        pull(0, 0);
         // Nouvelle carte : déjà en place sous la pile, sans revenir depuis le bord
         card.style.transition = leaving ? 'none' : '';
         card.style.transform = '';
@@ -77,6 +78,15 @@
             card.style.transition = '';
         }
         delete card.dataset.intent;
+    };
+
+    // Les boutons et le reflet de la carte répondent au geste
+    const pull = (x, up) => {
+        root.style.setProperty('--like', Math.max(0, Math.min(1, x / 160)).toFixed(2));
+        root.style.setProperty('--pass', Math.max(0, Math.min(1, -x / 160)).toFixed(2));
+        root.style.setProperty('--super', Math.max(0, Math.min(1, -up / 160)).toFixed(2));
+        card.style.setProperty('--mx', (50 + x / 4).toFixed(1) + '%');
+        card.style.setProperty('--my', (20 - up / 5).toFixed(1) + '%');
     };
 
     const renderCard = (track) => {
@@ -99,10 +109,9 @@
         player.load(track.preview_url);
         player.autoPlay();
 
-        // Fond flou aux couleurs de la pochette, et cartes suivantes derrière
-        ambient.onload = () => { ambient.hidden = false; };
-        ambient.onerror = () => { ambient.hidden = true; };
-        ambient.src = track.cover_url;
+        // La pochette éclaire la page, son titre s'affiche en grand derrière la carte
+        window.MusicSwipeLight?.cover(track.cover_url);
+        window.MusicSwipeFx?.title($('[data-swipe-title]'), track.title.replace(/\s*[([-].*$/, '') || track.title);
         [queue[1], queue[0]].forEach((upcoming, index) => {
             peeks[index].hidden = !upcoming;
             if (upcoming) {
@@ -173,7 +182,8 @@
             player.stop();
             setRemaining(0);
             peeks.forEach((peek) => { peek.hidden = true; });
-            ambient.hidden = true;
+            window.MusicSwipeLight?.theme();
+            window.MusicSwipeFx?.title($('[data-swipe-title]'), '');
             showView('empty');
         }
     };
@@ -184,6 +194,11 @@
             return;
         }
         card.classList.add('is-leaving');
+        const box = card.getBoundingClientRect();
+        window.MusicSwipeLight?.pulse(box.left + box.width / 2, box.top + box.height / 2, action === 'dislike' ? 0.35 : 1.1);
+        if (action !== 'dislike') {
+            window.MusicSwipeFx?.burst(box.left + box.width / 2, box.top + box.height / 2, action === 'super' ? 70 : 40);
+        }
         if (action === 'super') {
             card.style.transform = 'translateY(-130%) scale(0.9)';
             setTimeout(resolve, 250);
@@ -371,6 +386,8 @@
         const up = Math.min(0, deltaY);
         // Inclinaison 3D qui suit le doigt
         card.style.transform = `perspective(900px) translate(${deltaX}px, ${up}px) rotate(${deltaX / 20}deg) rotateY(${Math.max(-18, Math.min(18, deltaX / 10))}deg) rotateX(${Math.max(-12, up / 20)}deg)`;
+        window.MusicSwipeLight?.lean(deltaX / 260);
+        pull(deltaX, superAvailable && Math.abs(deltaY) > Math.abs(deltaX) ? up : 0);
         if (superAvailable && deltaY < -60 && Math.abs(deltaY) > Math.abs(deltaX)) {
             card.dataset.intent = 'super';
         } else if (deltaX > 40) {

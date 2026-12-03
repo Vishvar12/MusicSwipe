@@ -154,7 +154,7 @@ require __DIR__ . '/includes/header.php';
             <label class="avatar-form__picker">
                 <span class="visually-hidden">Changer ma photo de profil (JPG, PNG ou WebP, 5 Mo maximum)</span>
                 <input class="visually-hidden" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required>
-                <?= avatar_html($displayPseudo, $avatarUrl, 'avatar profile__avatar') ?>
+                <span class="profile__disc" data-beat><?= avatar_html($displayPseudo, $avatarUrl, 'avatar profile__avatar') ?></span>
                 <span class="avatar-form__badge"><?= icon('camera', 16) ?></span>
             </label>
             <button class="btn btn--primary btn--sm" type="submit">Enregistrer la photo</button>
@@ -162,10 +162,10 @@ require __DIR__ . '/includes/header.php';
                 <?= icon('alert', 16) ?><span><?= e($errors['avatar'] ?? '') ?></span>
             </p>
         </form>
-        <div>
-            <h1 id="page-title" class="subtitle"><?= e($displayPseudo) ?></h1>
+        <div class="profile__intro">
+            <h1 id="page-title" class="eq" data-eq><?= e($displayPseudo) ?></h1>
             <?php if ($stats !== null): ?>
-                <p class="text-small text-secondary">Membre depuis <?= e($stats['member_since']) ?></p>
+                <p>Membre depuis <?= e($stats['member_since']) ?></p>
             <?php endif; ?>
             <?php if ($avatarUrl !== null): ?>
                 <form method="post" action="profil.php">
@@ -191,20 +191,20 @@ require __DIR__ . '/includes/header.php';
         </div>
     <?php else: ?>
         <!-- Dashboard -->
-        <section class="profile__section" aria-labelledby="stats-title">
-            <h2 id="stats-title" class="subtitle">Mes statistiques</h2>
+        <section class="profile__section profile__section--wide" aria-labelledby="stats-title">
+            <h2 id="stats-title" class="visually-hidden">Mes statistiques</h2>
             <dl class="stats">
                 <div class="stat-card">
                     <dt class="stat-card__label">Swipes</dt>
-                    <dd class="stat-card__value"><?= $stats['swipes'] ?></dd>
+                    <dd class="stat-card__value" data-count-up="<?= $stats['swipes'] ?>"><?= $stats['swipes'] ?></dd>
                 </div>
                 <div class="stat-card">
                     <dt class="stat-card__label">Likes</dt>
-                    <dd class="stat-card__value"><?= $stats['likes'] ?></dd>
+                    <dd class="stat-card__value" data-count-up="<?= $stats['likes'] ?>"><?= $stats['likes'] ?></dd>
                 </div>
                 <div class="stat-card">
                     <dt class="stat-card__label">Dislikes</dt>
-                    <dd class="stat-card__value"><?= $stats['dislikes'] ?></dd>
+                    <dd class="stat-card__value" data-count-up="<?= $stats['dislikes'] ?>"><?= $stats['dislikes'] ?></dd>
                 </div>
                 <div class="stat-card">
                     <dt class="stat-card__label">Taux de like</dt>
@@ -239,34 +239,40 @@ require __DIR__ . '/includes/header.php';
             </dl>
         </section>
 
-        <section class="profile__section" aria-labelledby="level-title">
+        <section class="profile__section profile__section--wide" aria-labelledby="level-title">
             <h2 id="level-title" class="subtitle">Niveau et badges</h2>
             <?= level_html($progress) ?>
             <ul class="badges">
                 <?php foreach ($progress['badges'] as [$emoji, $name, $goal, $value, $target]): ?>
                     <li class="badge-card<?= $value >= $target ? '' : ' badge-card--locked' ?>">
-                        <span class="badge-card__icon" aria-hidden="true"><?= e($emoji) ?></span>
+                        <span class="gold<?= $value >= $target ? '' : ' gold--locked' ?>" aria-hidden="true"><span class="badge-card__icon"><?= e($emoji) ?></span></span>
                         <strong><?= e($name) ?></strong>
-                        <span class="text-small text-secondary"><?= e($goal) ?> · <?= $value >= $target ? 'débloqué' : $value . '/' . $target ?></span>
+                        <span class="text-small text-secondary"><?= e($goal) ?></span>
+                        <?php if ($value >= $target): ?>
+                            <span class="text-small">Débloqué</span>
+                        <?php else: ?>
+                            <progress class="badge-card__bar" max="<?= (int) $target ?>" value="<?= (int) $value ?>" aria-hidden="true"></progress>
+                            <span class="text-small"><?= $value . ' sur ' . $target ?></span>
+                        <?php endif; ?>
                     </li>
                 <?php endforeach; ?>
             </ul>
-            <a class="btn btn--primary btn--block" href="wrapped.php">Voir mon Wrapped</a>
+            <a class="profile__wrapped" href="wrapped.php"><strong>Voir mon Wrapped</strong><span>Tes morceaux, tes artistes et tes heures d'écoute, en images</span></a>
         </section>
 
-        <section class="profile__section" aria-labelledby="theme-title">
+        <section class="profile__section profile__section--wide" aria-labelledby="theme-title">
             <h2 id="theme-title" class="subtitle">Thème</h2>
             <form class="themes" method="post" action="profil.php">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="theme">
                 <?php $currentTheme = user_theme($pdo, $userId); ?>
                 <?php foreach (THEMES as $key => $label): ?>
-                    <button class="theme" type="submit" name="theme" value="<?= e($key) ?>" data-theme="<?= e($key) ?>" aria-pressed="<?= $key === $currentTheme ? 'true' : 'false' ?>"><?= e($label) ?></button>
+                    <button class="theme" type="submit" name="theme" value="<?= e($key) ?>" data-theme="<?= e($key) ?>" aria-pressed="<?= $key === $currentTheme ? 'true' : 'false' ?>"><span><?= e($label) ?></span></button>
                 <?php endforeach; ?>
             </form>
         </section>
 
-        <section class="profile__section" aria-labelledby="share-title">
+        <section class="profile__section profile__section--panel" aria-labelledby="share-title">
             <h2 id="share-title" class="subtitle">Partager mes goûts</h2>
             <p class="text-secondary"><?= $shareTaste ? 'Activé' : 'Désactivé' ?> : <?= $shareTaste
                 ? 'tes amis acceptés peuvent voir vos likes en commun et votre compatibilité.'
@@ -279,7 +285,7 @@ require __DIR__ . '/includes/header.php';
             </form>
         </section>
 
-        <section class="profile__section" aria-labelledby="listening-title">
+        <section class="profile__section profile__section--panel" aria-labelledby="listening-title">
             <h2 id="listening-title" class="subtitle">Écoute en ce moment</h2>
             <p class="text-secondary"><?= $shareListening ? 'Activé : tes amis qui l\'ont aussi activé voient le titre que tu écoutes.' : 'Désactivé : personne ne voit ce que tu écoutes.' ?></p>
             <form method="post" action="profil.php">
@@ -291,7 +297,7 @@ require __DIR__ . '/includes/header.php';
         </section>
 
         <!-- Modification du profil (Update) -->
-        <section class="profile__section" aria-labelledby="edit-title">
+        <section class="profile__section profile__section--wide profile__section--panel" aria-labelledby="edit-title">
             <h2 id="edit-title" class="subtitle">Modifier mon profil</h2>
 
             <?php if (isset($errors['form'])): ?>

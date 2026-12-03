@@ -78,7 +78,7 @@ $pageScripts = ['assets/js/amis.js', 'assets/js/forms.js'];
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="friends" aria-labelledby="page-title" data-friends data-state="<?= e($state) ?>">
-    <h1 id="page-title">Amis</h1>
+    <h1 id="page-title" class="eq" data-eq>Amis</h1>
 
     <?php if ($flash !== null): ?>
         <p class="alert alert--<?= $flashOk ? 'success' : 'error' ?>" role="<?= $flashOk ? 'status' : 'alert' ?>">
@@ -95,10 +95,10 @@ require __DIR__ . '/includes/header.php';
         </div>
     <?php else: ?>
         <div class="friends__add">
-            <div class="friend-code">
-                <p class="text-small text-secondary">Ton code ami</p>
+            <div class="friend-code" data-tilt>
+                <p>Ton code ami</p>
                 <p class="friend-code__value" data-friend-code><?= e($code) ?></p>
-                <button class="btn btn--secondary btn--sm" type="button" data-copy hidden>Copier</button>
+                <button class="btn btn--sm" type="button" data-copy hidden>Copier</button>
                 <p class="visually-hidden" role="status" data-copy-status></p>
             </div>
             <form class="form" method="post" action="amis.php" data-loading-text="Envoi…">
@@ -116,7 +116,7 @@ require __DIR__ . '/includes/header.php';
                 <ul class="friends__list">
                     <?php foreach ($received as $row): ?>
                         <li class="friend-row">
-                            <?= avatar_html($row['pseudo'], $row['avatar_url']) ?>
+                            <span class="disc-avatar"><?= avatar_html($row['pseudo'], $row['avatar_url']) ?></span>
                             <p class="friend-row__name"><?= e($row['pseudo']) ?></p>
                             <div class="friend-row__actions">
                                 <?= $button((int) $row['id'], 'accept', 'Accepter', 'btn--primary') ?>
@@ -155,7 +155,7 @@ require __DIR__ . '/includes/header.php';
                         ?>
                         <li>
                             <a class="friend-row friend-row--link<?= $unread > 0 ? ' is-unread' : '' ?>" href="chat.php?id=<?= (int) $row['id'] ?>">
-                                <?= avatar_html($row['pseudo'], $row['avatar_url']) ?>
+                                <span class="disc-avatar<?= $row['listening'] !== null ? ' is-spinning' : '' ?>"><?= avatar_html($row['pseudo'], $row['avatar_url']) ?></span>
                                 <span class="friend-row__text">
                                     <span class="friend-row__name"><?= e($row['pseudo']) ?></span>
                                     <span class="friend-row__preview text-small"><?= e($preview) ?></span>
@@ -188,7 +188,7 @@ require __DIR__ . '/includes/header.php';
                 <ul class="friends__list">
                     <?php foreach ($sent as $row): ?>
                         <li class="friend-row">
-                            <?= avatar_html($row['pseudo'], null) ?>
+                            <span class="disc-avatar"><?= avatar_html($row['pseudo'], null) ?></span>
                             <p class="friend-row__name"><?= e($row['pseudo']) ?></p>
                             <div class="friend-row__actions"><?= $button((int) $row['id'], 'cancel', 'Annuler', 'btn--secondary') ?></div>
                         </li>
@@ -203,7 +203,7 @@ require __DIR__ . '/includes/header.php';
                 <ul class="friends__list">
                     <?php foreach ($blocked as $row): ?>
                         <li class="friend-row">
-                            <?= avatar_html($row['pseudo'], null) ?>
+                            <span class="disc-avatar"><?= avatar_html($row['pseudo'], null) ?></span>
                             <p class="friend-row__name"><?= e($row['pseudo']) ?></p>
                             <div class="friend-row__actions"><?= $button((int) $row['id'], 'unblock', 'Débloquer', 'btn--secondary') ?></div>
                         </li>

@@ -30,6 +30,7 @@
 
     const setPlayIcon = (button, isPlaying) => {
         button.replaceChildren(cloneIcon(isPlaying ? 'pause' : 'play'));
+        button.classList.toggle('is-playing', isPlaying);
         button.setAttribute('aria-label', (isPlaying ? 'Mettre en pause ' : 'Écouter ') + button.dataset.title);
     };
     const stopAudio = () => {
@@ -67,6 +68,7 @@
         stopAudio();
         playing = button;
         setPlayIcon(button, true);
+        window.MusicSwipeLight?.cover(button.dataset.cover); // la pochette éclaire la page
         audio.src = url;
         audio.play().catch((error) => {
             if (error.name !== 'AbortError' && playing === button) {
@@ -159,6 +161,7 @@
         play.type = 'button';
         play.className = 'sound__play';
         play.dataset.title = track.title;
+        play.dataset.cover = track.cover ?? '';
         setPlayIcon(play, false);
         play.addEventListener('click', () => togglePlay(play, track.preview));
         box.append(makeCover(track.cover), info, play);
@@ -292,6 +295,8 @@
             : 'Vous avez échangé vos sons du jour.';
         box.classList.toggle('celebrate--milestone', streak.milestone);
         box.hidden = false;
+        window.MusicSwipeLight?.pulse(window.innerWidth / 2, window.innerHeight / 2, 1.4);
+        window.MusicSwipeFx?.burst(window.innerWidth / 2, window.innerHeight / 2);
         clearTimeout(celebrateTimer);
         celebrateTimer = setTimeout(() => { box.hidden = true; }, 3500);
     };

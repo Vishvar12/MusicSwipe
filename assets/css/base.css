@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MusicSwipe — Base (reset, typographie, accessibilité, mise en page)
+   MusicSwipe — Base (reset, typographie, accessibilité, mise en page, transitions)
    Mobile-first : styles de base pour 0–767 px, puis min-width 768 / 1024.
    ========================================================================== */
 *,
@@ -14,17 +14,39 @@
 
 html {
     -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    /* Même ambiance que la lumière de light.js : visible avant elle, et sans WebGL */
+    background:
+        radial-gradient(70vw 60vh at 12% -8%, color-mix(in oklab, var(--light-1) 46%, transparent), transparent 70%),
+        radial-gradient(60vw 60vh at 92% 8%, color-mix(in oklab, var(--light-3) 62%, transparent), transparent 70%),
+        radial-gradient(80vw 50vh at 60% 108%, color-mix(in oklab, var(--light-2) 20%, transparent), transparent 70%),
+        var(--bg-main);
+    background-attachment: fixed;
+    scrollbar-color: var(--border-subtle) transparent;
+    overflow-x: clip;
+}
+
+html.has-light {
+    background: var(--bg-main);
+}
+
+/* Page ouverte sous le lecteur d'une autre (shell.js) : la lumière de l'autre reste visible */
+html.is-framed {
+    background: transparent;
 }
 
 body {
     min-height: 100vh;
-    background: var(--bg-main);
+    min-height: 100dvh;
     color: var(--text-primary);
     font-family: var(--font-family);
     font-size: var(--fs-md);
     font-weight: var(--fw-regular);
     line-height: var(--lh);
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 img,
@@ -41,38 +63,104 @@ textarea {
     color: inherit;
 }
 
+button {
+    -webkit-tap-highlight-color: transparent;
+}
+
 a {
-    color: var(--primary);
+    color: var(--accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+::selection {
+    background: var(--primary);
+    color: var(--primary-text);
+}
+
+/* La lumière ------------------------------------------------------------------ */
+.light {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 700ms ease;
+}
+
+.light.is-on {
+    opacity: 1;
 }
 
 /* Typographie --------------------------------------------------------------- */
 h1,
 .title {
+    font-family: var(--font-display);
     font-size: var(--fs-2xl);
-    font-weight: var(--fw-bold);
-    line-height: var(--lh-tight);
+    font-stretch: var(--stretch);
+    font-weight: var(--fw-black);
+    line-height: 1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
 }
 
 h2,
 .heading {
+    font-family: var(--font-display);
     font-size: var(--fs-xl);
-    font-weight: var(--fw-semibold);
+    font-stretch: var(--stretch);
+    font-weight: 780;
     line-height: var(--lh-tight);
+    letter-spacing: -0.01em;
 }
 
 h3,
 .subtitle {
-    font-size: var(--fs-lg);
-    font-weight: var(--fw-semibold);
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-stretch: 96%;
+    font-weight: 720;
     line-height: var(--lh-tight);
+    letter-spacing: -0.005em;
 }
 
 .text-secondary {
     color: var(--text-secondary);
 }
 
+[data-light="vivid"] .text-secondary,
+.full .text-secondary { /* lumière vive : texte plein pour rester lisible */
+    color: var(--text-primary);
+}
+
 .text-small {
     font-size: var(--fs-sm);
+}
+
+/* Titre égaliseur (fx.js) : chaque lettre a sa largeur, la ligne garde la sienne */
+.eq {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: var(--fw-black);
+    line-height: 0.92;
+    letter-spacing: 0;
+}
+
+.eq.is-ready {
+    contain: inline-size; /* les lignes ne doivent pas élargir leur conteneur */
+    width: 100%;
+}
+
+.eq__line {
+    display: block;
+    white-space: nowrap;
+}
+
+.eq__letter {
+    display: inline-block;
+    font-variation-settings: 'wdth' var(--w, 100);
 }
 
 /* Accessibilité ------------------------------------------------------------- */
@@ -94,7 +182,7 @@ h3,
     padding: var(--space-2) var(--space-4);
     background: var(--primary);
     color: var(--primary-text);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-full);
     font-weight: var(--fw-semibold);
     transform: translateY(-200%);
 }
@@ -114,37 +202,69 @@ h3,
     border: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-    }
-}
-
 /* Mise en page -------------------------------------------------------------- */
 .page {
+    position: relative;
     width: 100%;
     max-width: var(--container-max);
     margin: 0 auto;
-    padding: var(--space-6) var(--space-5) var(--space-5);
+    padding: var(--space-5) var(--space-4) var(--space-5);
 }
 
-/* Réserve la place de la barre d'onglets fixe sur mobile */
+/* Réserve la place de la barre d'onglets flottante sur mobile */
 .has-nav .page {
-    padding-bottom: calc(var(--tabbar-height) + var(--space-5));
+    padding-bottom: calc(var(--tabbar-height) + var(--space-6));
 }
 
 @media (min-width: 768px) {
     .page {
-        padding: var(--space-7) var(--space-6);
+        padding: var(--space-6) var(--space-6) var(--space-7);
     }
 }
 
 @media (min-width: 1024px) {
     .has-nav .page {
-        padding-bottom: var(--space-7);
+        padding-top: calc(var(--header-height) + var(--space-5));
+        padding-bottom: var(--space-8);
+    }
+}
+
+/* Passage d'une page à l'autre ------------------------------------------------ */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-group(*) {
+    animation-duration: 420ms;
+    animation-timing-function: var(--ease);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 260ms;
+}
+
+::view-transition-old(sleeve),
+::view-transition-new(sleeve) {
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }
