@@ -163,7 +163,7 @@
             buildQueue();
         }
         mini.hidden = false;
-        document.body.classList.add('has-mini');
+        [document, page.ownerDocument].forEach((shown) => shown.body.classList.add('has-mini'));
         $('[data-mini-title]').textContent = button.dataset.title;
         fullTitle();
         window.MusicSwipeLight?.cover(button.dataset.cover); // la pochette éclaire la page
@@ -292,6 +292,30 @@
         stopFade();
         audio.pause();
     };
+    // Arrêter d'écouter : le mini-lecteur disparaît, la lumière de la page revient
+    const stop = () => {
+        const home = page.ownerDocument;
+        const cover = current?.dataset.cover;
+        pause();
+        audio.currentTime = 0;
+        current = null;
+        list = null;
+        queue = [];
+        sleepAt = 0;
+        $('[data-full-sleep]').value = '0';
+        if (full.open) {
+            full.close();
+        }
+        mini.hidden = true;
+        [document, home].forEach((shown) => shown.body.classList.remove('has-mini'));
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.metadata = null;
+            navigator.mediaSession.playbackState = 'none';
+        }
+        render();
+        renderQueue();
+        window.MusicSwipeLight?.rest(home, cover);
+    };
     const sleepReached = () => sleepAt !== 0 && (sleepAt === -1 || Date.now() >= sleepAt);
     const sleepNow = () => {
         sleepAt = 0;
@@ -348,6 +372,7 @@
     $$('[data-mini-toggle]').forEach((button) => button.addEventListener('click', () => current && toggle(current)));
     $$('[data-mini-next]').forEach((button) => button.addEventListener('click', () => move(1)));
     $$('[data-mini-prev]').forEach((button) => button.addEventListener('click', () => move(-1)));
+    $('[data-mini-stop]').addEventListener('click', stop);
     const crossSelect = $('[data-full-cross]');
     crossSelect.value = String(cross);
     crossSelect.closest('label').hidden = !canCross;
@@ -461,13 +486,10 @@
         home.addEventListener('music:removed', (event) => {
             queue = queue.filter((item) => item !== event.detail);
             if (current && sameTrack(event.detail)) {
-                pause();
-                current = null;
-                mini.hidden = true;
-                document.body.classList.remove('has-mini');
-                home.body.classList.remove('has-mini');
+                stop();
+            } else {
+                renderQueue();
             }
-            renderQueue();
         });
         let chosen = null; // titre visé par « Lire ensuite »
         home.addEventListener('music:choose', (event) => {

@@ -82,13 +82,24 @@
         requestAnimationFrame(tick);
     };
 
-    $('[data-story-next]').addEventListener('click', () => show(index + 1));
+    // Quitter l'écran d'accueil est toujours un geste (bouton, toucher, flèche) : c'est lui qui lance la musique
+    let begun = false;
+    const next = () => {
+        if (!begun && audio.paused) {
+            sound = true;
+            source = '';
+            playStory();
+        }
+        begun = true;
+        show(index + 1);
+    };
+    $('[data-story-next]').addEventListener('click', next);
     $('[data-story-prev]').addEventListener('click', () => show(index - 1));
     root.addEventListener('pointerdown', () => { held = true; });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((name) => root.addEventListener(name, () => { held = false; }));
     document.addEventListener('keydown', (event) => {
         if (event.key === 'ArrowRight') {
-            show(index + 1);
+            next();
         } else if (event.key === 'ArrowLeft') {
             show(index - 1);
         } else if (event.key === 'Escape') {
@@ -96,17 +107,17 @@
         }
     });
 
-    // Musique : seulement si on la demande ; elle change avec les écrans, en fondu
+    // Musique : elle change avec les écrans, en fondu ; le bouton haut-parleur la coupe
     const renderSound = () => soundButton.setAttribute('aria-pressed', String(!audio.paused));
     let fade = null;
     function playStory() {
-        const next = stories[index].dataset.src;
-        if (!sound || !next || (next === source && !audio.paused)) {
+        const clip = stories[index].dataset.src;
+        if (!sound || paused || !clip || (clip === source && !audio.paused)) {
             return;
         }
-        source = next;
+        source = clip;
         clearInterval(fade);
-        audio.src = next;
+        audio.src = clip;
         audio.volume = reduced ? 1 : 0.05;
         fade = setInterval(() => {
             audio.volume = Math.min(1, audio.volume + 0.1);
@@ -127,6 +138,9 @@
             audio.pause();
             return;
         }
+        if (paused) { // remettre le son relance aussi les écrans
+            $('[data-story-pause]').click();
+        }
         source = '';
         const own = stories[index].dataset.src;
         stories[index].dataset.src = own ?? lastSource() ?? stories[0].dataset.src;
@@ -135,14 +149,17 @@
             delete stories[index].dataset.src;
         }
     });
-    $('[data-story-begin]').addEventListener('click', () => {
-        sound = true;
-        source = '';
-        playStory();
-        show(1);
-    });
+    $('[data-story-begin]').addEventListener('click', next);
     $('[data-story-pause]').addEventListener('click', (event) => {
         paused = !paused;
+        const own = stories[index].dataset.src;
+        if (paused) {
+            audio.pause();
+        } else if (own && own !== source) {
+            playStory();
+        } else if (sound && source) {
+            audio.play().catch(() => {});
+        }
         event.currentTarget.setAttribute('aria-pressed', String(paused));
         event.currentTarget.setAttribute('aria-label', paused ? 'Reprendre' : 'Mettre en pause');
     });
@@ -320,12 +337,13 @@
     });
     toFile().then((file) => { shareButton.hidden = !(file && navigator.canShare?.({ files: [file] })); }).catch(() => {});
     shareButton.addEventListener('click', async () => {
-        const file = await toFile();
-        navigator.share({ files: [file], title: 'Mon Wrapped MusicSwipe' }).catch((error) => {
+        try {
+            await navigator.share({ files: [await toFile()], title: 'Mon Wrapped MusicSwipe' });
+        } catch (error) {
             if (error.name !== 'AbortError') {
-                showToast('Partage impossible');
+                showToast('Partage impossible. Télécharge plutôt l’image.');
             }
-        });
+        }
     });
     $('[data-story-download]').addEventListener('click', () => {
         canvas.toBlob((blob) => {

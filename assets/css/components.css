@@ -1679,9 +1679,29 @@ input[type="file"].field__input::file-selector-button {
     }
 }
 
+.mini .mini__stop {
+    margin-left: calc(-1 * var(--space-1));
+    color: var(--text-secondary);
+}
+
+.mini .mini__stop:hover {
+    border-color: var(--line);
+    background: var(--tint-strong);
+    color: var(--text-primary);
+}
+
 @media (max-width: 420px) {
+    .mini {
+        gap: 0;
+        padding-right: 4px;
+    }
+
     .mini [data-mini-prev] {
         display: none;
+    }
+
+    .mini .mini__stop {
+        margin-left: 0;
     }
 }
 

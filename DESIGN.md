@@ -40,7 +40,7 @@ Cinq thèmes (rose, océan, forêt, coucher de soleil, nuit noire) : texte princ
 | `normal` (par défaut) | 0,082 | ≥ 7,1:1 | ≥ 4,7:1 | la plupart |
 | `vivid` | 0,14 | ≥ 5,0:1 | remplacé par le texte principal | page publique, genres, swipe, Wrapped, lecteur plein écran |
 
-`light.js` calcule aussi `--primary` et `--accent` depuis la pochette, avec un contraste d'au moins 7:1 sur `--bg-main`. Pochette noir et blanc : les couleurs du thème restent. Sans WebGL : dégradé fixe.
+**Thème Rose :** la pochette choisit la lumière, et `light.js` en tire aussi `--primary` et `--accent` (contraste d'au moins 7:1 sur `--bg-main`). **Autres thèmes :** la pochette ne fait que nuancer la lumière (teinte à ± 8°, clarté, saturation) ; boutons et liens gardent la couleur du thème, et chaque thème a ses propres `--tile-*`. Pochette noir et blanc : les couleurs du thème restent. Sans WebGL : dégradé fixe.
 
 ### Typographie (Google Fonts, variables)
 | Token | Valeur | Usage |
@@ -170,7 +170,7 @@ Ajouter aussi le lien du fichier Figma (en lecture) dans le `README.md`.
 **Défauts connus des maquettes** : sur `05-likes-mobile`, la pagination est partiellement masquée par la barre de navigation (le contenu défile en réalité) ; sur `06-profil-mobile-succes`, le toast recouvre l'avatar (en code, le placer en bas au-dessus de la NavBar).
 
 ### Composants T12 → T14
-`feed` / `hero` / `row` / `tile` (accueil), `genre-tile--0…5`, `banner` + `lines` (artiste, album, genre, recherche), `mini` (mini-lecteur au-dessus de la barre d'onglets), `wall` (mur de pochettes de la page publique), `stories` / `story--0…4` (Wrapped plein écran, sans navigation), `level`, `badge-card`, `compat`. Le mouvement est coupé avec `prefers-reduced-motion`. L'égaliseur du swipe est décoratif : il n'analyse pas le son.
+`feed` / `hero` / `row` / `tile` (accueil), `genre-tile--0…5`, `banner` + `lines` (artiste, album, genre, recherche), `mini` (mini-lecteur au-dessus de la barre d'onglets ; la croix `mini__stop` arrête la musique), `wall` (mur de pochettes de la page publique), `stories` / `story--0…4` (Wrapped plein écran, sans navigation ; les zones précédent / suivant sont sous les boutons, sans contour), `level`, `badge-card`, `compat`. Le mouvement est coupé avec `prefers-reduced-motion`. L'égaliseur du swipe est décoratif : il n'analyse pas le son.
 
 ### Composants T15 → T18
 Photo dans `genre-tile`, lecteur plein écran `full`, fenêtre « Ajouter à une playlist », mosaïque de playlist, carte `Défi du jour`, sélecteur `themes`. Cinq thèmes dans `tokens.css` (rose, océan, forêt, coucher de soleil, nuit noire) : tous les contrastes de texte sont ≥ 4,5:1.

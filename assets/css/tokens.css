@@ -24,11 +24,8 @@
     --light-3: #a3105f;
     --light-4: #ffc9a8;
 
-    /* Couleurs translucides */
-    --overlay: rgba(20, 3, 15, 0.82);
+    /* Couleur translucide */
     --primary-soft: rgba(255, 134, 164, 0.28);
-    --skeleton: rgba(255, 224, 214, 0.14);
-    --veil: rgba(20, 3, 15, 0.62);
 
     /* Tuiles (genres, mix, Wrapped) */
     --tile-0: #9b1d52;
@@ -127,9 +124,15 @@
     --border: #7fb0c9;
     --primary-soft: rgba(102, 224, 242, 0.28);
     --light-1: #008fd6;
-    --light-2: #35e0c4;
+    --light-2: #2cc4ea;
     --light-3: #0b3fb0;
-    --light-4: #b8f3ff;
+    --light-4: #b8ecff;
+    --tile-0: #0b5c94;
+    --tile-1: #2b41a6;
+    --tile-2: #0a6575;
+    --tile-3: #464cac;
+    --tile-4: #0c6a8c;
+    --tile-5: #126457;
 }
 
 [data-theme="foret"] {
@@ -143,9 +146,15 @@
     --border: #8cb58f;
     --primary-soft: rgba(176, 236, 111, 0.28);
     --light-1: #12a150;
-    --light-2: #d8f05a;
+    --light-2: #8fdc4f;
     --light-3: #0a6b57;
-    --light-4: #f4ecad;
+    --light-4: #c8f2a6;
+    --tile-0: #1c6b35;
+    --tile-1: #0d5f53;
+    --tile-2: #57650f;
+    --tile-3: #2f5c1c;
+    --tile-4: #77560f;
+    --tile-5: #2c6650;
 }
 
 [data-theme="coucher"] {
@@ -158,10 +167,16 @@
     --accent: #ffe0b0;
     --border: #c793b0;
     --primary-soft: rgba(255, 179, 96, 0.28);
-    --light-1: #ff5a1f;
-    --light-2: #ffc24b;
+    --light-1: #ff4f2b;
+    --light-2: #ff8f4a;
     --light-3: #b01c86;
-    --light-4: #ffe3b3;
+    --light-4: #ffb49a;
+    --tile-0: #a63a12;
+    --tile-1: #8c1f6e;
+    --tile-2: #8a5208;
+    --tile-3: #6c2b90;
+    --tile-4: #b02548;
+    --tile-5: #95461a;
 }
 
 [data-theme="nuit"] {
@@ -178,6 +193,12 @@
     --light-2: #c2a5ff;
     --light-3: #24206b;
     --light-4: #ded4ff;
+    --tile-0: #46309c;
+    --tile-1: #2c2f7d;
+    --tile-2: #3c3558;
+    --tile-3: #5f2f80;
+    --tile-4: #54476f;
+    --tile-5: #353a66;
 }
 
 /* Dérivés : suivent le thème, et la pochette en cours */
@@ -187,6 +208,9 @@
     --line: color-mix(in oklab, var(--text-primary) 12%, transparent);
     --tint: color-mix(in oklab, var(--text-primary) 8%, transparent);
     --tint-strong: color-mix(in oklab, var(--text-primary) 15%, transparent);
+    --skeleton: color-mix(in oklab, var(--text-primary) 14%, transparent);
+    --overlay: color-mix(in oklab, color-mix(in oklab, var(--bg-main) 72%, var(--shadow)) 82%, transparent);
+    --veil: color-mix(in oklab, color-mix(in oklab, var(--bg-main) 72%, var(--shadow)) 62%, transparent);
     --glass: color-mix(in oklab, var(--bg-main) 62%, transparent);
     --glass-strong: color-mix(in oklab, var(--bg-main) 86%, transparent);
     --glass-blur: blur(22px) saturate(1.5);

@@ -273,3 +273,12 @@
 - **Corrigé au contrôle visuel :** vinyle sur le texte du lecteur, en-tête illisible au défilement, lumière terne sur les pochettes grises, cartes de mix orphelines, ombre de l'éventail sur les titres, texte secondaire sur lumière vive.
 - **Non vérifié :** vrai téléphone, Safari, Firefox, fluidité sur un ordinateur ancien.
 - **Décision :** accepté, fusionné dans `main` le 2026-12-03 ; pas encore poussé.
+
+## 2026-12-03 — Ticket T30 — Retours sur la refonte
+- **Outil :** Claude Code (corrections demandées après relecture de T29) — **Branche :** `fix/redesign-retours`
+- **Cause (Wrapped) :** l'animation d'ouverture des écrans créait un contexte d'empilement ; tous les boutons passaient sous les zones précédent / suivant, donc « C'est parti, avec le son » changeait d'écran sans lancer la musique. Le cadre était le contour de sélection de ces zones. Les tests de T29 cliquaient par script et ne pouvaient pas le voir.
+- **Cause (thèmes) :** la lumière de la pochette remplaçait toutes les couleurs du thème ; si un titre jouait, la page du lecteur gardait l'ancien thème.
+- **Résultat :** croix dans le mini-lecteur ; Wrapped : boutons, quiz, partage et musique réparés, l'intro attend un geste, pause coupe aussi le son ; photo de profil agrandie (158 → 251 px) ; chaque thème garde sa couleur partout (Rose suit toujours la pochette).
+- **Vérification :** vrais clics et vrais touchers (1440 et 390 px, son soumis au geste comme dans Chrome) sur tous les boutons du Wrapped ; croix testée sur la page, dans le cadre et à 360 px ; 5 thèmes ; scénarios de T29 rejoués ; `php -l` OK ; contraste des tuiles ≥ 5,6:1.
+- **Non vérifié :** vrai téléphone, Safari, Firefox ; feuille de partage de l'ordinateur (remplacée par un témoin pendant le test).
+- **Décision :** à relire ; rien n'est fusionné ni poussé.

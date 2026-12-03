@@ -270,6 +270,7 @@ require __DIR__ . '/includes/header.php';
                     <button class="theme" type="submit" name="theme" value="<?= e($key) ?>" data-theme="<?= e($key) ?>" aria-pressed="<?= $key === $currentTheme ? 'true' : 'false' ?>"><span><?= e($label) ?></span></button>
                 <?php endforeach; ?>
             </form>
+            <p class="text-secondary">Rose suit les couleurs de la pochette en cours. Les autres thèmes gardent leur couleur sur toutes les pages.</p>
         </section>
 
         <section class="profile__section profile__section--panel" aria-labelledby="share-title">

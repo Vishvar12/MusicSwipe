@@ -71,7 +71,7 @@ $share = [
         <a class="icon-btn" href="accueil.php" aria-label="Fermer"><?= icon('x', 20) ?></a>
     </div>
 
-    <article class="story story--intro" data-story<?= $src($first) ?><?= $glow($wrapped['covers'][0]) ?>>
+    <article class="story story--intro" data-story data-hold<?= $src($first) ?><?= $glow($wrapped['covers'][0]) ?>>
         <div class="wall wall--story" aria-hidden="true">
             <?php for ($row = 0; $row < 6; $row++): ?>
                 <div class="wall__row">
@@ -221,8 +221,8 @@ $share = [
         </div>
     </article>
 
-    <button class="stories__zone stories__zone--prev" type="button" data-story-prev aria-label="Précédent"></button>
-    <button class="stories__zone stories__zone--next" type="button" data-story-next aria-label="Suivant"></button>
+    <button class="stories__zone stories__zone--prev" type="button" tabindex="-1" data-story-prev aria-label="Précédent"></button>
+    <button class="stories__zone stories__zone--next" type="button" tabindex="-1" data-story-next aria-label="Suivant"></button>
     <div class="confetti" data-confetti aria-hidden="true" hidden><?= str_repeat('<i></i>', 24) ?></div>
     <p class="toast" role="status" data-story-toast hidden></p>
     <audio data-story-audio preload="none"></audio>
