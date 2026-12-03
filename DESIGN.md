@@ -174,3 +174,6 @@ Photo dans `genre-tile`, lecteur plein écran `full`, fenêtre « Ajouter à une
 
 ### Composant T24
 `shell` : cadre plein écran sous le mini-lecteur, utilisé seulement quand un titre est en cours. Dans le lecteur plein écran, la notification s'affiche en haut.
+
+### Composants T25 (page publique)
+`landing-bar`, `demo`, `steps`, `features`, `tags`, `promo`, `team`, `faq`, `cta`, `landing-foot`. Apparition au défilement, coupée avec `prefers-reduced-motion`.

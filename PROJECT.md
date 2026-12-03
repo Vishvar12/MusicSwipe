@@ -285,3 +285,6 @@ En tant qu'utilisateur, je veux échanger un son par jour avec un ami pour faire
 
 ### US-26 — Finitions d'écoute (T24)
 - **Nominal :** la musique continue d'une page à l'autre ; fondu enchaîné réglable (0 à 5 s) ; « Mes likes » utilise le lecteur commun ; mix par genre (`mix.php?type=genre&genre=ID`) ; le Wrapped indique depuis quand l'écoute est comptée.
+
+### US-27 — Page publique (T25)
+- **Nominal :** accroche, démo du swipe sans compte (rien n'est enregistré), étapes, fonctions, Wrapped, équipe, questions, pied de page. Rôles et phrases dans `includes/team.php`, photos dans `assets/img/equipe/`.

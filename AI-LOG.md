@@ -238,3 +238,10 @@
 - **Corrigé pendant les tests :** lecture indiquée « en pause » par Safari après un fondu ; boutons inactifs dans le cadre avant la fin du chargement des images.
 - **Non vérifié :** appareil réel, écran réellement verrouillé (commandes simulées), choix d'une application dans le menu de partage (image vérifiée). Sur iPhone, volume non réglable par un site : enchaînement simple sans superposition.
 - **Décision :** à relire.
+
+## 2026-12-03 — Ticket T25 — Page publique
+- **Outil :** Claude Code — **Branche :** `feature/landing`
+- **Résultat :** `index.php` enrichi (démo, étapes, fonctions, Wrapped, équipe, questions, pied de page), `landing.js`, `includes/team.php`.
+- **Vérification :** 15 contrôles dans Chrome à 320, 390, 768 et 1440 px, sans échec ni erreur de console ; `php -l` OK.
+- **À compléter :** rôles, phrases et photos de l'équipe (non fournis).
+- **Décision :** à relire.
