@@ -19,6 +19,7 @@ $mix = $trending = $friends = $genres = [];
 $because = $progress = $challenge = null;
 $releases = $playlists = $recent = [];
 $resume = $similar = null;
+$myGenres = [];
 try {
     $mix = daily_mix($pdo, $userId);
     $trending = trending_tracks($pdo, $userId);
@@ -29,6 +30,7 @@ try {
     $releases = new_releases($pdo, $userId);
     $playlists = list_playlists($pdo, $userId);
     $recent = recent_listens($pdo, $userId);
+    $myGenres = my_genres($pdo, $userId);
     $resume = resume_track($pdo, $userId);
     $similar = because_track($pdo, $userId);
     $challenge = get_challenge($pdo, $userId);
@@ -84,6 +86,14 @@ require __DIR__ . '/includes/header.php';
                 <?= mix_card('wrapped.php?mois=' . date('Y-m'), 'Mini-Wrapped', 'Ton mois en images', 0) ?>
             </ul>
         </section>
+        <?php if ($myGenres): ?>
+            <section class="row" aria-labelledby="genre-mixes-title">
+                <h2 class="subtitle" id="genre-mixes-title">Mix par genre</h2>
+                <ul class="mix-grid">
+                    <?php $color = 0; foreach ($myGenres as $gid => $name): ?><?= mix_card('mix.php?type=genre&genre=' . (int) $gid, 'Mix ' . $name, 'Nouveau chaque jour', $color++) ?><?php endforeach; ?>
+                </ul>
+            </section>
+        <?php endif; ?>
         <?php if ($resume): ?>
             <section class="row" aria-labelledby="resume-title">
                 <h2 class="subtitle" id="resume-title">Reprendre l'écoute</h2>

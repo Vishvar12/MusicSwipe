@@ -50,6 +50,14 @@
                 <option value="60">1 heure</option>
             </select>
         </label>
+        <label class="full__sleep"><?= icon('music', 20) ?><span>Fondu enchaîné</span>
+            <select class="field__input" data-full-cross>
+                <option value="0">Désactivé</option>
+                <option value="2">2 secondes</option>
+                <option value="3">3 secondes</option>
+                <option value="5">5 secondes</option>
+            </select>
+        </label>
         <section class="full__queue" aria-labelledby="queue-title">
             <h3 class="subtitle" id="queue-title">À suivre</h3>
             <ol data-full-queue></ol>
@@ -73,4 +81,5 @@
     <div class="modal__actions"><button class="btn btn--secondary" type="button" data-add-close>Fermer</button></div>
 </dialog>
 <p class="toast" data-music-toast role="status" hidden></p>
+<audio data-mini-audio preload="none"></audio>
 <audio data-mini-audio preload="none"></audio>

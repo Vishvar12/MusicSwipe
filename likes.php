@@ -37,10 +37,10 @@ $summary = static fn (array $r): string => $r['total'] . ($r['total'] > 1 ? ' r�
 
 $pageTitle = 'Mes likes';
 $activeNav = 'likes';
-$pageScripts = ['assets/js/listen.js', 'assets/js/likes.js'];
+$pageScripts = [...MUSIC_SCRIPTS, 'assets/js/likes.js'];
 require __DIR__ . '/includes/header.php';
 ?>
-<section class="likes" aria-labelledby="page-title" data-likes
+<section class="likes" aria-labelledby="page-title" data-music data-likes
          data-api-note="api/update_note.php" data-api-delete="api/delete_like.php">
     <header class="likes__header">
         <h1 id="page-title" class="heading" tabindex="-1">Mes likes</h1>
@@ -132,7 +132,7 @@ require __DIR__ . '/includes/header.php';
         </ul>
 
         <!-- État : rempli -->
-        <ul class="likes__list" data-likes-list <?= $view === 'list' ? '' : 'hidden' ?>>
+        <ul class="likes__list" data-tracklist data-likes-list <?= $view === 'list' ? '' : 'hidden' ?>>
             <?php foreach ($likes as $like):
                 $id = (int) $like['id'];
                 $note = $like['personal_note'];
@@ -140,7 +140,7 @@ require __DIR__ . '/includes/header.php';
                 ?>
                 <li class="track-row" data-track-row data-track-id="<?= $id ?>"
                     data-title="<?= e($like['title']) ?>" data-artist="<?= e($like['artist']) ?>"
-                    data-preview="<?= e(preview_src($like)) ?>" data-note="<?= e($note ?? '') ?>">
+                    data-note="<?= e($note ?? '') ?>">
                     <div class="track-row__top">
                         <span class="track-row__cover">
                             <?= icon('music', 24) ?>
@@ -151,10 +151,10 @@ require __DIR__ . '/includes/header.php';
                             <p class="text-small text-secondary"><?= e($like['artist']) ?> · ajouté le <?= e($addedAt) ?></p>
                             <span class="badge"><?= e($like['genre']) ?></span>
                         </div>
-                        <button class="track-row__play" type="button" data-play aria-pressed="false"
+                        <button class="track-row__play" type="button" data-play<?= play_attributes(['cover' => $like['cover_url']] + $like) ?>
                                 aria-label="Écouter <?= e($like['title']) ?>">
-                            <span class="track-row__icon-play"><?= icon('play', 18) ?></span>
-                            <span class="track-row__icon-pause"><?= icon('pause', 18) ?></span>
+                            <span class="icon-play"><?= icon('play', 18) ?></span>
+                            <span class="icon-pause"><?= icon('pause', 18) ?></span>
                         </button>
                     </div>
 
@@ -233,15 +233,6 @@ require __DIR__ . '/includes/header.php';
         <span data-toast-text></span>
     </div>
 
-    <div class="mini" data-likes-mini hidden>
-        <img class="mini__cover" data-mini-cover src="" alt="" width="48" height="48">
-        <div class="mini__text"><p class="tile__title" data-mini-title></p><p class="text-small text-secondary tile__title" data-mini-artist></p></div>
-        <button class="icon-btn" type="button" data-mini-prev aria-label="Précédent"><?= icon('chevronLeft', 20) ?></button>
-        <button class="mini__toggle" type="button" data-mini-toggle aria-label="Arrêter"><?= icon('pause', 20) ?></button>
-        <button class="icon-btn" type="button" data-mini-next aria-label="Suivant"><?= icon('chevronRight', 20) ?></button>
-        <span class="mini__bar" aria-hidden="true"><span data-mini-fill></span></span>
-    </div>
-
-    <audio data-audio preload="none"></audio>
+    <?php require __DIR__ . '/includes/miniplayer.php'; ?>
 </section>
 <?php require __DIR__ . '/includes/footer.php'; ?>

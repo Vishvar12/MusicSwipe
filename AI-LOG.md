@@ -230,3 +230,11 @@
 - **Vérification (T20–T23) :** 332 contrôles à plusieurs comptes, aucun échec ; sauvegarde avant chaque migration ; Chrome en émulation mobile (390 px) et 1440 px, sans erreur de console. Corrigés au contrôle visuel : débordement de la page « Réorganiser », onglets sur deux lignes, boutons illisibles sur photo claire.
 - **Non vérifié :** vrai téléphone, commandes de l'écran verrouillé sur appareil, partage natif.
 - **Décision :** à relire ; rien n'est fusionné ni poussé.
+
+## 2026-12-03 — Ticket T24 — Finitions
+- **Outil :** Claude Code — **Branche :** `feature/polish`
+- **Résultat :** boutons de bannière en ligne, notification en haut du lecteur, musique continue entre les pages (`shell.js`), fondu enchaîné, « Mes likes » sur le lecteur commun, mix par genre, date de départ des minutes dans le Wrapped.
+- **Vérification :** 117 contrôles HTTP à 2 comptes, 62 dans Chrome (390 et 1440 px), 31 dans le moteur de Safari avec identité d'iPhone, aucun échec ; `php -l` OK.
+- **Corrigé pendant les tests :** lecture indiquée « en pause » par Safari après un fondu ; boutons inactifs dans le cadre avant la fin du chargement des images.
+- **Non vérifié :** appareil réel, écran réellement verrouillé (commandes simulées), choix d'une application dans le menu de partage (image vérifiée). Sur iPhone, volume non réglable par un site : enchaînement simple sans superposition.
+- **Décision :** à relire.

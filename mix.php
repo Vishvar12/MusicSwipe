@@ -5,24 +5,33 @@ require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/discover.php';
 
-/** Sélections : mix.php?type=semaine|mois|oublies|supers|ecoutes|artistes, ou mix.php?type=similaires&artist=ID */
+/** Sélections : mix.php?type=semaine|mois|oublies|supers|ecoutes|artistes, mix.php?type=similaires&artist=ID ou mix.php?type=genre&genre=ID */
 $userId = require_login();
 $type = is_string($_GET['type'] ?? null) ? $_GET['type'] : '';
 $artistId = positive_int64($_GET['artist'] ?? null);
 $similar = $type === 'similaires' && $artistId > 0;
-$notFound = !$similar && !isset(MIXES[$type]);
+$genreId = $type === 'genre' ? positive_int($_GET['genre'] ?? null) : 0;
+$notFound = !$similar && $genreId === 0 && !isset(MIXES[$type]);
 [$title, $text] = $similar ? ['Titres similaires', 'Dans le même esprit que le morceau choisi.'] : (MIXES[$type] ?? ['Sélection introuvable', '']);
 $loadError = false;
 $tracks = [];
-if ($notFound) {
-    http_response_code(404);
-} else {
+if (!$notFound) {
     try {
-        $tracks = $similar ? similar_tracks($pdo, $userId, $artistId, 40) : mix_tracks($pdo, $userId, $type);
+        if ($genreId > 0) {
+            $stmt = $pdo->prepare('SELECT name FROM genres WHERE id = :id');
+            $stmt->execute(['id' => $genreId]);
+            $name = $stmt->fetchColumn();
+            $notFound = $name === false;
+            [$title, $text] = $notFound ? [$title, ''] : ['Mix ' . $name, 'Tes likes et les titres à découvrir du genre. Nouveau chaque jour.'];
+        }
+        $tracks = $notFound ? [] : ($genreId > 0 ? genre_mix($pdo, $userId, $genreId) : ($similar ? similar_tracks($pdo, $userId, $artistId, 40) : mix_tracks($pdo, $userId, $type)));
     } catch (PDOException $e) {
         error_log('MusicSwipe mix : ' . $e->getMessage());
         $loadError = true;
     }
+}
+if ($notFound) {
+    http_response_code(404);
 }
 
 $pageTitle = $title;
@@ -33,7 +42,7 @@ require __DIR__ . '/includes/header.php';
 <section class="feed" aria-labelledby="page-title" data-music>
     <?php if ($notFound || $loadError): ?>
         <h1 id="page-title" class="visually-hidden"><?= e($title) ?></h1>
-        <?= $loadError ? music_state('Impossible de charger cette sélection', 'Vérifie ta connexion puis réessaie.', 'mix.php?type=' . urlencode($type), 'Réessayer', true)
+        <?= $loadError ? music_state('Impossible de charger cette sélection', 'Vérifie ta connexion puis réessaie.', 'mix.php?' . http_build_query(['type' => $type] + ($genreId > 0 ? ['genre' => $genreId] : [])), 'Réessayer', true)
             : music_state('Sélection introuvable', "Cette page n'existe pas.", 'accueil.php', "Retour à l'accueil", true) ?>
     <?php else: ?>
         <header class="hero">

@@ -53,6 +53,15 @@ function listened_seconds(PDO $pdo, int $userId, string $from, string $to): int
     return (int) $stmt->fetchColumn();
 }
 
+/** Date de la première écoute (jj/mm/aaaa) si elle est après le début de la période, sinon null. */
+function listening_since(PDO $pdo, int $userId, string $from): ?string
+{
+    $stmt = $pdo->prepare('SELECT MIN(listened_at) FROM listens WHERE user_id = :uid');
+    $stmt->execute(['uid' => $userId]);
+    $first = $stmt->fetchColumn();
+    return $first && strtotime((string) $first) >= strtotime($from . ' +1 day') ? date('d/m/Y', strtotime((string) $first)) : null;
+}
+
 function clear_listens(PDO $pdo, int $userId): void
 {
     $stmt = $pdo->prepare('DELETE FROM listens WHERE user_id = :uid');

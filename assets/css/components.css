@@ -963,7 +963,7 @@
     border-radius: var(--radius-md);
 }
 
-.track-row.is-playing {
+.track-row:has(.is-playing) {
     border: 2px solid var(--primary);
     padding: calc(var(--space-3) - 1px);
 }
@@ -1026,13 +1026,9 @@
     cursor: pointer;
 }
 
-.track-row__icon-pause,
-.track-row.is-playing .track-row__icon-play {
+.track-row__play .icon-pause,
+.track-row__play.is-playing .icon-play {
     display: none;
-}
-
-.track-row.is-playing .track-row__icon-pause {
-    display: block;
 }
 
 .track-row__note {
@@ -2389,12 +2385,16 @@ select.field__input {
 }
 
 .banner > div {
-    display: grid;
-    justify-items: start;
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
     min-width: 0;
-    flex: 1 1 200px;
+    flex: 1 1 260px; /* sous la pochette sur mobile, à côté sinon */
     overflow-wrap: anywhere;
+}
+
+.banner > div > :not(.btn, form) {
+    flex-basis: 100%;
 }
 
 .banner .cover {
@@ -3719,4 +3719,27 @@ select.field__input {
 
 .story__photo:not(.story__photo--blur) {
     object-position: 50% 25%;
+}
+
+/* Finitions (T24) ----------------------------------------------------------------- */
+.full .toast { /* en haut : ne recouvre pas les commandes */
+    top: var(--space-4);
+    bottom: auto;
+    max-width: calc(100vw - 2 * var(--space-5));
+    white-space: normal;
+}
+
+/* Écoute continue : les pages s'ouvrent dans ce cadre, sous le mini-lecteur */
+.shell {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--bg-main);
+}
+
+.is-shelled {
+    overflow: hidden;
 }

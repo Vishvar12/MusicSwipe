@@ -66,3 +66,5 @@ Compte A et compte B créés pour l'audit, chacun dans sa propre session. A like
 - **Hors ligne (T19) :** `sw.js` n'enregistre ni l'API ni les extraits. Dans l'application installée seulement, « Mes likes » et les playlists ouverts sont copiés sur l'appareil ; effacés à la déconnexion et à l'arrivée sur la connexion. Si l'application est fermée sans déconnexion, ces copies restent lisibles sur l'appareil.
 
 - **Historique, suivis, recherches, albums (T21–T23) :** privés, filtrés par `user_id`, effaçables (historique, recherches) ; nom, titre et image viennent de Deezer, jamais du formulaire. Testé à 2 comptes. Les secondes d'écoute sont envoyées par le navigateur : bornées (3 à 30 s, 20 par minute), donc un utilisateur ne peut fausser que ses propres chiffres.
+
+- **Cadre (T24) :** `frame-ancestors 'self'` et `X-Frame-Options: SAMEORIGIN` remplacent l'interdiction totale, pour garder la musique entre les pages. Un autre site ne peut toujours pas afficher MusicSwipe.

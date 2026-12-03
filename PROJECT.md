@@ -282,3 +282,6 @@ En tant qu'utilisateur, je veux échanger un son par jour avec un ami pour faire
 
 ### US-25 — Bibliothèque (T23)
 - **Nominal :** albums enregistrés, playlists intelligentes, ordre, description et couverture des playlists.
+
+### US-26 — Finitions d'écoute (T24)
+- **Nominal :** la musique continue d'une page à l'autre ; fondu enchaîné réglable (0 à 5 s) ; « Mes likes » utilise le lecteur commun ; mix par genre (`mix.php?type=genre&genre=ID`) ; le Wrapped indique depuis quand l'écoute est comptée.

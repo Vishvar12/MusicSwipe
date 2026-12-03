@@ -10,7 +10,8 @@ declare(strict_types=1);
  *  - images : nos fichiers + picsum (pochettes de test, redirigées vers fastly.picsum.photos)
  *  - audio : nos fichiers + SoundHelix (extraits de test) et Deezer (*.dzcdn.net : pochettes, photos, extraits)
  *  - fetch : uniquement notre API ; formulaires : uniquement vers notre site
- *  - frame-ancestors 'none' : le site ne peut pas être affiché dans un cadre (anti-clickjacking)
+ *  - frame-ancestors 'self' : aucun autre site ne peut nous afficher dans un cadre (anti-clickjacking) ;
+ *    le nôtre le peut, pour garder la musique d'une page à l'autre (shell.js)
  */
 if (!headers_sent()) {
     header_remove('X-Powered-By'); // ne pas révéler la version de PHP
@@ -23,10 +24,10 @@ if (!headers_sent()) {
         . "media-src 'self' https://www.soundhelix.com https://*.dzcdn.net; "
         . "connect-src 'self'; "
         . "form-action 'self'; "
-        . "frame-ancestors 'none'; "
+        . "frame-ancestors 'self'; "
         . "base-uri 'self'; "
         . "object-src 'none'");
-    header('X-Frame-Options: DENY');                         // équivalent pour les anciens navigateurs
+    header('X-Frame-Options: SAMEORIGIN');                   // équivalent pour les anciens navigateurs
     header('X-Content-Type-Options: nosniff');               // pas de « devinette » du type de fichier
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=()');

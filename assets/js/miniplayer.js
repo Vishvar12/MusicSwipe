@@ -1,14 +1,19 @@
 // Mini-lecteur et lecteur plein écran : un seul extrait à la fois (durée : listen.js), file d'attente, aléatoire. Bouton « Liker ».
 (() => {
     const root = document.querySelector('[data-music]');
-    if (!root) {
-        return;
+    if (!root || window.MusicSwipeFramed) {
+        return; // page ouverte sous le lecteur d'une autre : c'est lui qui joue (shell.js)
     }
     const listen = window.MusicSwipeListen;
     const $ = (selector) => root.querySelector(selector);
     const $$ = (selector) => [...root.querySelectorAll(selector)];
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
-    const audio = $('[data-mini-audio]');
+    const players = $$('[data-mini-audio]'); // deux éléments, pour le fondu enchaîné
+    let audio = players[0];
+    let outgoing = null;  // extrait qui se termine pendant que le suivant démarre
+    let incoming = null;
+    let fading = null;
+    let page = root;      // contenu affiché : celui-ci, ou celui du cadre (shell.js)
     const mini = $('[data-mini]');
     const full = $('[data-full]');
     const toast = $('[data-music-toast]');
@@ -17,7 +22,6 @@
     let queue = [];       // boutons, dans l'ordre d'écoute
     let shuffled = false;
     let repeat = 'off';   // off | all | one
-    let chosen = null;    // titre visé par « Lire ensuite »
     const removed = new Set();
     let sleepAt = 0;      // heure d'arrêt (ms), ou -1 : fin du titre
     let toastTimer = null;
@@ -34,6 +38,15 @@
     const likeOf = (button) => button?.closest('li')?.querySelector('[data-like]');
 
     const icons = { up: '↑', down: '↓', remove: '×' };
+    // Position affichée sur l'écran verrouillé
+    const showPosition = () => {
+        if (!('mediaSession' in navigator)) {
+            return;
+        }
+        navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
+        const duration = Math.min(listen.total(), audio.duration || listen.total());
+        navigator.mediaSession.setPositionState?.({ duration, playbackRate: 1, position: Math.min(audio.currentTime, duration) });
+    };
     const queueButton = (kind, label, action) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -92,10 +105,12 @@
         }));
     };
 
+    const sameTrack = (button) => button === current
+        || (button.ownerDocument !== current?.ownerDocument && button.dataset.src === current?.dataset.src);
     const render = () => {
         const playing = current !== null && !audio.paused;
-        $$('[data-play]').forEach((button) => {
-            const active = button === current && playing;
+        [...new Set([...$$('[data-play]'), ...page.querySelectorAll('[data-play]')])].forEach((button) => {
+            const active = playing && sameTrack(button);
             button.classList.toggle('is-playing', active);
             button.setAttribute('aria-label', (active ? 'Mettre en pause ' : 'Écouter ') + button.dataset.title);
         });
@@ -130,7 +145,7 @@
         queue = shuffled ? [current, ...shuffle(all.filter((item) => item !== current))] : all;
     };
 
-    const start = (button, fromQueue = false) => {
+    const start = (button, fromQueue = false, crossing = false) => {
         current = button;
         const source = button.closest('[data-tracklist]');
         if (!fromQueue && (source !== list || !queue.includes(button))) {
@@ -155,7 +170,20 @@
         }
         tick(0, listen.total());
         renderQueue();
-        audio.src = button.dataset.src;
+        if (crossing) {
+            outgoing = audio;
+            audio = players.find((other) => other !== outgoing);
+            incoming = audio;
+            clearInterval(fading);
+            fading = setInterval(listen.refresh, 50); // volume sans à-coups
+        } else {
+            stopFade();
+        }
+        if (audio.getAttribute('src') !== button.dataset.src || audio.error) {
+            audio.src = button.dataset.src; // sinon déjà préchargé
+        } else {
+            audio.currentTime = 0;
+        }
         const from = Number(button.dataset.start) || 0;
         if (from > 0) {
             delete button.dataset.start; // « Reprendre » : une seule fois
@@ -167,9 +195,18 @@
                 artwork: button.dataset.cover ? [{ src: button.dataset.cover }] : [],
             });
         }
-        preload();
-        audio.play().then(() => { failures = 0; }).catch((error) => {
-            if (error.name === 'AbortError' || current !== button) {
+        if (!crossing) {
+            preload();
+        }
+        const player = audio;
+        player.play().then(() => { failures = 0; }).catch((error) => {
+            if (error.name === 'AbortError' || current !== button || player !== audio) {
+                return;
+            }
+            if (crossing && error.name === 'NotAllowedError') { // second lecteur refusé : enchaînement simple
+                canCross = false;
+                audio = outgoing;
+                start(button, true);
                 return;
             }
             showToast('Extrait indisponible');
@@ -182,12 +219,12 @@
     };
 
     const toggle = (button) => {
-        if (button !== current || audio.error) {
+        if (!current || !sameTrack(button) || audio.error) {
             start(button);
         } else if (audio.paused) {
             audio.play().catch(() => showToast('Extrait indisponible'));
         } else {
-            audio.pause();
+            pause();
         }
     };
 
@@ -200,9 +237,10 @@
             start(target, true);
             return true;
         }
-        const more = document.querySelector('[data-more]');
-        if (step > 0 && root.hasAttribute('data-radio') && more) {
-            document.addEventListener('music:more', () => { syncQueue(); move(1); }, { once: true });
+        const home = list?.ownerDocument; // la radio continue tant que sa page existe
+        const more = home?.defaultView ? home.querySelector('[data-radio] [data-more]') : null;
+        if (step > 0 && more) {
+            home.addEventListener('music:more', () => { syncQueue(); move(1); }, { once: true });
             more.click(); // radio : la suite se charge toute seule
         }
         return false;
@@ -216,58 +254,96 @@
         }
     };
 
-    // Le titre suivant est préparé pour un enchaînement sans blanc (fondu de sortie puis d'entrée)
-    const ahead = new Audio();
-    ahead.preload = 'auto';
-    ahead.muted = true;
-    const preload = () => {
-        const next = queue[queue.indexOf(current) + 1];
-        if (next) {
-            ahead.src = next.dataset.src;
+    // Fondu enchaîné : les deux extraits se superposent quelques secondes, jamais plus (30 s chacun, listen.js)
+    const following = () => queue[queue.indexOf(current) + 1] ?? (repeat === 'all' ? queue[0] : undefined);
+    let cross = Math.min(5, Math.max(0, Number(listen.read('ms-cross', '3')) || 0));
+    players[0].volume = 0.5;
+    const canFade = players[0].volume === 0.5;
+    players[0].volume = listen.volume();
+    let canCross = canFade; // iPhone : volume réservé aux boutons, donc pas de superposition
+    const preload = () => { // le titre suivant est prêt dans l'autre lecteur
+        const idle = players.find((other) => other !== audio);
+        const next = following();
+        if (next && next !== current && idle.getAttribute('src') !== next.dataset.src) {
+            idle.preload = 'auto';
+            idle.src = next.dataset.src;
         }
+    };
+    const stopFade = () => {
+        clearInterval(fading);
+        if (outgoing && outgoing !== audio) {
+            outgoing.pause();
+        }
+        outgoing = null;
+        incoming = null;
+    };
+    const pause = () => {
+        stopFade();
+        audio.pause();
     };
     const sleepReached = () => sleepAt !== 0 && (sleepAt === -1 || Date.now() >= sleepAt);
     const sleepNow = () => {
         sleepAt = 0;
         $('[data-full-sleep]').value = '0';
-        audio.pause();
+        pause();
         render();
         showToast('Minuterie terminée. Bonne nuit !');
     };
 
-    listen.attach(audio, {
-        tick: (position, total) => {
-            tick(position, total);
-            if (sleepAt > 0 && sleepReached()) {
-                sleepNow();
-            }
-        },
-        end: () => {
-            if (sleepReached()) {
-                sleepNow();
-                return;
-            }
-            if (repeat === 'one') {
-                audio.play().catch(() => showToast('Extrait indisponible'));
-                return;
-            }
-            if (!move(1)) {
+    players.forEach((player) => {
+        const clip = listen.attach(player, {
+            fades: () => [player === incoming ? cross : 0.6, player === outgoing ? cross : 1.2],
+            tick: (position, total) => {
+                if (player !== audio) {
+                    return;
+                }
+                tick(position, total);
+                if (sleepAt > 0 && sleepReached()) {
+                    sleepNow();
+                } else if (cross > 0 && canCross && !outgoing && !player.paused && clip.left() <= cross && sleepAt !== -1 && repeat !== 'one') {
+                    const next = following();
+                    if (next && next !== current) {
+                        start(next, true, true);
+                    }
+                }
+            },
+            end: () => {
+                if (player !== audio) { // fin du fondu
+                    stopFade();
+                    preload();
+                    showPosition(); // Safari : la fin de l'ancien extrait ne veut pas dire « pause »
+                    return;
+                }
+                if (sleepReached()) {
+                    sleepNow();
+                    return;
+                }
+                if (repeat === 'one') {
+                    audio.play().catch(() => showToast('Extrait indisponible'));
+                    return;
+                }
+                if (!move(1)) {
+                    render();
+                }
+            },
+        });
+        ['play', 'playing', 'pause'].forEach((name) => player.addEventListener(name, () => {
+            if (player === audio) {
                 render();
+                showPosition();
             }
-        },
+        }));
     });
-    audio.addEventListener('play', render);
-    audio.addEventListener('pause', render);
-    document.addEventListener('music:more', syncQueue);
     $$('[data-mini-toggle]').forEach((button) => button.addEventListener('click', () => current && toggle(current)));
     $$('[data-mini-next]').forEach((button) => button.addEventListener('click', () => move(1)));
     $$('[data-mini-prev]').forEach((button) => button.addEventListener('click', () => move(-1)));
-    $('[data-play-first]')?.addEventListener('click', (event) => {
-        const name = event.currentTarget.dataset.playFirst; // liste précise, sinon la première de la page
-        const first = $(`[data-tracklist]${name ? `[aria-label="${name}"]` : ''} [data-play]`);
-        if (first) {
-            toggle(first);
-        }
+    const crossSelect = $('[data-full-cross]');
+    crossSelect.value = String(cross);
+    crossSelect.closest('label').hidden = !canCross;
+    crossSelect.addEventListener('change', () => {
+        cross = Number(crossSelect.value);
+        listen.write('ms-cross', String(cross));
+        showToast(cross > 0 ? 'Fondu enchaîné réglé' : 'Fondu enchaîné désactivé');
     });
 
     // --- Lecteur plein écran ---------------------------------------------------
@@ -295,18 +371,20 @@
         sleepAt = value === 'end' ? -1 : (Number(value) > 0 ? Date.now() + Number(value) * 60000 : 0);
         showToast(sleepAt === 0 ? 'Minuterie désactivée' : 'Minuterie réglée');
     });
-    document.addEventListener('music:choose', (event) => {
-        chosen = event.detail;
-        $('[data-queue-actions]').hidden = !chosen;
-    });
-    [['[data-queue-next]', true], ['[data-queue-last]', false]].forEach(([selector, next]) => $(selector).addEventListener('click', () => {
-        $('[data-add-dialog]').close();
-        enqueue(chosen, next);
-    }));
     // Écran verrouillé, casque, clavier multimédia
     if ('mediaSession' in navigator) {
-        const actions = { play: () => audio.play().catch(() => {}), pause: () => audio.pause(), previoustrack: () => move(-1), nexttrack: () => move(1) };
-        Object.entries(actions).forEach(([name, action]) => navigator.mediaSession.setActionHandler(name, action));
+        const actions = {
+            play: () => audio.play().catch(() => {}),
+            pause,
+            previoustrack: () => move(-1),
+            nexttrack: () => move(1),
+            seekto: (details) => { audio.currentTime = Math.min(details.seekTime, listen.total() - 1); showPosition(); },
+        };
+        Object.entries(actions).forEach(([name, action]) => {
+            try {
+                navigator.mediaSession.setActionHandler(name, action);
+            } catch { /* commande inconnue de ce navigateur */ }
+        });
     }
     $('[data-full-like]').addEventListener('click', () => {
         const heart = likeOf(current);
@@ -315,6 +393,7 @@
         }
     });
     const volume = $('[data-full-volume]');
+    volume.closest('label').hidden = !canFade; // iPhone : boutons de l'appareil
     volume.value = String(Math.round(listen.volume() * 100));
     volume.addEventListener('input', () => listen.setVolume(Number(volume.value) / 100));
 
@@ -343,21 +422,69 @@
         }
     };
 
-    root.addEventListener('click', (event) => {
-        const play = event.target.closest('[data-play]');
-        const heart = event.target.closest('[data-like]');
-        if (play) {
-            toggle(play);
-        } else if (heart) {
-            like(heart);
-        }
-    });
+    // Une page de musique : celle-ci, puis celles ouvertes dans le cadre
+    const bind = (content) => {
+        const home = content.ownerDocument;
+        content.addEventListener('click', (event) => {
+            const play = event.target.closest('[data-play]');
+            const heart = event.target.closest('[data-like]');
+            const first = event.target.closest('[data-play-first]');
+            if (play) {
+                toggle(play);
+            } else if (heart) {
+                like(heart);
+            } else if (first) {
+                const name = first.dataset.playFirst; // liste précise, sinon la première de la page
+                const track = content.querySelector(`[data-tracklist]${name ? `[aria-label="${name}"]` : ''} [data-play]`);
+                if (track) {
+                    toggle(track);
+                }
+            }
+        });
+        home.addEventListener('music:more', () => { syncQueue(); render(); });
+        home.addEventListener('music:removed', (event) => {
+            queue = queue.filter((item) => item !== event.detail);
+            if (current && sameTrack(event.detail)) {
+                pause();
+                current = null;
+                mini.hidden = true;
+                document.body.classList.remove('has-mini');
+                home.body.classList.remove('has-mini');
+            }
+            renderQueue();
+        });
+        let chosen = null; // titre visé par « Lire ensuite »
+        home.addEventListener('music:choose', (event) => {
+            chosen = event.detail;
+            content.querySelector('[data-queue-actions]').hidden = !chosen;
+        });
+        [['[data-queue-next]', true], ['[data-queue-last]', false]].forEach(([selector, next]) => content.querySelector(selector).addEventListener('click', () => {
+            content.querySelector('[data-add-dialog]').close();
+            enqueue(chosen, next);
+        }));
+        content.querySelectorAll('.cover img').forEach((img) => {
+            const hide = () => { img.hidden = true; };
+            if (img.complete && img.naturalWidth === 0 && img.loading !== 'lazy') {
+                hide();
+            }
+            img.addEventListener('error', hide);
+        });
+    };
+    bind(root);
 
-    root.querySelectorAll('.cover img').forEach((img) => {
-        const hide = () => { img.hidden = true; };
-        if (img.complete && img.naturalWidth === 0 && img.loading !== 'lazy') {
-            hide();
-        }
-        img.addEventListener('error', hide);
-    });
+    window.MusicSwipeHost = {
+        active: () => current !== null,
+        pause,
+        players,
+        keep: [mini, full, $('[data-add-dialog]'), toast, ...players],
+        show: (content) => { // content : racine [data-music] du cadre, ou rien pour revenir à cette page
+            page = content ?? root;
+            if (content) {
+                bind(content);
+            }
+            if (current) {
+                render();
+            }
+        },
+    };
 })();

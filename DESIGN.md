@@ -171,3 +171,6 @@ Photo dans `genre-tile`, lecteur plein écran `full`, fenêtre « Ajouter à une
 
 ### Composants T20 → T23
 `story--photo`, `podium`, `quiz`, `months`, `clock`, `art` (personnalités animées), `confetti`, `soulmates` (Wrapped) ; `full__row` et `full__sleep` (file, minuterie) ; `mix-card`, `chips`, `reorder`. Toutes les animations sont coupées avec `prefers-reduced-motion`.
+
+### Composant T24
+`shell` : cadre plein écran sous le mini-lecteur, utilisé seulement quand un titre est en cours. Dans le lecteur plein écran, la notification s'affiche en haut.

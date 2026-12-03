@@ -42,7 +42,10 @@ require __DIR__ . '/includes/header.php';
     <?php elseif (!$tracks && !$chart): ?>
         <?= music_state('Rien à écouter ici', 'Ce genre ne contient pas encore de morceaux.', 'accueil.php', "Retour à l'accueil") ?>
     <?php else: ?>
-        <button class="btn btn--primary more" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button>
+        <div class="hero__actions">
+            <button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button>
+            <a class="btn btn--secondary" href="mix.php?type=genre&amp;genre=<?= $id ?>">Mix du jour</a>
+        </div>
         <?php if ($chart): ?><h2 class="subtitle">Classement du moment</h2><?= music_lines($chart) ?><?php endif; ?>
         <?php if ($tracks): ?><h2 class="subtitle">Dans le catalogue</h2><?= music_lines($tracks) ?><?php endif; ?>
     <?php endif; ?>
