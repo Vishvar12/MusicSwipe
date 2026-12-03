@@ -53,7 +53,7 @@ $pageScripts = MUSIC_SCRIPTS;
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="feed" aria-labelledby="page-title" data-music>
-    <h1 id="page-title">Recherche</h1>
+    <h1 class="eq feed__title" id="page-title" data-eq>Recherche</h1>
     <?= search_form($q) ?>
     <?php if ($q !== ''): ?>
         <nav class="tabs" aria-label="Type de résultats">

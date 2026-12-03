@@ -54,10 +54,9 @@ require __DIR__ . '/includes/header.php';
         <?= music_state('Titre introuvable', 'Ce titre est indisponible pour le moment.', 'accueil.php', "Retour à l'accueil", true) ?>
     <?php else: ?>
         <header class="banner">
-            <?= cover_html($track['cover']) ?>
+            <?= sleeve_html(cover_html($track['cover']), $track['cover']) ?>
             <div>
-                <p class="text-small hero__label">TITRE</p>
-                <h1 id="page-title"><?= e($track['title']) ?></h1>
+                <h1 class="eq" id="page-title" data-eq><?= e($track['title']) ?></h1>
                 <p class="text-secondary"><?= artist_link($track) ?><?= $track['album_id'] > 0 ? ' · <a href="album.php?id=' . $track['album_id'] . '">' . e($track['album']) . '</a>' : '' ?></p>
                 <button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button>
                 <?php if ($track['artist_id'] > 0): ?><a class="btn btn--secondary" href="radio.php?artist=<?= $track['artist_id'] ?>">Radio</a><?php endif; ?>

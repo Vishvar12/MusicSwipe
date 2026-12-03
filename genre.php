@@ -36,7 +36,7 @@ $pageScripts = MUSIC_SCRIPTS;
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="feed" aria-labelledby="page-title" data-music>
-    <h1 id="page-title"><?= e($title) ?></h1>
+    <h1 class="eq feed__title" id="page-title" data-eq data-light-cover="<?= e((string) ($chart[0]['cover'] ?? $tracks[0]['cover'] ?? '')) ?>"><?= e($title) ?></h1>
     <?php if ($loadError): ?>
         <?= music_state('Impossible de charger ce genre', 'Vérifie ta connexion puis réessaie.', 'genre.php?id=' . $id, 'Réessayer', true) ?>
     <?php elseif (!$tracks && !$chart): ?>

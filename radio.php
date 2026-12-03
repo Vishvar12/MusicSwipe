@@ -30,10 +30,9 @@ require __DIR__ . '/includes/header.php';
         <?= music_state('Radio introuvable', 'Cette radio est indisponible pour le moment.', 'accueil.php', "Retour à l'accueil", true) ?>
     <?php else: ?>
         <header class="banner">
-            <?= cover_html(deezer_image($artist['picture_xl'] ?? '')) ?>
+            <?= sleeve_html(cover_html(deezer_image($artist['picture_xl'] ?? '')), deezer_image($artist['picture_xl'] ?? ''), 'artist') ?>
             <div>
-                <p class="text-small hero__label">RADIO</p>
-                <h1 id="page-title"><?= e($title) ?></h1>
+                <h1 class="eq" id="page-title" data-eq><?= e($title) ?></h1>
                 <p class="text-secondary">Lecture continue : la suite se charge toute seule.</p>
                 <?php if ($tracks): ?><button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Lancer la radio</span></button><?php endif; ?>
             </div>

@@ -31,7 +31,7 @@ $pageScripts = [...MUSIC_SCRIPTS, 'assets/js/forms.js'];
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="feed" aria-labelledby="page-title" data-music>
-    <h1 id="page-title">Écoutés récemment</h1>
+    <h1 class="eq feed__title" id="page-title" data-eq>Écoutés récemment</h1>
     <?= library_tabs('historique') ?>
     <?php if ($flash !== null): ?><p class="alert alert--success" role="status"><?= icon('check', 20) ?><span><?= e($flash) ?></span></p><?php endif; ?>
     <?php if ($loadError): ?>

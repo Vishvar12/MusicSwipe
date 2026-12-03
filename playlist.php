@@ -74,12 +74,11 @@ require __DIR__ . '/includes/header.php';
             : music_state('Playlist introuvable', "Elle n'existe pas ou n'est pas à toi.", 'playlists.php', 'Mes playlists', true) ?>
     <?php else: ?>
         <header class="banner">
-            <?= $cover !== null ? cover_html((string) $cover['cover']) : mosaic_html(array_map(static fn (array $t): string => small_cover((string) $t['cover']), array_slice(array_reverse($tracks), 0, 4))) ?>
+            <?= sleeve_html($cover !== null ? cover_html((string) $cover['cover']) : mosaic_html(array_map(static fn (array $t): string => small_cover((string) $t['cover']), array_slice(array_reverse($tracks), 0, 4))), (string) ($cover['cover'] ?? $tracks[0]['cover'] ?? '')) ?>
             <div>
-                <p class="text-small hero__label">PLAYLIST PRIVÉE</p>
-                <h1 id="page-title"><?= e($playlist['name']) ?></h1>
+                <h1 class="eq" id="page-title" data-eq><?= e($playlist['name']) ?></h1>
                 <?php if ($playlist['description'] !== ''): ?><p><?= e($playlist['description']) ?></p><?php endif; ?>
-                <p class="text-secondary"><?= count($tracks) ?> titre<?= count($tracks) > 1 ? 's' : '' ?></p>
+                <p class="text-secondary">Playlist privée, <?= count($tracks) ?> titre<?= count($tracks) > 1 ? 's' : '' ?></p>
                 <?php if ($tracks): ?><button class="btn btn--primary" type="button" data-play-first><?= icon('play', 18) ?><span>Écouter</span></button>
                     <a class="btn btn--secondary" href="playlist.php?id=<?= $id ?><?= $editing ? '' : '&amp;modifier=1' ?>"><?= $editing ? 'Terminer' : 'Réorganiser' ?></a><?php endif; ?>
             </div>

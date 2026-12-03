@@ -49,7 +49,7 @@ $pageScripts = MUSIC_SCRIPTS;
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="feed" aria-labelledby="page-title" data-music>
-    <h1 id="page-title">Décris ta playlist</h1>
+    <h1 class="eq feed__title" id="page-title" data-eq>Décris ta playlist</h1>
     <?php if ($loadError): ?>
         <?= music_state('Impossible de créer ta playlist', 'Vérifie ta connexion puis réessaie.', 'decris.php', 'Réessayer', true) ?>
     <?php else: ?>

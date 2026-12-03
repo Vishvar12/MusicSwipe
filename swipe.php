@@ -12,6 +12,7 @@ if (user_home($pdo, $userId) === 'onboarding.php') {
 
 $pageTitle = 'Découvrir';
 $activeNav = 'swipe';
+$lightMood = 'vivid';
 $pageScripts = ['assets/js/listen.js', 'assets/js/player.js', 'assets/js/swipe.js'];
 require __DIR__ . '/includes/header.php';
 ?>
@@ -24,9 +25,9 @@ require __DIR__ . '/includes/header.php';
 
     <p class="visually-hidden" aria-live="polite" data-announce></p>
 
-    <div class="swipe__ambient" aria-hidden="true"><img data-ambient src="" alt="" hidden></div>
+    <p class="swipe__back eq" data-swipe-title aria-hidden="true"></p>
 
-    <div class="swipe__stage">
+    <div class="swipe__stage" data-beat>
         <div class="track-peek track-peek--far" data-peek hidden aria-hidden="true"><img src="" alt=""></div>
         <div class="track-peek" data-peek hidden aria-hidden="true"><img src="" alt=""></div>
         <!-- État : chargement -->
@@ -39,16 +40,17 @@ require __DIR__ . '/includes/header.php';
 
         <!-- État : carte prête -->
         <article class="track-card" data-view="ready" data-card hidden aria-labelledby="track-title">
-            <span class="track-card__stamp track-card__stamp--like" aria-hidden="true">J'AIME</span>
-            <span class="track-card__stamp track-card__stamp--dislike" aria-hidden="true">JE PASSE</span>
+            <span class="track-card__stamp track-card__stamp--like" aria-hidden="true">J'aime</span>
+            <span class="track-card__stamp track-card__stamp--dislike" aria-hidden="true">Je passe</span>
 
-            <span class="track-card__stamp track-card__stamp--super" aria-hidden="true">SUPER LIKE</span>
+            <span class="track-card__stamp track-card__stamp--super" aria-hidden="true">Super like</span>
 
             <div class="track-card__cover">
                 <span class="track-card__cover-fallback"><?= icon('music', 96) ?></span>
                 <img data-track-cover src="" alt="" width="1000" height="1000" draggable="false" hidden>
             </div>
 
+            <span class="holo" aria-hidden="true"></span>
             <p class="score" data-track-score></p>
             <div class="track-card__overlay">
             <h2 class="track-card__title" id="track-title" data-track-title></h2>
@@ -58,7 +60,6 @@ require __DIR__ . '/includes/header.php';
             </p>
             <p class="text-small text-secondary track-card__album" data-track-album></p>
             <p class="text-small line__reason" data-track-reason></p>
-            <div class="equalizer" aria-hidden="true"><?= str_repeat('<span></span>', 24) ?></div>
 
             <div class="player" data-player data-state="idle">
                 <button class="player__toggle" type="button" data-player-toggle aria-label="Écouter l'extrait">
@@ -67,6 +68,7 @@ require __DIR__ . '/includes/header.php';
                     <span class="player__icon player__icon--loading"><?= icon('refresh', 20) ?></span>
                 </button>
                 <div class="player__body">
+                    <canvas class="wave" data-wave aria-hidden="true"></canvas>
                     <div class="player__bar" role="progressbar" aria-label="Progression de l'extrait"
                          aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" data-player-bar>
                         <span class="player__fill" data-player-fill></span>
@@ -116,7 +118,7 @@ require __DIR__ . '/includes/header.php';
         <button class="swipe-btn swipe-btn--sm swipe-btn--send" type="button" data-swipe-send aria-label="Liker et envoyer à un ami" disabled><?= icon('send', 20) ?></button>
     </div>
     <p class="swipe__hint text-small text-secondary" data-swipe-controls>
-        ← je passe · → j'aime · ↑ super like · Z annuler · Espace écouter
+        <kbd>←</kbd> je passe <kbd>→</kbd> j'aime <kbd>↑</kbd> super like <kbd>Z</kbd> annuler <kbd>Espace</kbd> écouter
     </p>
 
     <div class="toast" data-toast role="status" hidden>

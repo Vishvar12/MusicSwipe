@@ -49,7 +49,7 @@ require __DIR__ . '/includes/header.php';
 ?>
 <section class="feed" aria-labelledby="page-title" data-music>
     <header class="feed__header">
-        <h1 id="page-title"><?= e(greeting()) ?> <?= e((string) ($_SESSION['pseudo'] ?? '')) ?></h1>
+        <h1 class="eq" id="page-title" data-eq><?= e(greeting()) ?> <?= e((string) ($_SESSION['pseudo'] ?? '')) ?></h1>
         <?= search_form() ?>
     </header>
 
@@ -58,13 +58,10 @@ require __DIR__ . '/includes/header.php';
     <?php else: ?>
         <?php if ($mix): ?>
             <section class="hero" aria-labelledby="mix-title">
-                <div class="hero__covers" aria-hidden="true">
-                    <?php foreach (array_slice($mix, 0, 4) as $track): ?><?= cover_html(small_cover((string) $track['cover'])) ?><?php endforeach; ?>
-                </div>
+                <?= fan_html($mix) ?>
                 <div class="hero__text">
-                    <p class="text-small hero__label">FAIT POUR TOI</p>
-                    <h2 id="mix-title" class="title">Mix du jour</h2>
-                    <p class="text-secondary"><?= count($mix) ?> titres choisis dans tes genres. Nouveau mix demain.</p>
+                    <h2 id="mix-title" class="title hero__title">Mix du jour</h2>
+                    <p><?= count($mix) ?> titres choisis dans tes genres. Nouveau mix demain.</p>
                     <div class="hero__actions">
                         <button class="btn btn--primary" type="button" data-play-first="Mix du jour"><?= icon('play', 18) ?><span>Écouter</span></button>
                         <a class="btn btn--secondary" href="swipe.php">Swiper</a>
@@ -76,8 +73,10 @@ require __DIR__ . '/includes/header.php';
             <?= music_state('Ton mix arrive', 'Choisis des genres pour remplir ton mix du jour.', 'profil.php', 'Choisir mes genres') ?>
         <?php endif; ?>
 
-        <?= level_html($progress) ?>
-        <?php if ($challenge): ?><?= challenge_html($challenge) ?><?php endif; ?>
+        <div class="tickets">
+            <?= level_html($progress) ?>
+            <?php if ($challenge): ?><?= challenge_html($challenge) ?><?php endif; ?>
+        </div>
         <section class="row" aria-labelledby="mixes-title">
             <h2 class="subtitle" id="mixes-title">Fait pour toi</h2>
             <ul class="mix-grid">
