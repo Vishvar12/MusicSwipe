@@ -19,7 +19,13 @@ if (form) {
         }
     };
 
-    inputs.forEach((input) => input.addEventListener('change', updateCounter));
+    inputs.forEach((input) => input.addEventListener('change', () => {
+        updateCounter();
+        if (input.checked) { // une onde de lumière part de la pastille choisie
+            const box = input.getBoundingClientRect();
+            window.MusicSwipeLight?.pulse(box.left + box.width / 2, box.top + box.height / 2, 0.6);
+        }
+    }));
 
     form.addEventListener('submit', (event) => {
         if (countChecked() === 0) {

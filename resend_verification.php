@@ -30,14 +30,15 @@ $pageTitle = 'Confirme ton email';
 $pageScripts = ['assets/js/forms.js'];
 require __DIR__ . '/includes/header.php';
 ?>
+<?php require __DIR__ . '/includes/auth_aside.php'; ?>
 <section class="auth" aria-labelledby="auth-title">
     <a class="logo" href="index.php">
-        <span class="logo__mark"><?= icon('music', 20) ?></span>
+        <span class="logo__mark"><?= icon('logo', 24) ?></span>
         <span class="logo__text">MusicSwipe</span>
     </a>
 
     <div class="auth__intro">
-        <h1 id="auth-title"><?= $status === 'created' ? 'Merci de nous avoir choisis !' : 'Confirme ton email' ?></h1>
+        <h1 class="eq" id="auth-title" data-eq><?= $status === 'created' ? 'Merci de nous avoir choisis !' : 'Confirme ton email' ?></h1>
         <p class="text-secondary">Ouvre l'email de bienvenue et clique sur le bouton pour activer ton compte.</p>
     </div>
 

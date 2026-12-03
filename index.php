@@ -24,20 +24,15 @@ try {
 
 $pageTitle = 'Accueil';
 $activeNav = null;
+$lightMood = 'vivid';
 $pageScripts = ['assets/js/landing.js'];
 $big = static fn (string $url): string => str_replace('/1000x1000-', '/500x500-', $url);
+$small = static fn (string $url): string => str_replace('/1000x1000-', '/250x250-', $url);
+$sleeve = static fn (int $i): string => isset($wall[$i]) ? '<span class="cover"><img src="' . e($small((string) $wall[$i])) . '" alt="" loading="lazy" width="250" height="250"></span>' : '<span class="cover">' . icon('music', 32) . '</span>';
 $steps = [
-    ['Choisis tes genres', 'Pop, rap, électro… On part de ce que tu aimes déjà.'],
-    ['Écoute et swipe', '30 secondes par titre. À droite tu likes, à gauche tu passes.'],
-    ['Retrouve tout', 'Chaque coup de cœur arrive dans « Mes likes », prêt à être réécouté.'],
-];
-$features = [
-    ['cards', 'Le swipe', 'Des titres choisis selon tes goûts, avec un pourcentage de compatibilité.'],
-    ['shuffle', 'Des mix rien que pour toi', 'Mix du jour, mix par genre, découvertes de la semaine et radar des sorties.'],
-    ['music', 'Un vrai lecteur', "File d'attente, fondu enchaîné, minuterie, et la musique continue d'une page à l'autre."],
-    ['list', 'Ta bibliothèque', 'Likes, playlists privées, albums enregistrés et historique, au même endroit.'],
-    ['users', 'Tes amis', 'Compare vos goûts, discute, envoie un titre et garde la flamme allumée.'],
-    ['star', 'Défis et badges', 'Un défi par jour, des niveaux à passer et des badges à gagner.'],
+    ['0:00', 'Choisis tes genres', 'Pop, rap, électro… On part de ce que tu aimes déjà.'],
+    ['0:12', 'Écoute et swipe', '30 secondes par titre. À droite tu likes, à gauche tu passes.'],
+    ['0:30', 'Retrouve tout', 'Chaque coup de cœur arrive dans « Mes likes », prêt à être réécouté.'],
 ];
 $questions = [
     ["C'est gratuit ?", 'Oui. Pas de paiement, pas d\'abonnement.'],
@@ -47,20 +42,9 @@ $questions = [
 ];
 require __DIR__ . '/includes/header.php';
 ?>
-<?php if (count($wall) >= 12): ?>
-    <div class="wall wall--top" aria-hidden="true">
-        <?php foreach (array_chunk($wall, 12) as $row): ?>
-            <div class="wall__row">
-                <?php foreach (array_merge($row, $row) as $cover): ?>
-                    <img src="<?= e(str_replace('/1000x1000-', '/250x250-', $cover)) ?>" alt="" width="160" height="160">
-                <?php endforeach; ?>
-            </div>
-        <?php endforeach; ?>
-    </div>
-<?php endif; ?>
 <header class="landing-bar">
     <a class="logo" href="index.php">
-        <span class="logo__mark"><?= icon('music', 20) ?></span>
+        <span class="logo__mark"><?= icon('logo', 24) ?></span>
         <span class="logo__text">MusicSwipe</span>
     </a>
     <nav class="landing-bar__nav" aria-label="Sections de la page">
@@ -69,137 +53,161 @@ require __DIR__ . '/includes/header.php';
         <a href="#equipe">Qui sommes-nous</a>
         <a href="#questions">Questions</a>
     </nav>
-    <a class="btn btn--primary btn--sm" href="login.php">Se connecter</a>
+    <a class="btn btn--secondary btn--sm" href="login.php">Se connecter</a>
 </header>
-<section class="home" aria-labelledby="home-title">
 
-    <div class="home__intro">
-        <h1 class="home__title" id="home-title">Et si tu découvrais ta prochaine musique préférée en un swipe ?</h1>
-        <p class="text-secondary">
-            Écoute 30 secondes, swipe à droite si tu aimes : tes coups de cœur arrivent
-            automatiquement dans « Mes likes ».
-        </p>
-        <ul class="home__benefits">
-            <li class="home__benefit">
-                <span class="home__benefit-icon"><?= icon('play', 18) ?></span>
-                <span>Des extraits de 30 s, un seul à la fois</span>
-            </li>
-            <li class="home__benefit">
-                <span class="home__benefit-icon"><?= icon('heart', 18) ?></span>
-                <span>J'aime ou je passe, en un geste</span>
-            </li>
-            <li class="home__benefit">
-                <span class="home__benefit-icon"><?= icon('list', 18) ?></span>
-                <span>Ta playlist triée, filtrée et annotée</span>
-            </li>
-        </ul>
-    </div>
-
-    <div class="home__actions">
-        <a class="btn btn--primary btn--block" href="register.php">Commencer à swiper</a>
-        <a class="btn btn--secondary btn--block" href="login.php">J'ai déjà un compte</a>
+<section class="opening" aria-labelledby="home-title">
+    <div class="opening__text">
+        <h1 class="eq opening__title" id="home-title" data-eq>Ta prochaine<br>musique<br>préférée<br>en un swipe</h1>
+        <p class="opening__lead">Écoute 30 secondes, swipe à droite si tu aimes : tes coups de cœur arrivent automatiquement dans « Mes likes ».</p>
+        <div class="opening__actions">
+            <a class="btn btn--primary" href="register.php">Commencer à swiper</a>
+            <a class="btn btn--secondary" href="login.php">J'ai déjà un compte</a>
+        </div>
     </div>
 
     <?php if (count($demo) >= 3): ?>
         <div class="demo" data-demo role="group" aria-label="Essaie le swipe">
-            <div class="demo__deck" data-demo-deck>
+            <div class="demo__deck" data-demo-deck data-tilt>
                 <?php foreach ($demo as $track): ?>
-                    <article class="demo__card" data-demo-card>
+                    <article class="demo__card" data-demo-card data-cover="<?= e($big((string) $track['cover_url'])) ?>">
                         <span class="demo__icon"><?= icon('music', 56) ?></span>
                         <img src="<?= e($big((string) $track['cover_url'])) ?>" alt="" width="500" height="500" draggable="false">
+                        <span class="holo" aria-hidden="true"></span>
                         <div class="demo__text">
-                            <span class="badge"><?= e($track['genre']) ?></span>
                             <strong><?= e($track['title']) ?></strong>
                             <span><?= e($track['artist']) ?></span>
+                            <span class="badge"><?= e($track['genre']) ?></span>
                         </div>
                     </article>
                 <?php endforeach; ?>
                 <div class="demo__end" data-demo-end hidden>
-                    <p class="subtitle">Tu as tout compris !</p>
+                    <p class="heading">Tu as tout compris !</p>
                     <a class="btn btn--primary" href="register.php">Continuer avec le son</a>
                     <button class="btn btn--ghost" type="button" data-demo-again>Recommencer</button>
                 </div>
             </div>
             <div class="demo__actions">
                 <button class="swipe-btn swipe-btn--dislike" type="button" data-demo-choice="pass" aria-label="Passer"><?= icon('x', 28) ?></button>
-                <p class="text-secondary" data-demo-status role="status">À toi de jouer</p>
+                <p data-demo-status role="status">À toi de jouer</p>
                 <button class="swipe-btn swipe-btn--like" type="button" data-demo-choice="like" aria-label="J'aime"><?= icon('heart', 28) ?></button>
             </div>
         </div>
     <?php endif; ?>
 </section>
 
-<section class="land" aria-labelledby="steps-title" data-reveal>
-    <h2 class="land__title" id="steps-title">Trois gestes, et c'est parti</h2>
-    <ol class="steps">
-        <?php foreach ($steps as $i => [$title, $text]): ?>
-            <li class="steps__item"><span class="steps__number" aria-hidden="true"><?= $i + 1 ?></span><h3 class="subtitle"><?= e($title) ?></h3><p class="text-secondary"><?= e($text) ?></p></li>
+<?php if ($genres): ?>
+    <div class="band" role="img" aria-label="<?= e('Quelques genres à découvrir : ' . implode(', ', $genres)) ?>">
+        <?php foreach (array_chunk($genres, (int) ceil(count($genres) / 2)) as $half): ?>
+            <div class="band__row" data-marquee aria-hidden="true">
+                <?php foreach (array_merge($half, $half, $half, $half) as $genre): ?><span><?= e((string) $genre) ?></span><?php endforeach; ?>
+            </div>
         <?php endforeach; ?>
-    </ol>
+    </div>
+<?php endif; ?>
+
+<section class="clip" aria-labelledby="steps-title" data-clip>
+    <div class="clip__inner">
+        <h2 class="land__title" id="steps-title">Trente secondes suffisent</h2>
+        <canvas class="clip__wave" data-clip-wave aria-hidden="true"></canvas>
+        <ol class="clip__steps">
+            <?php foreach ($steps as [$time, $title, $text]): ?>
+                <li class="clip__step" data-clip-step><span class="clip__time"><?= e($time) ?></span><h3 class="heading"><?= e($title) ?></h3><p><?= e($text) ?></p></li>
+            <?php endforeach; ?>
+        </ol>
+    </div>
 </section>
 
-<section class="land" id="fonctions" aria-labelledby="features-title" data-reveal>
+<section class="land" id="fonctions" aria-labelledby="features-title">
     <h2 class="land__title" id="features-title">Ce que tu vas trouver</h2>
-    <ul class="features">
-        <?php foreach ($features as $i => [$name, $title, $text]): ?>
-            <li class="features__item genre-tile--<?= $i ?>"><span class="features__icon"><?= icon($name, 24) ?></span><h3 class="subtitle"><?= e($title) ?></h3><p><?= e($text) ?></p></li>
-        <?php endforeach; ?>
+    <ul class="bento">
+        <li class="bento__item bento__item--swipe" data-glow>
+            <div class="bento__fan" aria-hidden="true"><?= $sleeve(0) ?><?= $sleeve(1) ?><?= $sleeve(2) ?></div>
+            <div><h3 class="heading">Le swipe</h3><p>Des titres choisis selon tes goûts, avec un pourcentage de compatibilité.</p></div>
+        </li>
+        <li class="bento__item bento__item--mix" data-glow>
+            <div class="bento__discs" aria-hidden="true"><span class="disc"></span><span class="disc"></span><span class="disc"></span></div>
+            <div><h3 class="heading">Des mix rien que pour toi</h3><p>Mix du jour, mix par genre, découvertes de la semaine et radar des sorties.</p></div>
+        </li>
+        <li class="bento__item bento__item--player" data-glow>
+            <canvas class="bento__wave" data-clip-wave="loop" aria-hidden="true"></canvas>
+            <div><h3 class="heading">Un vrai lecteur</h3><p>File d'attente, fondu enchaîné, minuterie, et la musique continue d'une page à l'autre.</p></div>
+        </li>
+        <li class="bento__item bento__item--library" data-glow>
+            <div class="bento__shelf" aria-hidden="true"><?php for ($i = 3; $i < 10; $i++): ?><?= $sleeve($i) ?><?php endfor; ?></div>
+            <div><h3 class="heading">Ta bibliothèque</h3><p>Likes, playlists privées, albums enregistrés et historique, au même endroit.</p></div>
+        </li>
+        <li class="bento__item bento__item--friends" data-glow>
+            <div class="bento__match" aria-hidden="true"><span class="bento__bubble">C</span><strong>87 %</strong><span class="bento__bubble">Y</span></div>
+            <div><h3 class="heading">Tes amis</h3><p>Compare vos goûts, discute, envoie un titre et garde la flamme allumée.</p></div>
+        </li>
+        <li class="bento__item bento__item--badges" data-glow>
+            <div class="bento__gold" aria-hidden="true"><span class="gold"></span><span class="gold"></span><span class="gold gold--locked"></span></div>
+            <div><h3 class="heading">Défis et badges</h3><p>Un défi par jour, des niveaux à passer et des badges à gagner.</p></div>
+        </li>
     </ul>
-    <?php if ($genres): ?>
-        <ul class="tags" aria-label="Quelques genres à découvrir">
-            <?php foreach ($genres as $genre): ?><li><?= e((string) $genre) ?></li><?php endforeach; ?>
-        </ul>
-    <?php endif; ?>
 </section>
 
-<section class="land promo" id="wrapped" aria-labelledby="wrapped-title" data-reveal>
-    <div>
-        <p class="text-small hero__label">TON WRAPPED</p>
+<section class="land promo" id="wrapped" aria-labelledby="wrapped-title">
+    <div class="promo__text">
         <h2 class="land__title" id="wrapped-title">Ton année musicale, en images</h2>
         <p>Tes artistes, tes genres, ta personnalité musicale et même un quiz sur tes propres likes. À regarder quand tu veux, chaque mois et chaque année, puis à partager en image.</p>
         <a class="btn btn--primary" href="register.php">Créer le mien</a>
     </div>
-    <div class="promo__cards" aria-hidden="true">
-        <?php foreach (['Top artiste', 'Mon genre n° 1', 'Mon année'] as $i => $label): ?>
-            <div class="promo__card genre-tile--<?= $i ?>"><?php if (isset($demo[$i])): ?><img src="<?= e($big((string) $demo[$i]['cover_url'])) ?>" alt="" loading="lazy" width="200" height="200"><?php endif; ?><strong><?= e($label) ?></strong><span>2026</span></div>
+    <div class="promo__cards" aria-hidden="true" data-glow>
+        <?php foreach (['Top artiste', 'Mon genre n° 1', 'Mon année', 'Mon top 5'] as $i => $label): ?>
+            <div class="promo__card genre-tile--<?= $i ?>" data-tilt><?php if (isset($demo[$i])): ?><img src="<?= e($big((string) $demo[$i]['cover_url'])) ?>" alt="" loading="lazy" width="200" height="200"><?php endif; ?><strong><?= e($label) ?></strong><span><?= date('Y') ?></span></div>
         <?php endforeach; ?>
     </div>
 </section>
 
-<section class="land" id="equipe" aria-labelledby="team-title" data-reveal>
-    <h2 class="land__title" id="team-title">Qui sommes-nous ?</h2>
-    <p class="land__lead">On est quatre, et on en avait assez des catalogues infinis et des playlists qui tournent en rond. Alors on a créé MusicSwipe : un geste simple, 30 secondes, et une vraie découverte. C'est un projet étudiant, fait avec beaucoup de musique dans les oreilles.</p>
+<section class="land" id="equipe" aria-labelledby="team-title">
+    <div class="land__split">
+        <h2 class="land__title" id="team-title">Qui sommes-nous ?</h2>
+        <p class="land__lead">On est quatre, et on en avait assez des catalogues infinis et des playlists qui tournent en rond. Alors on a créé MusicSwipe : un geste simple, 30 secondes, et une vraie découverte. C'est un projet étudiant, fait avec beaucoup de musique dans les oreilles.</p>
+    </div>
     <ul class="team">
         <?php foreach (TEAM as $i => $member): $photo = team_photo($member['file']); ?>
             <li class="team__member">
-                <span class="team__photo genre-tile--<?= $i ?>"><?php if ($photo !== null): ?><img src="<?= e($photo) ?>" alt="Photo de <?= e($member['name']) ?>" loading="lazy" width="320" height="320"><?php else: ?><span aria-hidden="true"><?= e(mb_substr($member['name'], 0, 1)) ?></span><?php endif; ?></span>
-                <h3 class="subtitle"><?= e($member['name']) ?></h3>
+                <span class="team__photo team__photo--<?= $i ?>"><?php if ($photo !== null): ?><img src="<?= e($photo) ?>" alt="Photo de <?= e($member['name']) ?>" loading="lazy" width="320" height="320"><?php else: ?><span aria-hidden="true"><?= e(mb_substr($member['name'], 0, 1)) ?></span><?php endif; ?></span>
+                <h3 class="heading"><?= e($member['name']) ?></h3>
                 <?php if ($member['role'] !== ''): ?><p class="team__role"><?= e($member['role']) ?></p><?php endif; ?>
-                <?php if ($member['text'] !== ''): ?><p class="text-small text-secondary"><?= e($member['text']) ?></p><?php endif; ?>
+                <?php if ($member['text'] !== ''): ?><p class="text-small"><?= e($member['text']) ?></p><?php endif; ?>
             </li>
         <?php endforeach; ?>
     </ul>
 </section>
 
-<section class="land" id="questions" aria-labelledby="faq-title" data-reveal>
+<section class="land land__split" id="questions" aria-labelledby="faq-title">
     <h2 class="land__title" id="faq-title">Tes questions</h2>
     <div class="faq">
         <?php foreach ($questions as [$question, $answer]): ?>
-            <details class="faq__item"><summary><?= e($question) ?></summary><p class="text-secondary"><?= e($answer) ?></p></details>
+            <details class="faq__item"><summary><?= e($question) ?></summary><p><?= e($answer) ?></p></details>
         <?php endforeach; ?>
     </div>
 </section>
 
-<section class="land cta" aria-labelledby="cta-title" data-reveal>
-    <h2 class="land__title" id="cta-title">Ton prochain coup de cœur t'attend</h2>
+<section class="cta" aria-labelledby="cta-title">
+    <?php if (count($wall) >= 12): ?>
+        <div class="wall wall--cta" aria-hidden="true">
+            <?php foreach (array_chunk($wall, 12) as $row): ?>
+                <div class="wall__row" data-marquee>
+                    <?php foreach (array_merge($row, $row) as $cover): ?>
+                        <img src="<?= e($small((string) $cover)) ?>" alt="" loading="lazy" width="160" height="160">
+                    <?php endforeach; ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+    <h2 class="eq cta__title" id="cta-title" data-eq>Ton prochain coup de cœur t'attend</h2>
     <a class="btn btn--primary" href="register.php">Commencer à swiper</a>
 </section>
 
 <footer class="landing-foot">
-    <span class="logo"><span class="logo__mark"><?= icon('music', 20) ?></span><span class="logo__text">MusicSwipe</span></span>
     <nav aria-label="Liens de bas de page">
         <a href="#fonctions">Découvrir</a><a href="#equipe">Qui sommes-nous</a><a href="#questions">Questions</a><a href="register.php">Créer un compte</a><a href="login.php">Se connecter</a>
     </nav>
-    <p class="text-small text-secondary">Titres, images et extraits fournis par Deezer. Projet étudiant sans lien avec Deezer. © <?= date('Y') ?> MusicSwipe</p>
+    <p class="text-small">Titres, images et extraits fournis par Deezer. Projet étudiant sans lien avec Deezer. © <?= date('Y') ?> MusicSwipe</p>
+    <p class="eq landing-foot__name" data-eq>MusicSwipe</p>
 </footer>
 <?php require __DIR__ . '/includes/footer.php'; ?>

@@ -32,17 +32,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $pageTitle = 'Tes genres préférés';
 $activeNav = null;
+$lightMood = 'vivid';
 $pageScripts = ['assets/js/onboarding.js', 'assets/js/forms.js'];
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="onboarding" aria-labelledby="page-title">
     <span class="logo">
-        <span class="logo__mark"><?= icon('music', 20) ?></span>
+        <span class="logo__mark"><?= icon('logo', 24) ?></span>
         <span class="logo__text">MusicSwipe</span>
     </span>
 
     <div class="onboarding__intro">
-        <h1 id="page-title">Qu'est-ce que tu écoutes ?</h1>
+        <h1 class="eq" id="page-title" data-eq>Qu'est-ce que tu écoutes ?</h1>
         <p class="text-secondary">Choisis au moins un genre. Tu pourras les modifier plus tard dans ton profil.</p>
     </div>
 
