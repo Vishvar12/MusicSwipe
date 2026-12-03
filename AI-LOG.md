@@ -272,4 +272,4 @@
 - **Vérification :** `php -l` sur les 39 fichiers PHP modifiés ; toutes les pages à 390 et 1440 px sans débordement ni erreur de console ; swipe (clavier et glissé), note, retrait, recherche, message, son, 5 thèmes ; plan à 2 comptes (suppression et note chez l'autre : 404, sans jeton : 403, déconnecté : connexion / 401) ; `<script>` affiché tel quel, `' OR 1=1 --` sans résultat ; mouvement réduit : 0 animation en boucle ; aucune couleur hors `tokens.css`, aucun style ni script en ligne.
 - **Corrigé au contrôle visuel :** vinyle sur le texte du lecteur, en-tête illisible au défilement, lumière terne sur les pochettes grises, cartes de mix orphelines, ombre de l'éventail sur les titres, texte secondaire sur lumière vive.
 - **Non vérifié :** vrai téléphone, Safari, Firefox, fluidité sur un ordinateur ancien.
-- **Décision :** à relire ; rien n'est fusionné ni poussé.
+- **Décision :** accepté, fusionné dans `main` le 2026-12-03 ; pas encore poussé.
