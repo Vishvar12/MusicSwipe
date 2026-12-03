@@ -281,4 +281,4 @@
 - **Résultat :** croix dans le mini-lecteur ; Wrapped : boutons, quiz, partage et musique réparés, l'intro attend un geste, pause coupe aussi le son ; photo de profil agrandie (158 → 251 px) ; chaque thème garde sa couleur partout (Rose suit toujours la pochette).
 - **Vérification :** vrais clics et vrais touchers (1440 et 390 px, son soumis au geste comme dans Chrome) sur tous les boutons du Wrapped ; croix testée sur la page, dans le cadre et à 360 px ; 5 thèmes ; scénarios de T29 rejoués ; `php -l` OK ; contraste des tuiles ≥ 5,6:1.
 - **Non vérifié :** vrai téléphone, Safari, Firefox ; feuille de partage de l'ordinateur (remplacée par un témoin pendant le test).
-- **Décision :** à relire ; rien n'est fusionné ni poussé.
+- **Décision :** accepté, fusionné dans `main` le 2026-12-03.
