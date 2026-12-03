@@ -43,9 +43,16 @@ require __DIR__ . '/includes/header.php';
 <section class="likes" aria-labelledby="page-title" data-music data-likes
          data-api-note="api/update_note.php" data-api-delete="api/delete_like.php">
     <header class="likes__header">
-        <h1 id="page-title" class="heading" tabindex="-1">Mes likes</h1>
-        <?php if (!$loadError): ?>
-            <span class="badge" data-likes-count <?= $count === 0 ? 'hidden' : '' ?>><?= e($countLabel($count)) ?></span>
+        <div class="likes__intro">
+            <h1 id="page-title" class="eq" data-eq tabindex="-1">Mes likes</h1>
+            <?php if (!$loadError): ?>
+                <p class="likes__count" data-likes-count <?= $count === 0 ? 'hidden' : '' ?>><?= e($countLabel($count)) ?></p>
+            <?php endif; ?>
+        </div>
+        <?php if ($view === 'list'): ?>
+            <div data-hide-when-empty>
+                <?= fan_html(array_map(static fn (array $like): array => ['cover' => $like['cover_url']], $likes), 5) ?>
+            </div>
         <?php endif; ?>
     </header>
 
@@ -122,7 +129,7 @@ require __DIR__ . '/includes/header.php';
         <ul class="likes__list" data-likes-skeleton aria-hidden="true" hidden>
             <?php for ($i = 0; $i < 3; $i++): ?>
                 <li class="track-row track-row--skeleton">
-                    <span class="skeleton skeleton--thumb"></span>
+                    <span class="skeleton"></span>
                     <span class="track-row__skeleton-lines">
                         <span class="skeleton skeleton--line"></span>
                         <span class="skeleton skeleton--line-short"></span>
@@ -141,21 +148,21 @@ require __DIR__ . '/includes/header.php';
                 <li class="track-row" data-track-row data-track-id="<?= $id ?>"
                     data-title="<?= e($like['title']) ?>" data-artist="<?= e($like['artist']) ?>"
                     data-note="<?= e($note ?? '') ?>">
-                    <div class="track-row__top">
-                        <span class="track-row__cover">
+                    <div class="track-row__cover">
+                        <span class="cover">
                             <?= icon('music', 24) ?>
-                            <img src="<?= e($like['cover_url']) ?>" alt="" width="56" height="56" loading="lazy" data-cover>
+                            <img src="<?= e(str_replace('/1000x1000-', '/500x500-', (string) $like['cover_url'])) ?>" alt="" width="250" height="250" loading="lazy" data-cover>
                         </span>
-                        <div class="track-row__info">
-                            <p class="track-row__title"><?= e($like['title']) ?></p>
-                            <p class="text-small text-secondary"><?= e($like['artist']) ?> · ajouté le <?= e($addedAt) ?></p>
-                            <span class="badge"><?= e($like['genre']) ?></span>
-                        </div>
                         <button class="track-row__play" type="button" data-play<?= play_attributes(['cover' => $like['cover_url']] + $like) ?>
                                 aria-label="Écouter <?= e($like['title']) ?>">
                             <span class="icon-play"><?= icon('play', 18) ?></span>
                             <span class="icon-pause"><?= icon('pause', 18) ?></span>
                         </button>
+                    </div>
+                    <div class="track-row__info">
+                        <p class="track-row__title"><?= e($like['title']) ?></p>
+                        <p><?= e($like['artist']) ?></p>
+                        <p class="text-small text-secondary"><?= e($like['genre']) ?>, ajouté le <?= e($addedAt) ?></p>
                     </div>
 
                     <div class="track-row__bottom" data-note-view>
