@@ -94,6 +94,7 @@
         swipeError.hidden = true;
         announcer.textContent = `Nouveau morceau : ${track.title}, de ${track.artist}`;
         $('[data-track-album]').textContent = track.album ?? '';
+        $('[data-track-reason]').textContent = track.reason;
         $('[data-track-score]').textContent = track.score + ' % compatible';
         player.load(track.preview_url);
         player.autoPlay();

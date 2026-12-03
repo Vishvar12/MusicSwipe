@@ -88,6 +88,7 @@ function get_next_tracks(PDO $pdo, int $userId, int $limit = 10, int $only = 0):
         'album_id'    => (int) $row['album_id'],
         'genre'       => $row['genre'],
         'preferred'   => (bool) $row['preferred'],
+        'reason'      => track_reason($taste, $row),
         'score'       => track_score($taste, (int) $row['genre_id'], $row['artist']),
     ], $stmt->fetchAll());
     usort($tracks, static fn (array $a, array $b): int => [$b['preferred'], $b['score']] <=> [$a['preferred'], $a['score']]);

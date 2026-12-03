@@ -107,7 +107,9 @@ CREATE TABLE `tracks` (
   `artist_id` bigint UNSIGNED DEFAULT NULL,
   `album` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `album_id` bigint UNSIGNED DEFAULT NULL,
-  `popularity` int UNSIGNED NOT NULL DEFAULT 0
+  `popularity` int UNSIGNED NOT NULL DEFAULT 0,
+  `release_year` smallint UNSIGNED DEFAULT NULL,
+  KEY `idx_tracks_year` (`release_year`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --

@@ -4061,3 +4061,23 @@ body:has(.landing-bar) {
     position: relative;
     overflow-x: clip;
 }
+
+/* Décrire une playlist, raisons (T26) ------------------------------------------------ */
+.describe {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    align-items: end;
+    gap: var(--space-3);
+}
+
+.describe__text { grid-column: 1 / -1; }
+
+.describe__result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.line__reason { color: var(--accent); }

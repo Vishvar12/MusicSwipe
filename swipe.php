@@ -57,6 +57,7 @@ require __DIR__ . '/includes/header.php';
                 <span class="badge" data-track-genre></span>
             </p>
             <p class="text-small text-secondary track-card__album" data-track-album></p>
+            <p class="text-small line__reason" data-track-reason></p>
             <div class="equalizer" aria-hidden="true"><?= str_repeat('<span></span>', 24) ?></div>
 
             <div class="player" data-player data-state="idle">

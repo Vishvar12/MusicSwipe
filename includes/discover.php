@@ -18,6 +18,8 @@ const MIXES = [
     'artistes' => ['Mix de tes artistes', 'Un titre après l\'autre, tes artistes likés. Nouveau chaque jour.'],
 ];
 const GENRE_MIX_SIZE = 40;
+/** Époques (mix.php?type=epoque&d=1980). */
+const DECADES = [1960 => 'Années 60', 1970 => 'Années 70', 1980 => 'Années 80', 1990 => 'Années 90', 2000 => 'Années 2000', 2010 => 'Années 2010', 2020 => 'Années 2020'];
 /** Sélections calculées à partir de mes likes (bibliothèque). */
 const SMART_MIXES = ['mois', 'oublies', 'supers', 'ecoutes'];
 
@@ -51,6 +53,23 @@ function genre_mix(PDO $pdo, int $userId, int $genreId): array
         ['owner' => $userId, 'gid' => $genreId, 'seed' => date('Y-m-d') . $userId]);
 }
 
+/** Voyage dans une époque, sans mes dislikes. Le même toute la journée. */
+function decade_mix(PDO $pdo, int $userId, int $decade): array
+{
+    return fetch_tracks($pdo, $userId,
+        'SELECT * FROM (SELECT ' . MUSIC_COLUMNS . " FROM tracks t LEFT JOIN swipes s ON s.track_id = t.id AND s.user_id = :owner
+         WHERE t.release_year BETWEEN :from AND :to AND (s.action IS NULL OR s.action = 'like') ORDER BY t.popularity DESC LIMIT 120) best
+         ORDER BY SHA2(CONCAT(best.id, :seed), 256) LIMIT " . GENRE_MIX_SIZE,
+        ['owner' => $userId, 'from' => $decade, 'to' => $decade + 9, 'seed' => date('Y-m-d') . $userId]);
+}
+
+/** Époques assez remplies pour être proposées. */
+function available_decades(PDO $pdo): array
+{
+    $counts = $pdo->query('SELECT FLOOR(release_year / 10) * 10 AS decade, COUNT(*) FROM tracks WHERE release_year >= 1960 GROUP BY decade HAVING COUNT(*) >= 5')->fetchAll(PDO::FETCH_KEY_PAIR);
+    return array_intersect_key(DECADES, $counts);
+}
+
 /** Genres choisis par l'utilisateur : [id => nom]. */
 function my_genres(PDO $pdo, int $userId): array
 {
@@ -78,12 +97,17 @@ function weekly_discoveries(PDO $pdo, int $userId): array
     $stmt->execute(['uid' => $userId]);
     $known = array_flip($stmt->fetchAll(PDO::FETCH_COLUMN));
     $found = [];
+    $names = [];
     foreach ($seeds as $seed) {
+        $stmt = $pdo->prepare('SELECT artist FROM tracks WHERE artist_id = :aid LIMIT 1');
+        $stmt->execute(['aid' => $seed]);
+        $names[$seed] = (string) $stmt->fetchColumn();
         $related = deezer_artists(deezer_cached($pdo, 'artist/' . (int) $seed . '/related', ['limit' => 12], 604800));
         usort($related, static fn (array $a, array $b): int => md5($week . $a['id']) <=> md5($week . $b['id']));
         foreach (array_slice($related, 0, 3) as $artist) {
             foreach (array_slice(deezer_tracks(deezer_cached($pdo, 'artist/' . $artist['id'] . '/top', ['limit' => 5], 604800)), 0, 3) as $track) {
                 if (!isset($known[$track['deezer_id']])) {
+                    $track['reason'] = isset($names[$seed]) ? 'Artiste proche : ' . $names[$seed] : '';
                     $found[$track['deezer_id']] = $track;
                 }
             }

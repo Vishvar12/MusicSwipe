@@ -220,7 +220,7 @@ function track_line(array $track, int $number, ?string $action = null): string
         . cover_html(small_cover((string) $track['cover']))
         . '<span class="icon-play">' . icon('play', 20) . '</span><span class="icon-pause">' . icon('pause', 20) . '</span></button>'
         . '<div class="line__text"><p class="tile__title">' . e($track['title']) . '</p><p class="text-small text-secondary tile__title">'
-        . artist_link($track) . $album . '</p></div>' . ($action ?? add_button($track)) . like_button($track) . '</li>';
+        . artist_link($track) . $album . '</p>' . (!empty($track['reason']) ? '<p class="text-small line__reason tile__title">' . e((string) $track['reason']) . '</p>' : '') . '</div>' . ($action ?? add_button($track)) . like_button($track) . '</li>';
 }
 
 function artist_link(array $track): string
