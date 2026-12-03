@@ -87,6 +87,7 @@ $share = [
         <p class="story__label">En chiffres</p>
         <p class="story__number" data-count="<?= $wrapped['likes'] ?>"><?= $wrapped['likes'] ?></p>
         <p class="story__big">morceau<?= $wrapped['likes'] > 1 ? 'x' : '' ?> liké<?= $plural($wrapped['likes']) ?></p>
+        <?php if ($wrapped['since'] !== null): ?><p class="text-small">Écoute comptée depuis le <?= e($wrapped['since']) ?></p><?php endif; ?>
         <ul class="story__stats">
             <li><strong><?= e(listening_label($wrapped['seconds'])) ?></strong><span>d'écoute</span></li>
             <li><strong><?= $wrapped['swipes'] ?></strong><span>swipe<?= $plural($wrapped['swipes']) ?></span></li>

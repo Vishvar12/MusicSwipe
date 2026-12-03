@@ -1,4 +1,4 @@
-// Playlist « Mes likes » (US-05, US-07, US-08) : écoute, note personnelle, retrait confirmé.
+// Playlist « Mes likes » (US-05, US-07, US-08) : note personnelle, retrait confirmé.
 // Les textes venant de la base sont insérés avec textContent (jamais innerHTML).
 (() => {
     const root = document.querySelector('[data-likes]');
@@ -6,7 +6,6 @@
         return;
     }
 
-    const listen = window.MusicSwipeListen;
     const NOTE_MAX = 255;
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
     const $ = (selector) => root.querySelector(selector);
@@ -15,7 +14,6 @@
     const empty = $('[data-likes-empty]');
     const countBadge = $('[data-likes-count]');
     const toast = $('[data-toast]');
-    const audio = $('[data-audio]');
     const dialog = $('[data-delete-dialog]');
     const heading = root.querySelector('h1');
     let toastTimer = null;
@@ -80,78 +78,6 @@
         }
         img.addEventListener('error', hide);
     });
-
-    // --- Écoute : un seul extrait à la fois, durée : listen.js -----------------
-    let playingRow = null;
-    const mini = $('[data-likes-mini]');
-
-    const setPlaying = (row, playing) => {
-        row.classList.toggle('is-playing', playing);
-        const button = row.querySelector('[data-play]');
-        button.setAttribute('aria-pressed', String(playing));
-        button.setAttribute('aria-label', (playing ? 'Mettre en pause ' : 'Écouter ') + row.dataset.title);
-    };
-
-    const stopAudio = () => {
-        audio.pause();
-        if (playingRow) {
-            setPlaying(playingRow, false);
-            playingRow = null;
-            mini.hidden = true;
-            document.body.classList.remove('has-mini');
-        }
-    };
-
-    listen.attach(audio, {
-        tick: (position, total) => { $('[data-mini-fill]').style.width = Math.min(100, (position / total) * 100) + '%'; },
-        end: () => {
-            const rows = [...list.querySelectorAll('[data-track-row]')];
-            const following = rows[rows.indexOf(playingRow) + 1];
-            stopAudio();
-            if (following) {
-                togglePlay(following); // enchaîne sur le titre suivant
-            }
-        },
-    });
-    audio.addEventListener('error', () => {
-        if (playingRow) {
-            stopAudio();
-            showToast('Extrait indisponible', 'warning');
-        }
-    });
-
-    const togglePlay = (row) => {
-        if (playingRow === row) {
-            stopAudio();
-            return;
-        }
-        stopAudio();
-        playingRow = row;
-        setPlaying(row, true);
-        mini.hidden = false;
-        document.body.classList.add('has-mini');
-        $('[data-mini-title]').textContent = row.dataset.title;
-        $('[data-mini-artist]').textContent = row.dataset.artist;
-        $('[data-mini-cover]').src = row.querySelector('[data-cover]').src;
-        audio.src = row.dataset.preview;
-        audio.play().catch((error) => {
-            if (error.name !== 'AbortError' && playingRow === row) {
-                stopAudio();
-                showToast('Extrait indisponible', 'warning');
-            }
-        });
-    };
-
-    const moveTo = (step) => {
-        const rows = [...list.querySelectorAll('[data-track-row]')];
-        const target = rows[rows.indexOf(playingRow) + step];
-        if (playingRow && target) {
-            togglePlay(target);
-        }
-    };
-    $('[data-mini-next]').addEventListener('click', () => moveTo(1));
-    $('[data-mini-prev]').addEventListener('click', () => moveTo(-1));
-    $('[data-mini-toggle]').addEventListener('click', stopAudio);
 
     // --- Note personnelle (Update) -------------------------------------------
     const renderNote = (row) => {
@@ -258,9 +184,7 @@
         setButtonBusy(confirmButton, 'Suppression…');
         try {
             const data = await api(root.dataset.apiDelete, { track_id: Number(row.dataset.trackId) });
-            if (playingRow === row) {
-                stopAudio();
-            }
+            document.dispatchEvent(new CustomEvent('music:removed', { detail: row.querySelector('[data-play]') }));
             const nextFocus = (row.nextElementSibling || row.previousElementSibling)?.querySelector('[data-play]');
             row.remove();
             pendingRow = null;
@@ -292,7 +216,6 @@
 
     // État chargement pendant que le serveur prépare la nouvelle page
     const showLoading = () => {
-        stopAudio();
         if (list && skeleton) {
             list.hidden = true;
             skeleton.hidden = false;
@@ -321,14 +244,16 @@
     });
 
     // Retour arrière depuis le cache du navigateur : on réaffiche la liste et les champs
-    window.addEventListener('pageshow', (event) => {
-        if (event.persisted) {
+    const restore = (event) => {
+        if (event.persisted || event.type === 'music:back') {
             root.removeAttribute('aria-busy');
             skeleton && (skeleton.hidden = true);
             list && (list.hidden = list.querySelectorAll('[data-track-row]').length === 0);
             filtersForm?.querySelectorAll('[disabled]').forEach((field) => { field.disabled = false; });
         }
-    });
+    };
+    window.addEventListener('pageshow', restore);
+    document.addEventListener('music:back', restore); // retour depuis le cadre (shell.js)
 
     // --- Délégation des clics sur les lignes ---------------------------------
     list?.addEventListener('click', (event) => {
@@ -336,9 +261,7 @@
         if (!row) {
             return;
         }
-        if (event.target.closest('[data-play]')) {
-            togglePlay(row);
-        } else if (event.target.closest('[data-edit]')) {
+        if (event.target.closest('[data-edit]')) {
             openEditor(row);
         } else if (event.target.closest('[data-cancel]')) {
             closeEditor(row);

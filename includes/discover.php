@@ -17,6 +17,7 @@ const MIXES = [
     'ecoutes'  => ['Les plus écoutés', 'Tes titres préférés, au temps d\'écoute.'],
     'artistes' => ['Mix de tes artistes', 'Un titre après l\'autre, tes artistes likés. Nouveau chaque jour.'],
 ];
+const GENRE_MIX_SIZE = 40;
 /** Sélections calculées à partir de mes likes (bibliothèque). */
 const SMART_MIXES = ['mois', 'oublies', 'supers', 'ecoutes'];
 
@@ -38,6 +39,24 @@ function mix_tracks(PDO $pdo, int $userId, string $type): array
                       JOIN tracks t2 ON t2.id = pt.track_id WHERE p.user_id = :owner) ORDER BY SHA2(CONCAT(t.id, :seed), 256) LIMIT 40', ['seed' => date('Y-m-d') . $userId]],
     };
     return fetch_tracks($pdo, $userId, 'SELECT ' . MUSIC_COLUMNS . $sql, $params + ['owner' => $userId]);
+}
+
+/** Mix d'un genre : mes likes et des titres populaires, sans mes dislikes. Le même toute la journée. */
+function genre_mix(PDO $pdo, int $userId, int $genreId): array
+{
+    return fetch_tracks($pdo, $userId,
+        'SELECT * FROM (SELECT ' . MUSIC_COLUMNS . " FROM tracks t LEFT JOIN swipes s ON s.track_id = t.id AND s.user_id = :owner
+         WHERE t.genre_id = :gid AND (s.action IS NULL OR s.action = 'like') ORDER BY (s.action IS NOT NULL) DESC, t.popularity DESC LIMIT 120) best
+         ORDER BY SHA2(CONCAT(best.id, :seed), 256) LIMIT " . GENRE_MIX_SIZE,
+        ['owner' => $userId, 'gid' => $genreId, 'seed' => date('Y-m-d') . $userId]);
+}
+
+/** Genres choisis par l'utilisateur : [id => nom]. */
+function my_genres(PDO $pdo, int $userId): array
+{
+    $stmt = $pdo->prepare('SELECT g.id, g.name FROM user_genres ug JOIN genres g ON g.id = ug.genre_id WHERE ug.user_id = :uid ORDER BY g.name');
+    $stmt->execute(['uid' => $userId]);
+    return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
 }
 
 /** 30 titres d'artistes proches de mes likes, les mêmes toute la semaine (appels Deezer gardés 7 jours). */

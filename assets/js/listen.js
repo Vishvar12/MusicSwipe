@@ -1,6 +1,11 @@
 // Règles d'écoute communes : extrait de 30 s avec fondu. Volume mémorisé. Note les écoutes dans l'historique privé.
 (() => {
     const CLIP = 30;
+    try { // page ouverte dans le cadre d'une page qui joue déjà (shell.js)
+        window.MusicSwipeFramed = window.parent !== window && Boolean(window.parent.MusicSwipeHost);
+    } catch {
+        window.MusicSwipeFramed = false;
+    }
     const FADE_IN = 0.6;
     const FADE_OUT = 1.2;
     const read = (key, fallback) => {
@@ -53,14 +58,15 @@
         return flush;
     };
 
-    const attach = (audio, { tick = () => {}, end = () => {} }) => {
+    const attach = (audio, { tick = () => {}, end = () => {}, fades = () => [FADE_IN, FADE_OUT] }) => {
         let finishing = false;
         const flush = watch(audio);
         const clip = () => Math.min(CLIP, Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : CLIP);
         const setVolume = () => {
             const left = clip() - audio.currentTime;
-            const fade = audio.paused ? 1 : Math.min(1, Math.max(0.05, left / FADE_OUT), Math.max(0.05, audio.currentTime / FADE_IN));
-            audio.volume = volume * fade;
+            const [fadeIn, fadeOut] = fades();
+            const fade = audio.paused ? 1 : Math.min(1, Math.max(0.05, left / fadeOut), Math.max(0.05, audio.currentTime / fadeIn));
+            audio.volume = volume * Math.sin(fade * Math.PI / 2); // volume perçu constant
         };
         const position = () => Math.min(audio.currentTime || 0, clip());
         const finish = () => {
@@ -84,7 +90,7 @@
             tick(position(), CLIP);
         });
         listeners.push(setVolume);
-        return { position };
+        return { position, left: () => clip() - audio.currentTime };
     };
     const notify = () => listeners.forEach((listener) => listener());
 
@@ -92,6 +98,9 @@
         attach,
         total: () => CLIP,
         volume: () => volume,
+        refresh: notify,
+        read,
+        write,
         setVolume: (value) => {
             volume = Math.min(1, Math.max(0, value));
             write('ms-volume', String(volume));

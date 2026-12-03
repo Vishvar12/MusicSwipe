@@ -147,6 +147,7 @@ function get_wrapped(PDO $pdo, int $userId, int $year, ?int $month = null): ?arr
     return [
         'year' => $year, 'month' => $month, 'swipes' => $totals['swipes'], 'days' => $totals['days'], 'likes' => count($tracks),
         'seconds' => listened_seconds($pdo, $userId, $from, $to),
+        'since' => listening_since($pdo, $userId, $from),
         'genres' => array_slice($genres, 0, 5, true), 'genre_total' => count($genres), 'genre_pictures' => wrapped_genre_pictures($pdo, array_keys(array_slice($genres, 0, 3, true))),
         'artists' => $artists, 'tracks' => array_slice($tracks, 0, 5), 'quiz' => $quiz, 'months' => $months,
         'covers' => array_values(array_unique(array_map(static fn (array $t): string => small_cover((string) $t['cover']), array_slice($tracks, 0, 30)))),
