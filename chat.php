@@ -34,8 +34,8 @@ require __DIR__ . '/includes/header.php';
 <section class="chat" aria-labelledby="page-title" data-chat data-friendship="<?= $friendshipId ?>" data-today="<?= e(date('Y-m-d')) ?>">
     <header class="chat__header">
         <a class="icon-btn" href="amis.php" aria-label="Retour aux amis"><?= icon('chevronLeft', 24) ?></a>
-        <?= avatar_html($friendship['pseudo'], $friendship['avatar_url']) ?>
-        <h1 id="page-title" class="subtitle chat__name"><?= e($friendship['pseudo']) ?></h1>
+        <span class="disc-avatar" data-beat><?= avatar_html($friendship['pseudo'], $friendship['avatar_url']) ?></span>
+        <h1 id="page-title" class="chat__name"><?= e($friendship['pseudo']) ?></h1>
         <a class="btn btn--secondary btn--sm" href="duo.php?id=<?= $friendshipId ?>">Mix à deux</a>
         <span class="flame flame--big" data-flame hidden><span data-flame-icon aria-hidden="true">🔥</span> <span data-flame-count></span><span class="visually-hidden"> jours de flamme</span></span>
         <button class="icon-btn" type="button" data-options aria-label="Options"><?= icon('more', 24) ?></button>
