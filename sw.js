@@ -1,10 +1,10 @@
 // Mode hors ligne : fichiers du site et pochettes gardés en mémoire, page de secours sinon.
 // Les pages privées ne sont jamais enregistrées ici (voir assets/js/offline.js) ; les extraits et l'API passent toujours par le réseau.
-const SHELL = 'ms-shell-v1';
+const SHELL = 'ms-shell-v2';
 const COVERS = 'ms-covers-v1';
 const PRIVATE = 'ms-private';
 const MAX_COVERS = 150;
-const PRECACHE = ['offline.html', 'assets/css/tokens.css', 'assets/css/base.css', 'assets/css/components.css', 'assets/img/icon-192.png'];
+const PRECACHE = ['offline.html', 'assets/css/tokens.css', 'assets/css/base.css', 'assets/css/components.css', 'assets/css/pages.css', 'assets/img/icon-192.png'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(caches.open(SHELL)

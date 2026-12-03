@@ -54,6 +54,13 @@
         index = target;
         elapsed = 0;
         stories.forEach((story, i) => { story.hidden = i !== index; });
+        const { cover: glow } = stories[index].dataset; // chaque écran a sa lumière
+        if (glow) {
+            window.MusicSwipeLight?.cover(glow);
+        } else {
+            window.MusicSwipeLight?.theme();
+        }
+        window.MusicSwipeLight?.pulse();
         bars.forEach((bar, i) => { bar.style.width = i < index || (reduced && i === index) ? '100%' : '0'; });
         const number = stories[index].querySelector('[data-count]');
         if (number && !reduced) {
@@ -153,6 +160,7 @@
         $('[data-quiz-result]').textContent = won ? 'Bien joué !' : 'Raté… Regarde la suite !';
         if (won && !reduced) {
             confetti.hidden = false;
+            window.MusicSwipeFx?.burst(window.innerWidth / 2, window.innerHeight / 2);
             setTimeout(() => { confetti.hidden = true; }, 3000);
         }
         setTimeout(() => {
@@ -172,6 +180,7 @@
     // Images à partager : photos et pochettes Deezer, couleurs de la charte
     const canvas = $('[data-story-canvas]');
     const data = JSON.parse(canvas.dataset.share);
+    data.tracks.forEach((track) => { track.title = track.title.replace(/\s*[([].*$/, '') || track.title; }); // titre court sur l'image
     const ctx = canvas.getContext('2d');
     const { width, height } = canvas;
     const style = getComputedStyle(document.documentElement);
@@ -193,7 +202,8 @@
         let fit = size;
         let shown = String(value);
         do {
-            ctx.font = `${weight} ${fit}px Inter, system-ui, sans-serif`;
+            ctx.font = weight >= 700 ? `850 ${fit}px Anybody, 'Arial Black', sans-serif` : `${weight} ${fit}px 'Instrument Sans', system-ui, sans-serif`;
+            ctx.fontStretch = weight >= 700 ? 'condensed' : 'normal';
             fit -= 2;
         } while (ctx.measureText(shown).width > max && fit > size * 0.6);
         while (ctx.measureText(shown).width > max && shown.length > 2) {
@@ -220,12 +230,15 @@
         ctx.restore();
     };
     const background = (from, to) => {
-        const gradient = ctx.createLinearGradient(0, 0, width, height);
-        gradient.addColorStop(0, color(from));
-        gradient.addColorStop(0.55, color('--bg-main'));
-        gradient.addColorStop(1, color(to));
-        ctx.fillStyle = gradient;
+        ctx.fillStyle = color('--bg-main');
         ctx.fillRect(0, 0, width, height);
+        [[0.1, 0.05, from], [1, 0.4, '--tile-4'], [0.1, 0.8, to]].forEach(([x, y, name]) => { // trois taches de lumière
+            const spot = ctx.createRadialGradient(x * width, y * height, 0, x * width, y * height, width * 0.95);
+            spot.addColorStop(0, color(name));
+            spot.addColorStop(1, 'transparent');
+            ctx.fillStyle = spot;
+            ctx.fillRect(0, 0, width, height);
+        });
     };
     const signature = (y) => {
         text('MusicSwipe', 80, y, 52, '--accent', { max: 500 });
@@ -289,7 +302,7 @@
     const draw = async () => {
         const asked = card;
         const paint = await cards[asked]();
-        await document.fonts?.ready;
+        await Promise.all(['850 40px Anybody', "600 40px 'Instrument Sans'"].map((font) => document.fonts?.load(font))).catch(() => {});
         if (asked === card) {
             paint();
         }

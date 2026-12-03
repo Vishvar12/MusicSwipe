@@ -25,7 +25,7 @@ function render_email(string $preheader, string $title, array $paragraphs, strin
     $primary = design_token('primary');
     $onPrimary = design_token('primary-text');
     $accent = design_token('accent');
-    $font = "font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;";
+    $font = "font-family:'Instrument Sans','Segoe UI',Helvetica,Arial,sans-serif;";
     $link = e($url);
 
     $content = '';
@@ -48,7 +48,7 @@ function render_email(string $preheader, string $title, array $paragraphs, strin
         . '<body style="margin:0;padding:0;background:' . $bg . ';">'
         . '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">' . e($preheader) . '</div>'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="' . $bg . '"><tr><td align="center" style="padding:32px 12px;">'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="' . $surface . '" style="max-width:560px;border-radius:16px;overflow:hidden;">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="' . $surface . '" style="max-width:560px;border-radius:28px;overflow:hidden;">'
         // Bandeau
         . '<tr><td align="center" bgcolor="' . $primary . '" style="padding:32px;background:' . $primary . ';background-image:linear-gradient(135deg,' . $primary . ',' . $accent . ');">'
         . '<div style="' . $font . 'font-size:40px;line-height:1;color:' . $onPrimary . ';">&#9835;</div>'
@@ -56,7 +56,7 @@ function render_email(string $preheader, string $title, array $paragraphs, strin
         . '<div style="' . $font . 'padding-top:4px;font-size:14px;color:' . $onPrimary . ';">Swipe, découvre, crée ta playlist.</div></td></tr>'
         // Contenu
         . '<tr><td style="padding:32px 32px 8px;"><h1 style="margin:0 0 16px;' . $font . 'font-size:24px;line-height:1.25;color:' . $accent . ';">' . e($title) . '</h1>' . $content . '</td></tr>'
-        . '<tr><td align="center" style="padding:8px 32px 24px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="' . $primary . '" style="border-radius:8px;">'
+        . '<tr><td align="center" style="padding:8px 32px 24px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="' . $primary . '" style="border-radius:26px;">'
         . '<a href="' . $link . '" style="display:inline-block;padding:16px 32px;' . $font . 'font-size:16px;font-weight:700;color:' . $onPrimary . ';text-decoration:none;">' . e($button) . '</a></td></tr></table>'
         . '<p style="margin:16px 0 0;' . $font . 'font-size:14px;color:' . $muted . ';">' . e($validity) . '</p></td></tr>'
         . $list
