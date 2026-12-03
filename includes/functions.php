@@ -129,6 +129,7 @@ function icon(string $name, int $size = 24): string
         'x'      => '<path d="M18 6 6 18M6 6l12 12"/>',
         'play'   => '<path d="M6 3l14 9-14 9V3z"/>',
         'pause'  => '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',
+        'logo'   => '<path d="M6 9v6"/><path d="M12 5v14"/><path d="M18 8v8"/>',
         'music'  => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
         'user'   => '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
         'cards'  => '<rect x="6" y="3" width="12" height="18" rx="2"/>',

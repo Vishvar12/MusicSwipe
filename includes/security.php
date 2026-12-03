@@ -6,10 +6,10 @@ declare(strict_types=1);
  *
  * Content-Security-Policy : le navigateur ne charge que les sources prévues.
  *  - scripts : uniquement nos fichiers (aucun script inline, aucun script externe)
- *  - styles / polices : nos fichiers + Google Fonts (Inter)
+ *  - styles / polices : nos fichiers + Google Fonts (Anybody, Instrument Sans)
  *  - images : nos fichiers + picsum (pochettes de test, redirigées vers fastly.picsum.photos)
  *  - audio : nos fichiers + SoundHelix (extraits de test) et Deezer (*.dzcdn.net : pochettes, photos, extraits)
- *  - fetch : uniquement notre API ; formulaires : uniquement vers notre site
+ *  - fetch : notre API, et les extraits Deezer (sound.js lit leur forme d'onde) ; formulaires : uniquement vers notre site
  *  - frame-ancestors 'self' : aucun autre site ne peut nous afficher dans un cadre (anti-clickjacking) ;
  *    le nôtre le peut, pour garder la musique d'une page à l'autre (shell.js)
  */
@@ -22,7 +22,7 @@ if (!headers_sent()) {
         . "font-src 'self' https://fonts.gstatic.com; "
         . "img-src 'self' data: https://picsum.photos https://fastly.picsum.photos https://*.dzcdn.net; "
         . "media-src 'self' https://www.soundhelix.com https://*.dzcdn.net; "
-        . "connect-src 'self'; "
+        . "connect-src 'self' https://*.dzcdn.net; "
         . "form-action 'self'; "
         . "frame-ancestors 'self'; "
         . "base-uri 'self'; "

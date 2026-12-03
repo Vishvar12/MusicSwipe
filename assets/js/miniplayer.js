@@ -145,6 +145,16 @@
         queue = shuffled ? [current, ...shuffle(all.filter((item) => item !== current))] : all;
     };
 
+    // Le grand titre remplit sa ligne : il n'est mis en forme que lecteur ouvert (il lui faut une largeur)
+    const fullTitle = () => {
+        const element = $('[data-full-title]');
+        if (full.open && window.MusicSwipeFx) {
+            window.MusicSwipeFx.title(element, current?.dataset.title ?? '');
+        } else if (!window.MusicSwipeFx) {
+            element.textContent = current?.dataset.title ?? '';
+        }
+    };
+
     const start = (button, fromQueue = false, crossing = false) => {
         current = button;
         const source = button.closest('[data-tracklist]');
@@ -154,11 +164,12 @@
         }
         mini.hidden = false;
         document.body.classList.add('has-mini');
-        $$('[data-mini-title], [data-full-title]').forEach((element) => { element.textContent = button.dataset.title; });
+        $('[data-mini-title]').textContent = button.dataset.title;
+        fullTitle();
+        window.MusicSwipeLight?.cover(button.dataset.cover); // la pochette éclaire la page
         $$('[data-mini-artist], [data-full-artist]').forEach((element) => { element.textContent = button.dataset.artist; });
         $('[data-mini-cover]').src = button.dataset.cover;
-        $('[data-full-cover]').src = button.dataset.cover;
-        $('[data-full-ambient]').src = button.dataset.cover;
+        $$('[data-full-cover]').forEach((image) => { image.src = button.dataset.cover; });
         const key = likeOf(button)?.dataset ?? {};
         const add = $('[data-full-add]').dataset;
         delete add.track;
@@ -347,7 +358,12 @@
     });
 
     // --- Lecteur plein écran ---------------------------------------------------
-    $('[data-full-open]').addEventListener('click', () => full.showModal());
+    $('[data-full-open]').addEventListener('click', () => {
+        full.showModal();
+        fullTitle();
+        window.MusicSwipeLight?.mood('vivid');
+    });
+    full.addEventListener('close', () => window.MusicSwipeLight?.mood((page.ownerDocument ?? document).documentElement.dataset.light));
     $('[data-full-close]').addEventListener('click', () => full.close());
     $('[data-full-shuffle]').addEventListener('click', (event) => {
         shuffled = !shuffled;

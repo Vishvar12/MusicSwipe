@@ -1,48 +1,71 @@
 /* ==========================================================================
    MusicSwipe — Design tokens (source unique : DESIGN.md §2)
    Seul fichier du projet autorisé à contenir des valeurs de couleur brutes.
+   Les valeurs de ce premier bloc sont aussi lues par les emails et le manifeste :
+   elles restent écrites en hexadécimal simple.
    ========================================================================== */
 :root {
-    /* Couleurs */
-    --bg-main: #161522;
-    --bg-surface: #413f5b;
-    --text-primary: #f0dcc5;
-    --text-secondary: #c2c3dc;
-    --primary: #e9a4b7;
-    --primary-text: #161522;
-    --accent: #fbd5da;
-    --border: #a3a1bf;
-    --danger: #fca5a5;
-    --success: #86efac;
-    --warning: #fcd34d;
+    /* Couleurs : la chambre rouge */
+    --bg-main: #22061a;
+    --bg-surface: #47163a;
+    --text-primary: #fff0e6;
+    --text-secondary: #e9c3cd;
+    --primary: #ff86a4;
+    --primary-text: #22061a;
+    --accent: #ffd5bf;
+    --border: #bf8aa0;
+    --danger: #ff9f96;
+    --success: #8df0b6;
+    --warning: #ffd873;
+
+    /* Lumière du fond (light.js) : la pochette en cours remplace ces quatre couleurs */
+    --light-1: #ff2d70;
+    --light-2: #ff8a45;
+    --light-3: #a3105f;
+    --light-4: #ffc9a8;
 
     /* Couleurs translucides */
-    --overlay: rgba(22, 21, 34, 0.8);
-    --primary-soft: rgba(233, 164, 183, 0.3);
-    --skeleton: rgba(194, 195, 220, 0.18);
-    --border-subtle: rgba(163, 161, 191, 0.4);
-    --veil: rgba(22, 21, 34, 0.75);
+    --overlay: rgba(20, 3, 15, 0.82);
+    --primary-soft: rgba(255, 134, 164, 0.28);
+    --skeleton: rgba(255, 224, 214, 0.14);
+    --veil: rgba(20, 3, 15, 0.62);
 
-    /* Tuiles de genre (accueil) */
-    --tile-0: #7a3f58;
-    --tile-1: #4b4a8f;
-    --tile-2: #2a5a65;
-    --tile-3: #6d417e;
-    --tile-4: #7a4f2d;
-    --tile-5: #3f6b4d;
+    /* Tuiles (genres, mix, Wrapped) */
+    --tile-0: #9b1d52;
+    --tile-1: #5a2fa0;
+    --tile-2: #0f6275;
+    --tile-3: #8a2f8f;
+    --tile-4: #a5411c;
+    --tile-5: #1f6b4a;
 
-    /* Typographie */
-    --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    /* Objets : vinyle, or, reflets */
+    --vinyl: #100d12;
+    --vinyl-line: #2b262e;
+    --gold-1: #8a5a12;
+    --gold-2: #f6cf6a;
+    --gold-3: #fff3c2;
+    --shine: #ffffff;
+    --shadow: #000000;
+
+    /* Typographie : les titres s'étirent de 50 % à 150 % */
+    --font-display: 'Anybody', 'Arial Black', system-ui, sans-serif;
+    --font-family: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --fs-xs: 12px;
     --fs-sm: 14px;
     --fs-md: 16px;
     --fs-lg: 20px;
-    --fs-xl: 24px;
-    --fs-2xl: 32px;
+    --fs-xl: 26px;
+    --fs-2xl: clamp(32px, 4.4vw, 56px);
+    --fs-3xl: clamp(44px, 8vw, 112px);
     --fw-regular: 400;
     --fw-semibold: 600;
     --fw-bold: 700;
+    --fw-black: 850;
     --lh: 1.5;
-    --lh-tight: 1.25;
+    --lh-tight: 1.15;
+    --stretch: 92%;
+    --stretch-tight: 68%;
+    --stretch-wide: 132%;
 
     /* Espacements */
     --space-1: 4px;
@@ -52,85 +75,125 @@
     --space-5: 24px;
     --space-6: 32px;
     --space-7: 48px;
+    --space-8: 80px;
+    --space-9: clamp(96px, 14vw, 200px);
 
-    /* Rayons */
-    --radius-sm: 8px;
-    --radius-md: 16px;
+    /* Rayons : petits pour les pochettes, francs pour les panneaux */
+    --radius-xs: 4px;
+    --radius-sm: 10px;
+    --radius-md: 20px;
+    --radius-lg: 32px;
     --radius-full: 9999px;
-
-    /* Ombres */
-    --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
-    --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.5);
 
     /* Focus et mouvement */
     --focus-ring: 2px solid var(--accent);
-    --focus-offset: 2px;
-    --transition: 200ms ease;
+    --focus-offset: 3px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --spring: linear(0, 0.36 10%, 0.82 22%, 1.06 32%, 1.12 40%, 1.06 52%, 0.99 64%, 0.985 74%, 1);
+    --transition: 240ms var(--ease);
 
     /* Mise en page */
-    --container-max: 1100px;
-    --tabbar-height: 72px;
-    --header-height: 72px;
+    --container-max: 1280px;
+    --tabbar-height: 84px;
+    --header-height: 88px;
     --touch-target: 44px;
 }
 
 /* Thèmes au choix (profil). Rose = valeurs ci-dessus. */
 [data-theme="rose"] {
-    --bg-main: #161522;
-    --bg-surface: #413f5b;
-    --text-primary: #f0dcc5;
-    --text-secondary: #c2c3dc;
-    --primary: #e9a4b7;
-    --primary-text: #161522;
-    --accent: #fbd5da;
-    --border: #a3a1bf;
-    --primary-soft: rgba(233, 164, 183, 0.3);
+    --bg-main: #22061a;
+    --bg-surface: #47163a;
+    --text-primary: #fff0e6;
+    --text-secondary: #e9c3cd;
+    --primary: #ff86a4;
+    --primary-text: #22061a;
+    --accent: #ffd5bf;
+    --border: #bf8aa0;
+    --primary-soft: rgba(255, 134, 164, 0.28);
+    --light-1: #ff2d70;
+    --light-2: #ff8a45;
+    --light-3: #a3105f;
+    --light-4: #ffc9a8;
 }
 
 [data-theme="ocean"] {
-    --bg-main: #0c1a26;
-    --bg-surface: #1f3d52;
-    --text-primary: #e6f3fa;
-    --text-secondary: #b6d0de;
-    --primary: #6fd3e8;
-    --primary-text: #0c1a26;
-    --accent: #bdeaf5;
-    --border: #8db3c7;
-    --primary-soft: rgba(111, 211, 232, 0.3);
+    --bg-main: #021a30;
+    --bg-surface: #0c3c5c;
+    --text-primary: #eaf8ff;
+    --text-secondary: #b3d6e8;
+    --primary: #66e0f2;
+    --primary-text: #021a30;
+    --accent: #c8f5ff;
+    --border: #7fb0c9;
+    --primary-soft: rgba(102, 224, 242, 0.28);
+    --light-1: #008fd6;
+    --light-2: #35e0c4;
+    --light-3: #0b3fb0;
+    --light-4: #b8f3ff;
 }
 
 [data-theme="foret"] {
-    --bg-main: #101c16;
-    --bg-surface: #294535;
-    --text-primary: #eef3e2;
-    --text-secondary: #bfd3c4;
-    --primary: #9bd98c;
-    --primary-text: #101c16;
-    --accent: #d3f0c6;
-    --border: #8fb59c;
-    --primary-soft: rgba(155, 217, 140, 0.3);
+    --bg-main: #06200f;
+    --bg-surface: #17472a;
+    --text-primary: #f4f8e4;
+    --text-secondary: #c3dbb9;
+    --primary: #b0ec6f;
+    --primary-text: #06200f;
+    --accent: #e6f8c2;
+    --border: #8cb58f;
+    --primary-soft: rgba(176, 236, 111, 0.28);
+    --light-1: #12a150;
+    --light-2: #d8f05a;
+    --light-3: #0a6b57;
+    --light-4: #f4ecad;
 }
 
 [data-theme="coucher"] {
-    --bg-main: #24131f;
-    --bg-surface: #57304a;
-    --text-primary: #fdeadb;
-    --text-secondary: #e3c4cf;
-    --primary: #ffab6b;
-    --primary-text: #24131f;
-    --accent: #ffd9b3;
-    --border: #c99bb0;
-    --primary-soft: rgba(255, 171, 107, 0.3);
+    --bg-main: #24082f;
+    --bg-surface: #4e1b55;
+    --text-primary: #fff1df;
+    --text-secondary: #ecc9cf;
+    --primary: #ffb360;
+    --primary-text: #24082f;
+    --accent: #ffe0b0;
+    --border: #c793b0;
+    --primary-soft: rgba(255, 179, 96, 0.28);
+    --light-1: #ff5a1f;
+    --light-2: #ffc24b;
+    --light-3: #b01c86;
+    --light-4: #ffe3b3;
 }
 
 [data-theme="nuit"] {
     --bg-main: #000000;
-    --bg-surface: #242424;
-    --text-primary: #f5f5f5;
-    --text-secondary: #c4c4c4;
-    --primary: #c9a7ff;
+    --bg-surface: #26232e;
+    --text-primary: #f7f5fb;
+    --text-secondary: #c8c4d2;
+    --primary: #cdb4ff;
     --primary-text: #000000;
-    --accent: #e6d8ff;
-    --border: #8f8f8f;
-    --primary-soft: rgba(201, 167, 255, 0.3);
+    --accent: #e9deff;
+    --border: #918b9e;
+    --primary-soft: rgba(205, 180, 255, 0.28);
+    --light-1: #5a37d8;
+    --light-2: #c2a5ff;
+    --light-3: #24206b;
+    --light-4: #ded4ff;
+}
+
+/* Dérivés : suivent le thème, et la pochette en cours */
+:root,
+[data-theme] {
+    --border-subtle: color-mix(in oklab, var(--text-primary) 18%, transparent);
+    --line: color-mix(in oklab, var(--text-primary) 12%, transparent);
+    --tint: color-mix(in oklab, var(--text-primary) 8%, transparent);
+    --tint-strong: color-mix(in oklab, var(--text-primary) 15%, transparent);
+    --glass: color-mix(in oklab, var(--bg-main) 62%, transparent);
+    --glass-strong: color-mix(in oklab, var(--bg-main) 86%, transparent);
+    --glass-blur: blur(22px) saturate(1.5);
+    --panel: color-mix(in oklab, var(--bg-surface) 88%, transparent);
+    --shadow-card: 0 18px 40px -12px color-mix(in srgb, var(--shadow) 65%, transparent);
+    --shadow-modal: 0 40px 100px -20px color-mix(in srgb, var(--shadow) 80%, transparent);
+    --glow: 0 10px 50px -8px color-mix(in oklab, var(--primary) 60%, transparent);
+    --sheen: linear-gradient(140deg, color-mix(in srgb, var(--shine) 26%, transparent), transparent 42%);
+    --grooves: repeating-radial-gradient(circle, var(--vinyl) 0 1.5px, var(--vinyl-line) 1.5px 2.5px);
 }
