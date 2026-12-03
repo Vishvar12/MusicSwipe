@@ -10,6 +10,7 @@
         <span class="icon-play"><?= icon('play', 20) ?></span><span class="icon-pause"><?= icon('pause', 20) ?></span>
     </button>
     <button class="icon-btn" type="button" data-mini-next aria-label="Suivant"><?= icon('chevronRight', 20) ?></button>
+    <button class="icon-btn mini__stop" type="button" data-mini-stop aria-label="Arrêter la musique et fermer le lecteur"><?= icon('x', 18) ?></button>
     <span class="mini__bar" aria-hidden="true"><span data-mini-fill></span></span>
 </div>
 <dialog class="full" data-full aria-labelledby="full-title">

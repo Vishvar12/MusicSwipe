@@ -57,7 +57,7 @@
         document.title = page.title;
         frame.title = page.title;
         document.documentElement.dataset.theme = page.documentElement.dataset.theme ?? '';
-        page.body.classList.add('has-mini');
+        page.body.classList.toggle('has-mini', host.active());
         page.addEventListener('click', (event) => {
             const link = event.target.closest('a[href]');
             if (link && !event.defaultPrevented && !stays(new URL(link.href)) && !link.target) {

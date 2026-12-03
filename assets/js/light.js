@@ -1,6 +1,7 @@
 // La lumière : un fond liquide (WebGL) aux couleurs du thème, puis de la pochette en cours. Il suit le vrai son (sound.js).
 // La luminosité est plafonnée dans le shader : le texte garde un contraste AA quelle que soit la pochette.
-// Expose window.MusicSwipeLight = { cover(url), peek(url), theme(), pulse(x, y), lean(x), mood(name) }.
+// Thème Rose : la pochette choisit les couleurs. Autres thèmes : elle ne fait que nuancer celles du thème.
+// Expose window.MusicSwipeLight = { cover(url), peek(url), theme(), rest(page, url), pulse(x, y), lean(x), mood(name) }.
 (() => {
     const html = document.documentElement;
     if (html.classList.contains('is-framed') && window.parent.MusicSwipeLight) {
@@ -89,12 +90,20 @@
             const vivid = gray ? Math.min(0.5, strength) : Math.min(1, Math.max(0.5, s * 1.5 + 0.16));
             return [gray ? strongest.hsl[0] : h, vivid, [0.5, 0.58, 0.36, 0.76][i] * 0.65 + l * 0.35];
         });
+        if (locked()) { // la pochette nuance le thème (clair, foncé, franc, doux) sans quitter ses teintes
+            return Object.assign(lit.map(([h, s, l], i) => {
+                const [own, vivid, light] = toHsl(themed[i]);
+                const turn = ((h - own + 1.5) % 1) - 0.5;
+                return toRgb([(own + Math.max(-0.022, Math.min(0.022, turn * 0.12)) + 1) % 1, vivid * 0.8 + s * vivid * 0.2, light * 0.7 + l * 0.3]);
+            }), { plain: true });
+        }
         const own = Math.min(1, Math.max(0.15, (strength - 0.1) / 0.2)); // pochette noir et blanc : la couleur du thème reste
         return Object.assign(lit.map((color, i) => toRgb(color).map((v, c) => v * own + themed[i][c] * (1 - own))), { plain: own < 0.6 });
     };
 
-    const background = token('--bg-main');
-    const themed = NAMES.map(token); // avant que paint() ne les remplace
+    const locked = () => !['', 'rose'].includes(html.dataset.theme ?? '');
+    let background = token('--bg-main');
+    let themed = NAMES.map(token); // avant que paint() ne les remplace
     let target = themed;
     let shown = target.map((c) => [...c]);
     let last = null;
@@ -199,6 +208,30 @@
     const theme = () => {
         asked = '';
         apply(null);
+    };
+    // Lumière propre à une page : sa bannière, sinon le thème. Avec url : seulement si cette pochette éclaire encore.
+    const rest = (page, url) => {
+        if (url && url !== asked) {
+            return;
+        }
+        const banner = page.querySelector('[data-light-cover]');
+        const own = banner && (banner.dataset.lightCover || banner.querySelector('img')?.src);
+        if (own) {
+            cover(own);
+        } else {
+            theme();
+        }
+    };
+    // Thème changé pendant que la musique joue : tout est relu, puis la pochette en cours est reprise
+    const retheme = (name) => {
+        const url = asked;
+        html.dataset.theme = name;
+        ['--primary', '--accent', ...NAMES].forEach((property) => html.style.removeProperty(property));
+        background = token('--bg-main');
+        themed = NAMES.map(token);
+        cache.clear();
+        theme();
+        cover(url);
     };
     window.addEventListener('pagehide', () => write('ms-light', shown.map((c) => c.map((v) => Math.round(v * 1000) / 1000))));
 
@@ -364,9 +397,16 @@ void main(){
         cover,
         peek,
         theme,
+        rest,
         adopt: (root) => { // page du cadre : mêmes couleurs, et sa propre intensité
             adopted.push(root);
+            if (root.dataset.theme !== html.dataset.theme) {
+                retheme(root.dataset.theme);
+            }
             paint(root);
+            if (window.MusicSwipeHost && !window.MusicSwipeHost.active()) {
+                rest(root); // plus de musique : la page s'éclaire elle-même
+            }
             moodTarget = MOODS[root.dataset.light] ?? MOODS.normal;
         },
         colors: () => shown.map((c) => [...c]),
@@ -398,9 +438,8 @@ void main(){
         } catch (error) {
             console.warn('Lumière indisponible', error);
         }
-        const banner = document.querySelector('[data-light-cover]');
-        if (banner) {
-            cover(banner.dataset.lightCover || banner.querySelector('img')?.src);
+        if (document.querySelector('[data-light-cover]')) {
+            rest(document);
         }
     };
     if (document.body) {
