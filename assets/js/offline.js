@@ -9,9 +9,7 @@
     const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     const name = location.pathname.split('/').pop();
     const signedOut = !document.body.classList.contains('has-nav');
-
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-
+    navigator.serviceWorker.register('sw.js').catch(() => { });
     const keep = async () => {
         const response = await fetch(location.href, { credentials: 'same-origin' });
         if (!response.ok || response.redirected) {
@@ -22,17 +20,16 @@
         const keys = await cache.keys();
         await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_PAGES)).map((key) => cache.delete(key)));
     };
-
     if (['login.php', 'register.php', 'reset_password.php'].includes(name) && signedOut && navigator.onLine) {
-        caches.delete(PRIVATE).catch(() => {});
-    } else if (installed && navigator.onLine && ['likes.php', 'playlists.php', 'playlist.php', 'bibliotheque.php'].includes(name) && !signedOut) {
-        keep().catch(() => {});
+        caches.delete(PRIVATE).catch(() => { });
+    }
+    else if (installed && navigator.onLine && ['likes.php', 'playlists.php', 'playlist.php', 'bibliotheque.php'].includes(name) && !signedOut) {
+        keep().catch(() => { });
     }
     // Déconnexion : effacement immédiat, sans attendre la page suivante
     document.querySelectorAll('form[action="logout.php"]').forEach((form) => {
-        form.addEventListener('submit', () => { caches.delete(PRIVATE).catch(() => {}); });
+        form.addEventListener('submit', () => { caches.delete(PRIVATE).catch(() => { }); });
     });
-
     const notice = document.createElement('p');
     notice.className = 'toast';
     notice.setAttribute('role', 'status');

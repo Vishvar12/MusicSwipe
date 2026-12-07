@@ -11,14 +11,12 @@
     const submit = form.querySelector('button[type="submit"]');
     const error = form.querySelector('[data-avatar-error]');
     submit.hidden = true;
-
     const fail = () => {
         error.querySelector('span').textContent = 'Choisis une image JPG, PNG ou WebP.';
         error.hidden = false;
         submit.hidden = true;
         input.value = '';
     };
-
     input.addEventListener('change', async () => {
         const file = input.files[0];
         error.hidden = true;
@@ -36,7 +34,6 @@
             context.fillStyle = 'white';
             context.fillRect(0, 0, SIZE, SIZE);
             context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, SIZE, SIZE);
-
             let img = avatar.querySelector('img');
             if (!img) {
                 img = document.createElement('img');
@@ -44,7 +41,6 @@
                 avatar.append(img);
             }
             img.src = canvas.toDataURL('image/jpeg', 0.9);
-
             const blob = await new Promise((resolve) => { canvas.toBlob(resolve, 'image/jpeg', 0.9); });
             if (blob) {
                 const transfer = new DataTransfer();
@@ -52,7 +48,8 @@
                 input.files = transfer.files;
             }
             submit.hidden = false;
-        } catch {
+        }
+        catch {
             fail();
         }
     });

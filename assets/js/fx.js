@@ -5,7 +5,6 @@
     const hovers = window.matchMedia('(hover: hover)').matches;
     const sound = () => window.MusicSwipeSound;
     const light = () => window.MusicSwipeLight;
-
     // --- Titres égaliseurs -----------------------------------------------------------
     // Chaque lettre a sa largeur (axe « wdth » de la police) ; la somme remplit toujours la ligne.
     const WIDTHS = [50, 100, 150];
@@ -36,7 +35,6 @@
         return w <= 100 ? a + (b - a) * ((w - 50) / 50) : b + (c - b) * ((w - 100) / 50);
     };
     const lineWidth = (text, w) => [...text].reduce((sum, letter) => sum + widthOf(letter, w), 0);
-
     // Toutes les façons de couper les mots en une à quatre lignes
     const splits = (words, most) => {
         const found = [];
@@ -56,7 +54,6 @@
         return found;
     };
     const titles = new Map();
-
     const layout = (element) => {
         const title = titles.get(element);
         element.classList.add('is-ready');
@@ -101,7 +98,6 @@
         title.rows.forEach(solve);
         title.width = width;
     };
-
     // Trouve le décalage qui fait exactement tenir la ligne
     const solve = (row) => {
         let low = -60;
@@ -112,7 +108,8 @@
             const total = row.letters.reduce((sum, item) => sum + widthOf(item.letter, clamp(middle + item.bump)), 0) * row.size;
             if (total > row.room) {
                 high = middle;
-            } else {
+            }
+            else {
                 low = middle;
             }
         }
@@ -128,7 +125,6 @@
             }
         });
     };
-
     const pointer = { x: -9999, y: -9999, live: false };
     let moving = null;
     const step = (now) => {
@@ -181,7 +177,6 @@
             moving = requestAnimationFrame(step);
         }
     };
-
     const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
         const title = titles.get(entry.target);
         if (title) {
@@ -218,16 +213,15 @@
         wake();
     };
     document.querySelectorAll('[data-eq]').forEach((element) => title(element));
-    document.fonts?.load('800 100px Anybody').then(() => { // la vraie police est là : on remesure
+    document.fonts?.load('800 100px Anybody').then(() => {
         sizes.clear();
         titles.forEach((value, element) => value.text && layout(element));
         wake();
-    }).catch(() => {});
+    }).catch(() => { });
     ['play', 'playing'].forEach((name) => document.addEventListener(name, wake, true));
     if (document.documentElement.classList.contains('is-framed')) {
         setInterval(wake, 600); // la musique est dans l'autre page
     }
-
     // --- Inclinaison et reflets ---------------------------------------------------------
     let tilted = null;
     const rest = () => {
@@ -266,7 +260,6 @@
         rest();
         wake();
     });
-
     // --- La pochette survolée éclaire la pièce (si aucune musique ne joue) ----------------
     let hovered = null;
     let hoverTimer = null;
@@ -286,7 +279,6 @@
             }, card ? 140 : 320);
         }, { passive: true });
     }
-
     // --- Étincelles ------------------------------------------------------------------------
     const burst = (x, y, amount = 34) => {
         if (reduced) {
@@ -336,7 +328,8 @@
             });
             if (age < 1.15) {
                 requestAnimationFrame(frame);
-            } else {
+            }
+            else {
                 canvas.remove();
             }
         };
@@ -355,7 +348,6 @@
             boom(heart);
         }
     }, true);
-
     // --- Compteurs -----------------------------------------------------------------------
     const counters = new IntersectionObserver((entries) => entries.forEach((entry) => {
         if (!entry.isIntersecting) {
@@ -376,13 +368,11 @@
     if (!reduced) {
         document.querySelectorAll('[data-count-up]').forEach((element) => Number(element.dataset.countUp) > 0 && counters.observe(element));
     }
-
     // --- Onglets : l'onglet de la page reste visible sur un petit écran -------------------------
     document.querySelectorAll('.tabs [aria-current]').forEach((tab) => {
         const list = tab.closest('.tabs');
         list.scrollLeft = tab.offsetLeft - list.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
     });
-
     // --- Bandes défilantes : elles accélèrent avec la page ------------------------------------
     const bands = [...document.querySelectorAll('[data-marquee]')];
     if (bands.length > 0 && !reduced) {
@@ -406,7 +396,6 @@
             }
         }, { passive: true });
     }
-
     // --- Objets qui battent avec les basses -------------------------------------------------
     const beats = [...document.querySelectorAll('[data-beat]')];
     if (beats.length > 0 && !reduced) {
@@ -427,7 +416,6 @@
             }
         }, true);
     }
-
     // --- La pochette cliquée devient celle de la page suivante ---------------------------------
     document.addEventListener('click', (event) => {
         const link = event.target.closest?.('a[href]');
@@ -440,6 +428,5 @@
         cover?.classList.add('is-leaving');
     });
     window.addEventListener('pageshow', () => document.querySelectorAll('.is-leaving').forEach((element) => element.classList.remove('is-leaving')));
-
     window.MusicSwipeFx = { title, burst, boom };
 })();

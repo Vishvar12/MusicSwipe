@@ -26,13 +26,11 @@
     let paused = false;
     let sound = false;
     let source = '';
-
     const showToast = (message) => {
         toast.textContent = message;
         toast.hidden = false;
         setTimeout(() => { toast.hidden = true; }, 2500);
     };
-
     const countUp = (element) => {
         const target = Number(element.dataset.count);
         const suffix = element.dataset.suffix ?? '';
@@ -46,7 +44,6 @@
         };
         requestAnimationFrame(step);
     };
-
     const show = (target) => {
         if (target < 0 || target >= stories.length) {
             return;
@@ -57,7 +54,8 @@
         const { cover: glow } = stories[index].dataset; // chaque écran a sa lumière
         if (glow) {
             window.MusicSwipeLight?.cover(glow);
-        } else {
+        }
+        else {
             window.MusicSwipeLight?.theme();
         }
         window.MusicSwipeLight?.pulse();
@@ -68,7 +66,6 @@
         }
         playStory();
     };
-
     const tick = (now) => {
         const delta = now - last;
         last = now;
@@ -81,7 +78,6 @@
         }
         requestAnimationFrame(tick);
     };
-
     // Quitter l'écran d'accueil est toujours un geste (bouton, toucher, flèche) : c'est lui qui lance la musique
     let begun = false;
     const next = () => {
@@ -100,13 +96,14 @@
     document.addEventListener('keydown', (event) => {
         if (event.key === 'ArrowRight') {
             next();
-        } else if (event.key === 'ArrowLeft') {
+        }
+        else if (event.key === 'ArrowLeft') {
             show(index - 1);
-        } else if (event.key === 'Escape') {
+        }
+        else if (event.key === 'Escape') {
             window.location.href = 'accueil.php';
         }
     });
-
     // Musique : elle change avec les écrans, en fondu ; le bouton haut-parleur la coupe
     const renderSound = () => soundButton.setAttribute('aria-pressed', String(!audio.paused));
     let fade = null;
@@ -155,15 +152,16 @@
         const own = stories[index].dataset.src;
         if (paused) {
             audio.pause();
-        } else if (own && own !== source) {
+        }
+        else if (own && own !== source) {
             playStory();
-        } else if (sound && source) {
-            audio.play().catch(() => {});
+        }
+        else if (sound && source) {
+            audio.play().catch(() => { });
         }
         event.currentTarget.setAttribute('aria-pressed', String(paused));
         event.currentTarget.setAttribute('aria-label', paused ? 'Reprendre' : 'Mettre en pause');
     });
-
     // Quiz : mon titre n° 1
     const confetti = $('[data-confetti]');
     const choices = [...root.querySelectorAll('[data-quiz]')];
@@ -186,14 +184,12 @@
             }
         }, 2200);
     }));
-
     ['play', 'pause', 'ended'].forEach((name) => audio.addEventListener(name, renderSound));
     audio.addEventListener('timeupdate', () => {
         if (audio.currentTime >= MAX_SECONDS) {
             audio.pause();
         }
     });
-
     // Images à partager : photos et pochettes Deezer, couleurs de la charte
     const canvas = $('[data-story-canvas]');
     const data = JSON.parse(canvas.dataset.share);
@@ -240,7 +236,8 @@
             const sw = w / scale;
             const sh = h / scale;
             ctx.drawImage(image, (image.naturalWidth - sw) / 2, (image.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
-        } else {
+        }
+        else {
             ctx.fillStyle = color('--bg-surface');
             ctx.fillRect(x, y, w, h);
         }
@@ -249,7 +246,7 @@
     const background = (from, to) => {
         ctx.fillStyle = color('--bg-main');
         ctx.fillRect(0, 0, width, height);
-        [[0.1, 0.05, from], [1, 0.4, '--tile-4'], [0.1, 0.8, to]].forEach(([x, y, name]) => { // trois taches de lumière
+        [[0.1, 0.05, from], [1, 0.4, '--tile-4'], [0.1, 0.8, to]].forEach(([x, y, name]) => {
             const spot = ctx.createRadialGradient(x * width, y * height, 0, x * width, y * height, width * 0.95);
             spot.addColorStop(0, color(name));
             spot.addColorStop(1, 'transparent');
@@ -319,7 +316,7 @@
     const draw = async () => {
         const asked = card;
         const paint = await cards[asked]();
-        await Promise.all(['850 40px Anybody', "600 40px 'Instrument Sans'"].map((font) => document.fonts?.load(font))).catch(() => {});
+        await Promise.all(['850 40px Anybody', "600 40px 'Instrument Sans'"].map((font) => document.fonts?.load(font))).catch(() => { });
         if (asked === card) {
             paint();
         }
@@ -335,11 +332,12 @@
     const toFile = () => new Promise((resolve) => {
         canvas.toBlob((blob) => resolve(blob ? new File([blob], `musicswipe-wrapped-${card}.png`, { type: 'image/png' }) : null), 'image/png');
     });
-    toFile().then((file) => { shareButton.hidden = !(file && navigator.canShare?.({ files: [file] })); }).catch(() => {});
+    toFile().then((file) => { shareButton.hidden = !(file && navigator.canShare?.({ files: [file] })); }).catch(() => { });
     shareButton.addEventListener('click', async () => {
         try {
             await navigator.share({ files: [await toFile()], title: 'Mon Wrapped MusicSwipe' });
-        } catch (error) {
+        }
+        catch (error) {
             if (error.name !== 'AbortError') {
                 showToast('Partage impossible. Télécharge plutôt l’image.');
             }
@@ -358,7 +356,6 @@
             setTimeout(() => URL.revokeObjectURL(link.href), 1000);
         }, 'image/png');
     });
-
     show(0);
     if (!reduced) {
         requestAnimationFrame(tick);

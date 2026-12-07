@@ -14,3 +14,6 @@ Thumbs.db
 # Photos de profil envoyées par les utilisateurs
 uploads/avatars/*
 !uploads/avatars/.gitkeep
+
+# Dépendances de compilation TypeScript (npm install)
+node_modules/

@@ -21,13 +21,11 @@
     let lastId = 0;
     let loaded = false;
     let refreshing = null;
-
     // --- Écoute : un seul extrait à la fois, 30 s maximum ---------------------
     const MAX_SECONDS = 30;
     const audio = $('[data-audio]');
     const cloneIcon = (name) => $(`[data-icon-${name}]`).content.cloneNode(true);
     let playing = null;
-
     const setPlayIcon = (button, isPlaying) => {
         button.replaceChildren(cloneIcon(isPlaying ? 'pause' : 'play'));
         button.classList.toggle('is-playing', isPlaying);
@@ -59,7 +57,6 @@
     });
     audio.addEventListener('ended', stopAudio);
     audio.addEventListener('error', soundError);
-
     const togglePlay = (button, url) => {
         if (playing === button) {
             stopAudio();
@@ -76,7 +73,6 @@
             }
         });
     };
-
     const makeCover = (url) => {
         const cover = document.createElement('img');
         cover.alt = '';
@@ -86,7 +82,6 @@
         cover.src = url ?? '';
         return cover;
     };
-
     // --- Réactions aux sons : boutons chez la personne qui reçoit, pastille chez celle qui envoie ---
     let reactionBusy = false;
     const renderReactions = (messageId) => {
@@ -100,9 +95,10 @@
             const reaction = button.getAttribute('aria-pressed') === 'true' ? '' : button.dataset.reaction;
             try {
                 await api('api/react.php', { message_id: messageId, reaction });
-                await refreshing?.catch(() => {}); // une réponse partie avant l'enregistrement serait périmée
+                await refreshing?.catch(() => { }); // une réponse partie avant l'enregistrement serait périmée
                 press(group, reaction);
-            } catch (err) {
+            }
+            catch (err) {
                 showSendError(err.message || "Ta réaction n'a pas pu être enregistrée.");
             }
             reactionBusy = false;
@@ -138,7 +134,6 @@
             badge.setAttribute('aria-label', 'Réaction de ton ami : ' + choice.getAttribute('aria-label'));
         }
     });
-
     const renderSound = (message) => {
         const { track } = message;
         const box = document.createElement('div');
@@ -156,7 +151,6 @@
         fill.className = 'sound__fill';
         bar.append(fill);
         info.append(title, artist, bar);
-
         const play = document.createElement('button');
         play.type = 'button';
         play.className = 'sound__play';
@@ -165,7 +159,6 @@
         setPlayIcon(play, false);
         play.addEventListener('click', () => togglePlay(play, track.preview));
         box.append(makeCover(track.cover), info, play);
-
         if (!message.mine) {
             const like = document.createElement('button');
             like.type = 'button';
@@ -183,7 +176,8 @@
                 try {
                     await api('api/add_like.php', { message_id: message.id });
                     setLiked();
-                } catch (err) {
+                }
+                catch (err) {
                     like.disabled = false;
                     showSendError(err.message || "Le morceau n'a pas pu être ajouté.");
                 }
@@ -192,7 +186,6 @@
         }
         return box;
     };
-
     const api = async (url, data) => {
         const options = { credentials: 'same-origin', headers: { Accept: 'application/json' } };
         if (data) {
@@ -204,7 +197,8 @@
         let response;
         try {
             response = await fetch(url, options);
-        } catch {
+        }
+        catch {
             throw new Error('');
         }
         if (response.status === 401) {
@@ -219,11 +213,9 @@
         }
         return payload.data;
     };
-
     const dayLabel = (day) => (day === root.dataset.today
         ? "Aujourd'hui"
         : new Date(day + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }));
-
     const renderMessage = (message) => {
         const item = document.createElement('li');
         item.className = 'message' + (message.mine ? ' message--mine' : '');
@@ -243,7 +235,6 @@
         item.append(bubble, time);
         return item;
     };
-
     // Séparateurs de jour recalculés après chaque ajout
     const renderDays = () => {
         list.querySelectorAll('.chat__day').forEach((el) => el.remove());
@@ -258,7 +249,6 @@
             }
         });
     };
-
     const addMessages = (messages, prepend = false) => {
         const fresh = messages.filter((message) => !ids.has(message.id));
         if (fresh.length === 0) {
@@ -273,20 +263,18 @@
         });
         if (prepend) {
             list.prepend(fragment);
-        } else {
+        }
+        else {
             list.append(fragment);
         }
         renderDays();
         return true;
     };
-
     const nearBottom = () => scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 120;
     const toBottom = () => { scroller.scrollTop = scroller.scrollHeight; };
-
     // --- Flammes : compteur venant du serveur, célébration quand il augmente ---
     let flame = null;
     let celebrateTimer = null;
-
     const celebrate = (streak) => {
         const box = $('[data-celebrate]');
         $('[data-celebrate-title]').textContent = streak.count === 1 ? "C'est parti !" : `${streak.count} jours !`;
@@ -300,7 +288,6 @@
         clearTimeout(celebrateTimer);
         celebrateTimer = setTimeout(() => { box.hidden = true; }, 3500);
     };
-
     const renderStreak = (streak) => {
         if (flame !== null && streak.count > flame) {
             celebrate(streak);
@@ -314,15 +301,17 @@
         $('[data-flame-count]').textContent = String(streak.count);
         $('[data-mine]').classList.toggle('is-done', streak.mine_today);
         $('[data-their]').classList.toggle('is-done', streak.their_today);
-
         let text = 'Envoyez-vous un son chaque jour pour allumer la flamme.';
         if (streak.mine_today && streak.their_today) {
             text = 'Sons du jour échangés. À demain !';
-        } else if (streak.danger) {
+        }
+        else if (streak.danger) {
             text = 'Flamme en danger ! ' + (streak.mine_today ? 'Ton ami doit envoyer un son avant minuit.' : 'Envoie un son avant minuit.');
-        } else if (streak.mine_today) {
+        }
+        else if (streak.mine_today) {
             text = 'Son du jour envoyé. En attente de ton ami.';
-        } else if (streak.their_today) {
+        }
+        else if (streak.their_today) {
             text = "Ton ami a envoyé son son : à toi !";
         }
         const label = $('[data-streak-text]');
@@ -335,7 +324,6 @@
             ? `${streak.count} / ${streak.next} jours avant le prochain palier`
             : `${streak.count} jours, tous les paliers atteints`) + (streak.best > 0 ? ` · record ${streak.best}` : '');
     };
-
     const load = async () => {
         const data = await api(`api/get_messages.php?friendship=${friendshipId}${lastId ? `&after=${lastId}&first=${firstId}` : ''}`);
         root.dataset.today = data.today;
@@ -358,48 +346,43 @@
             toBottom();
         }
     };
-
     // Une seule requête à la fois
     const refresh = () => {
         refreshing ??= load().finally(() => { refreshing = null; });
         return refreshing;
     };
-
     const firstLoad = () => refresh().catch(() => {
         if (!loaded) {
             $('[data-loading]').hidden = true;
             $('[data-error]').hidden = false;
         }
     });
-
     const schedule = () => setTimeout(async () => {
         if (!document.hidden && loaded) {
-            await refresh().catch(() => {});
+            await refresh().catch(() => { });
         }
         schedule();
     }, POLL_MS);
-
     const showSendError = (message) => {
         sendError.querySelector('span').textContent = message;
         sendError.hidden = false;
     };
-
     const send = async (payload) => {
         sendError.hidden = true;
         try {
             await api('api/send_message.php', { friendship_id: friendshipId, ...payload });
-        } catch (err) {
+        }
+        catch (err) {
             showSendError(err.message || "Ton message n'a pas pu être envoyé. Vérifie ta connexion.");
             return false;
         }
         if (refreshing) {
-            await refreshing.catch(() => {});
+            await refreshing.catch(() => { });
         }
-        await refresh().catch(() => {});
+        await refresh().catch(() => { });
         toBottom();
         return true;
     };
-
     let sending = false;
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -416,35 +399,32 @@
         form.removeAttribute('aria-busy');
         body.focus();
     });
-
     body.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
             event.preventDefault();
             form.requestSubmit();
         }
     });
-
     older.addEventListener('click', async () => {
         older.disabled = true;
         try {
             const data = await api(`api/get_messages.php?friendship=${friendshipId}&before=${firstId}`);
             const height = scroller.scrollHeight;
             addMessages(data.messages, true);
-            refresh().catch(() => {});
+            refresh().catch(() => { });
             scroller.scrollTop += scroller.scrollHeight - height;
             older.hidden = data.messages.length < PAGE_SIZE;
-        } catch (err) {
+        }
+        catch (err) {
             showSendError(err.message || 'Impossible de charger les messages.');
         }
         older.disabled = false;
     });
-
     $('[data-retry]').addEventListener('click', () => {
         $('[data-error]').hidden = true;
         $('[data-loading]').hidden = false;
         firstLoad();
     });
-
     // --- Choix du son à envoyer ----------------------------------------------
     const picker = $('[data-picker]');
     const pickerList = $('[data-picker-list]');
@@ -452,7 +432,6 @@
     const pickerQuery = $('[data-picker-q]');
     const normalize = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
     let tracks = [];
-
     const renderPicker = () => {
         const query = normalize(pickerQuery.value.trim());
         const found = tracks.filter((track) => normalize(`${track.title} ${track.artist}`).includes(query));
@@ -481,7 +460,6 @@
             : (found.length === 0 ? 'Aucun morceau ne correspond.' : '');
         $('[data-picker-empty]').hidden = tracks.length > 0;
     };
-
     const openPicker = async () => {
         stopAudio();
         pickerQuery.value = '';
@@ -495,7 +473,8 @@
         try {
             tracks = (await api('api/share_tracks.php')).tracks;
             renderPicker();
-        } catch {
+        }
+        catch {
             pickerState.textContent = 'Impossible de charger tes likes.';
             $('[data-picker-retry]').hidden = false;
         }
@@ -504,20 +483,17 @@
     $('[data-picker-retry]').addEventListener('click', openPicker);
     $('[data-picker-close]').addEventListener('click', () => picker.close());
     pickerQuery.addEventListener('input', renderPicker);
-
     const dialog = $('[data-dialog]');
     $('[data-options]').addEventListener('click', () => {
         dialog.showModal();
         dialog.querySelector('[data-dialog-close]').focus();
     });
     dialog.querySelector('[data-dialog-close]').addEventListener('click', () => dialog.close());
-
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden && loaded) {
-            refresh().catch(() => {});
+            refresh().catch(() => { });
         }
     });
-
     firstLoad();
     schedule();
 })();

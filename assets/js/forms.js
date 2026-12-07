@@ -12,7 +12,6 @@ document.querySelectorAll('form[data-loading-text]').forEach((form) => {
         button.textContent = form.dataset.loadingText;
     });
 });
-
 // Si la page revient du cache (bouton Précédent), on réactive les boutons.
 window.addEventListener('pageshow', (event) => {
     if (event.persisted) {

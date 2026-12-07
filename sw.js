@@ -5,19 +5,16 @@ const COVERS = 'ms-covers-v1';
 const PRIVATE = 'ms-private';
 const MAX_COVERS = 150;
 const PRECACHE = ['offline.html', 'assets/css/tokens.css', 'assets/css/base.css', 'assets/css/components.css', 'assets/css/pages.css', 'assets/img/icon-192.png'];
-
 self.addEventListener('install', (event) => {
     event.waitUntil(caches.open(SHELL)
         .then((cache) => cache.addAll(PRECACHE.map((path) => new Request(path, { cache: 'reload' }))))
         .then(() => self.skipWaiting()));
 });
-
 self.addEventListener('activate', (event) => {
     event.waitUntil(caches.keys()
         .then((keys) => Promise.all(keys.filter((key) => key.startsWith('ms-') && ![SHELL, COVERS, PRIVATE].includes(key)).map((key) => caches.delete(key))))
         .then(() => self.clients.claim()));
 });
-
 // Une seule version gardée par fichier (?v= change à chaque modification)
 const saveAsset = async (request, response) => {
     const cache = await caches.open(SHELL);
@@ -29,7 +26,6 @@ const saveAsset = async (request, response) => {
     }
     await cache.put(request, response);
 };
-
 const fromShell = async (request) => {
     const cache = await caches.open(SHELL);
     const versioned = new URL(request.url).search !== '';
@@ -43,7 +39,8 @@ const fromShell = async (request) => {
             await saveAsset(request, response.clone());
         }
         return response;
-    } catch (error) {
+    }
+    catch (error) {
         const saved = exact ?? await cache.match(request, { ignoreSearch: true });
         if (saved) {
             return saved;
@@ -51,7 +48,6 @@ const fromShell = async (request) => {
         throw error;
     }
 };
-
 const fromCovers = async (request) => {
     const cache = await caches.open(COVERS);
     const saved = await cache.match(request.url);
@@ -66,16 +62,15 @@ const fromCovers = async (request) => {
     }
     return response;
 };
-
 const page = async (request) => {
     try {
         return await fetch(request);
-    } catch {
+    }
+    catch {
         const saved = await (await caches.open(PRIVATE)).match(request);
         return saved ?? await (await caches.open(SHELL)).match('offline.html') ?? Response.error();
     }
 };
-
 self.addEventListener('fetch', (event) => {
     const { request } = event;
     if (request.method !== 'GET') {
@@ -84,9 +79,11 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
     if (request.mode === 'navigate' && url.origin === self.location.origin) {
         event.respondWith(page(request));
-    } else if (url.origin === self.location.origin && url.pathname.includes('/assets/')) {
+    }
+    else if (url.origin === self.location.origin && url.pathname.includes('/assets/')) {
         event.respondWith(fromShell(request));
-    } else if (request.destination === 'image' && url.hostname.endsWith('.dzcdn.net')) {
+    }
+    else if (request.destination === 'image' && url.hostname.endsWith('.dzcdn.net')) {
         event.respondWith(fromCovers(request));
     }
 });

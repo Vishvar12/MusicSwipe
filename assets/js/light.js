@@ -14,7 +14,6 @@
     const NAMES = ['--light-1', '--light-2', '--light-3', '--light-4'];
     const MOODS = { calm: [0.6, 0.07], normal: [0.85, 0.082], vivid: [1.15, 0.14] }; // quantité de lumière, plafond
     const adopted = [];
-
     // --- Couleurs ----------------------------------------------------------------
     const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const rgb = (css) => {
@@ -47,7 +46,6 @@
         return [f(0), f(8), f(4)];
     };
     const css = (c) => `rgb(${c.map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255)).join(' ')})`;
-
     // Quatre couleurs d'une pochette : les plus présentes et les plus vives, sans doublon de teinte
     const paletteOf = (image) => {
         const size = 28;
@@ -100,14 +98,12 @@
         const own = Math.min(1, Math.max(0.15, (strength - 0.1) / 0.2)); // pochette noir et blanc : la couleur du thème reste
         return Object.assign(lit.map((color, i) => toRgb(color).map((v, c) => v * own + themed[i][c] * (1 - own))), { plain: own < 0.6 });
     };
-
     const locked = () => !['', 'rose'].includes(html.dataset.theme ?? '');
     let background = token('--bg-main');
     let themed = NAMES.map(token); // avant que paint() ne les remplace
     let target = themed;
     let shown = target.map((c) => [...c]);
     let last = null;
-
     // Couleur d'accent lisible tirée de la pochette (contraste ≥ 7:1 sur le fond)
     const accents = (colors) => {
         const [h, s] = colors.map(toHsl).sort((a, b) => b[1] - a[1])[0];
@@ -130,7 +126,8 @@
         ['--primary', '--accent'].forEach((name, i) => {
             if (last.plain) {
                 root.style.removeProperty(name); // pas de couleur franche : celles du thème
-            } else {
+            }
+            else {
                 root.style.setProperty(name, css(accents(last)[i]));
             }
         });
@@ -144,18 +141,19 @@
         wake();
         document.dispatchEvent(new CustomEvent('light:change'));
     };
-
     const read = (key) => {
         try {
             return JSON.parse(sessionStorage.getItem(key));
-        } catch {
+        }
+        catch {
             return null;
         }
     };
     const write = (key, value) => {
         try {
             sessionStorage.setItem(key, JSON.stringify(value));
-        } catch { /* la couleur ne suit pas d'une page à l'autre */ }
+        }
+        catch { /* la couleur ne suit pas d'une page à l'autre */ }
     };
     const cache = new Map();
     const palette = (url, done) => {
@@ -169,7 +167,8 @@
         image.onload = () => {
             try {
                 cache.set(small, paletteOf(image));
-            } catch {
+            }
+            catch {
                 return; // image protégée : la lumière du thème reste
             }
             done(cache.get(small));
@@ -218,7 +217,8 @@
         const own = banner && (banner.dataset.lightCover || banner.querySelector('img')?.src);
         if (own) {
             cover(own);
-        } else {
+        }
+        else {
             theme();
         }
     };
@@ -234,7 +234,6 @@
         cover(url);
     };
     window.addEventListener('pagehide', () => write('ms-light', shown.map((c) => c.map((v) => Math.round(v * 1000) / 1000))));
-
     // --- Dessin ------------------------------------------------------------------
     const canvas = document.createElement('canvas');
     canvas.className = 'light';
@@ -247,8 +246,7 @@
     let pointerTarget = [0.5, 0.35];
     let lean = 0;
     let leanTarget = 0;
-    let wake = () => {};
-
+    let wake = () => { };
     const setup = () => {
         const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
         const FRAGMENT = `
@@ -315,7 +313,6 @@ void main(){
         ['uRes', 'uT', 'uAmt', 'uCap', 'uLean', 'uC0', 'uC1', 'uC2', 'uC3', 'uBg', 'uSnd', 'uPtr', 'uP0', 'uP1', 'uP2'].forEach((name) => {
             u[name] = gl.getUniformLocation(program, name);
         });
-
         const resize = () => {
             const scale = Math.min(1, (phone ? 360 : 760) / Math.max(1, window.innerWidth));
             canvas.width = Math.max(2, Math.round(window.innerWidth * scale));
@@ -324,7 +321,6 @@ void main(){
         };
         resize();
         window.addEventListener('resize', () => { resize(); wake(); });
-
         let clock = 20 + Math.random() * 60;
         let before = 0;
         let running = false;
@@ -366,7 +362,8 @@ void main(){
         wake = () => {
             if (reduced) {
                 requestAnimationFrame((now) => draw(now)); // image fixe, mise à jour seulement si la couleur change
-            } else if (!running && !document.hidden) {
+            }
+            else if (!running && !document.hidden) {
                 running = true;
                 before = performance.now();
                 requestAnimationFrame(loop);
@@ -388,17 +385,15 @@ void main(){
         requestAnimationFrame(() => canvas.classList.add('is-on'));
         wake();
     };
-
     window.addEventListener('pointermove', (event) => {
         pointerTarget = [event.clientX / window.innerWidth, 1 - event.clientY / window.innerHeight];
     }, { passive: true });
-
     window.MusicSwipeLight = {
         cover,
         peek,
         theme,
         rest,
-        adopt: (root) => { // page du cadre : mêmes couleurs, et sa propre intensité
+        adopt: (root) => {
             adopted.push(root);
             if (root.dataset.theme !== html.dataset.theme) {
                 retheme(root.dataset.theme);
@@ -420,22 +415,20 @@ void main(){
             }
         },
     };
-
     // D'une page à l'autre, la lumière part de là où elle en était
     const saved = read('ms-light');
     if (Array.isArray(saved) && saved.length === 4 && !reduced) {
         shown = saved;
     }
-
     document.addEventListener('music:back', () => { moodTarget = MOODS[html.dataset.light] ?? MOODS.normal; });
-
     const start = () => {
         document.body.prepend(canvas);
         try {
             if (gl) {
                 setup();
             }
-        } catch (error) {
+        }
+        catch (error) {
             console.warn('Lumière indisponible', error);
         }
         if (document.querySelector('[data-light-cover]')) {
@@ -444,7 +437,8 @@ void main(){
     };
     if (document.body) {
         start();
-    } else {
+    }
+    else {
         document.addEventListener('DOMContentLoaded', start);
     }
 })();

@@ -14,12 +14,12 @@
                 copy.textContent = 'Copié !';
                 root.querySelector('[data-copy-status]').textContent = 'Code copié';
                 setTimeout(() => { copy.textContent = 'Copier'; }, 2000);
-            } catch {
+            }
+            catch {
                 copy.hidden = true;
             }
         });
     }
-
     const input = root.querySelector('#f-code');
     setInterval(async () => {
         // Jamais de rechargement pendant une saisie
@@ -36,7 +36,8 @@
             if (payload.ok && payload.data.state !== root.dataset.state && input?.value === '') {
                 window.location.replace('amis.php');
             }
-        } catch {
+        }
+        catch {
             // Réseau coupé : nouvel essai au prochain passage
         }
     }, 8000);

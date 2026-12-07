@@ -1,0 +1,12 @@
+{
+  "name": "musicswipe",
+  "private": true,
+  "description": "Compilation des scripts TypeScript (assets/ts -> assets/js)",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.sw.json",
+    "watch": "tsc -p tsconfig.json --watch"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

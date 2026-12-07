@@ -3,7 +3,6 @@
     const deleteDialog = document.querySelector('[data-playlist-dialog]');
     document.querySelector('[data-playlist-delete]')?.addEventListener('click', () => deleteDialog.showModal());
     document.querySelector('[data-playlist-cancel]')?.addEventListener('click', () => deleteDialog.close());
-
     const dialog = document.querySelector('[data-add-dialog]');
     if (!dialog) {
         return;
@@ -15,7 +14,6 @@
     const form = $('[data-add-form]');
     let track = null;
     let busy = false;
-
     const api = async (body) => {
         const options = body ? {
             method: 'POST',
@@ -30,7 +28,8 @@
                 window.location.href = 'login.php';
             }
             payload = await response.json();
-        } catch {
+        }
+        catch {
             throw new Error('Vérifie ta connexion puis réessaie.');
         }
         if (!payload.ok) {
@@ -38,7 +37,6 @@
         }
         return payload.data;
     };
-
     const add = async (target) => {
         if (busy) {
             return;
@@ -50,12 +48,12 @@
             state.textContent = data.added ? `Ajouté à « ${data.name} »` : `Déjà dans « ${data.name} »`;
             form.reset();
             setTimeout(() => dialog.close(), 900);
-        } catch (error) {
+        }
+        catch (error) {
             state.textContent = error.message;
         }
         busy = false;
     };
-
     const open = async (button) => {
         track = button.dataset.track ? { track_id: Number(button.dataset.track) } : { deezer_id: Number(button.dataset.deezer) };
         document.dispatchEvent(new CustomEvent('music:choose', { detail: button.closest('li')?.querySelector('[data-play]') ?? null }));
@@ -81,11 +79,11 @@
                 item.append(choice);
                 return item;
             }));
-        } catch (error) {
+        }
+        catch (error) {
             state.textContent = error.message;
         }
     };
-
     document.addEventListener('click', (event) => {
         const button = event.target.closest('[data-add]');
         if (button) {

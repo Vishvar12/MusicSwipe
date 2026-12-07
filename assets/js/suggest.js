@@ -5,7 +5,6 @@
         const box = form.querySelector('[data-suggest-list]');
         let timer = null;
         let ticket = 0;
-
         const close = () => { box.hidden = true; };
         const load = async () => {
             const q = input.value.trim();
@@ -48,7 +47,8 @@
                     return row;
                 }));
                 box.hidden = payload.data.length === 0;
-            } catch {
+            }
+            catch {
                 close(); // les suggestions sont un confort : Entrée lance toujours la recherche
             }
         };
@@ -61,7 +61,8 @@
             if (event.key === 'Escape') {
                 close();
                 input.focus();
-            } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && !box.hidden && links.length) {
+            }
+            else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && !box.hidden && links.length) {
                 event.preventDefault();
                 const at = links.indexOf(document.activeElement) + (event.key === 'ArrowDown' ? 1 : -1);
                 (links[at] ?? input).focus();
