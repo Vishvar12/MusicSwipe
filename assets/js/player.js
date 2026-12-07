@@ -8,14 +8,12 @@
     if (!audio || !root) {
         return;
     }
-
     const toggleButton = root.querySelector('[data-player-toggle]');
     const fill = root.querySelector('[data-player-fill]');
     const bar = root.querySelector('[data-player-bar]');
     const current = root.querySelector('[data-player-current]');
     const errorMessage = root.querySelector('[data-player-error]');
     let source = null;
-
     // États : idle | loading | playing | paused | error
     const setState = (state) => {
         root.dataset.state = state;
@@ -23,7 +21,6 @@
         toggleButton.disabled = state === 'error';
         errorMessage.hidden = state !== 'error';
     };
-
     const render = () => {
         const time = clip.position();
         fill.style.width = (time / listen.total()) * 100 + '%';
@@ -31,7 +28,6 @@
         bar.setAttribute('aria-valuemax', String(listen.total()));
         bar.setAttribute('aria-valuenow', String(Math.floor(time)));
     };
-
     const clip = listen.attach(audio, { tick: () => render(), end: () => setState('paused') });
     audio.addEventListener('waiting', () => setState('loading'));
     audio.addEventListener('playing', () => setState('playing'));
@@ -45,7 +41,6 @@
             setState('error');
         }
     });
-
     const play = async () => {
         if (!source) {
             setState('error');
@@ -57,13 +52,13 @@
         setState('loading');
         try {
             await audio.play();
-        } catch (error) {
+        }
+        catch (error) {
             if (error.name !== 'AbortError') {
                 setState('error');
             }
         }
     };
-
     const stop = () => {
         audio.pause();
         if (audio.getAttribute('src')) {
@@ -71,7 +66,6 @@
         }
         render();
     };
-
     const load = (url) => {
         stop();
         source = url || null;
@@ -80,16 +74,15 @@
         setState('idle');
         render();
     };
-
     const toggle = () => {
         if (root.dataset.state === 'playing' || root.dataset.state === 'loading') {
             audio.pause();
             setState('paused');
-        } else if (root.dataset.state !== 'error') {
+        }
+        else if (root.dataset.state !== 'error') {
             play();
         }
     };
-
     // Lecture automatique des cartes suivantes : seulement après un premier appui sur « écouter »
     let autoplay = false;
     const userToggle = () => {
@@ -101,7 +94,6 @@
             play();
         }
     };
-
     toggleButton.addEventListener('click', userToggle);
     window.MusicSwipePlayer = { load, stop, toggle: userToggle, autoPlay };
 })();

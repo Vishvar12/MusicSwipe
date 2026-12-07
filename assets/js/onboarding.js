@@ -2,14 +2,11 @@
 // Le serveur refait la même vérification (onboarding.php).
 // Chargé AVANT forms.js : en cas d'erreur, on bloque l'envoi avant l'état de chargement.
 const form = document.querySelector('[data-genre-form]');
-
 if (form) {
     const inputs = form.querySelectorAll('input[name="genres[]"]');
     const counter = document.getElementById('genres-count');
     const error = document.getElementById('genres-error');
-
     const countChecked = () => [...inputs].filter((input) => input.checked).length;
-
     const updateCounter = () => {
         const count = countChecked();
         counter.textContent = count + (count > 1 ? ' genres choisis' : ' genre choisi');
@@ -18,7 +15,6 @@ if (form) {
             error.hidden = true;
         }
     };
-
     inputs.forEach((input) => input.addEventListener('change', () => {
         updateCounter();
         if (input.checked) { // une onde de lumière part de la pastille choisie
@@ -26,7 +22,6 @@ if (form) {
             window.MusicSwipeLight?.pulse(box.left + box.width / 2, box.top + box.height / 2, 0.6);
         }
     }));
-
     form.addEventListener('submit', (event) => {
         if (countChecked() === 0) {
             event.preventDefault();

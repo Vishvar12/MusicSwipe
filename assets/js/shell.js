@@ -19,10 +19,8 @@
     let frame = null;
     let sent = false;
     let ready = null; // dernière page du cadre déjà branchée
-
     const stays = (url) => url.origin === location.origin && url.pathname.startsWith(folder)
         && !ALONE.includes(url.pathname.slice(folder.length)) && url.pathname.endsWith('.php');
-
     const behind = (hidden) => {
         document.body.classList.toggle('is-shelled', hidden);
         [...document.body.children, ...root.children].forEach((element) => {
@@ -31,9 +29,7 @@
             }
         });
     };
-
     const closeDialogs = () => document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close());
-
     const loaded = () => {
         let page;
         try {
@@ -44,7 +40,8 @@
             if (page === ready) {
                 return;
             }
-        } catch {
+        }
+        catch {
             return; // page d'un autre site : elle n'est jamais ouverte dans le cadre
         }
         const url = page.location.href;
@@ -71,11 +68,9 @@
         frame.focus();
     };
     host.ready = () => frame && loaded();
-
     host.players.forEach((player) => player.addEventListener('play', () => {
         frame?.contentDocument?.querySelectorAll('audio').forEach((audio) => audio.pause());
     }));
-
     const open = (url, push) => {
         closeDialogs();
         if (push) {
@@ -92,11 +87,11 @@
             }
             document.body.append(frame);
             behind(true);
-        } else if (url) {
+        }
+        else if (url) {
             frame.contentWindow.location.href = url;
         }
     };
-
     const close = () => {
         behind(false);
         frame.remove();
@@ -109,7 +104,6 @@
         }
         document.dispatchEvent(new CustomEvent('music:back')); // la page remet ses champs en état
     };
-
     document.addEventListener('click', (event) => {
         const link = event.target.closest('a[href]');
         if (!link || event.defaultPrevented || !host.active() || link.target || link.hasAttribute('download')
@@ -123,7 +117,6 @@
         event.preventDefault();
         open(url.href, !frame);
     });
-
     document.addEventListener('submit', (event) => {
         const form = event.target;
         const action = new URL(form.getAttribute('action') || location.href, location.href);
@@ -135,19 +128,21 @@
         form.target = FRAME; // formulaire envoyé par le navigateur, réponse affichée dans le cadre
         setTimeout(() => form.removeAttribute('target'));
     });
-
     window.addEventListener('popstate', (event) => {
         if (event.state?.shell) {
             if (frame) {
                 if (frame.contentWindow.location.href !== location.href) {
                     frame.contentWindow.location.replace(location.href);
                 }
-            } else if (location.href.split('#')[0] !== home) {
+            }
+            else if (location.href.split('#')[0] !== home) {
                 open(location.href, false);
             }
-        } else if (frame) {
+        }
+        else if (frame) {
             close();
-        } else if (location.href.split('#')[0] !== home) {
+        }
+        else if (location.href.split('#')[0] !== home) {
             location.reload();
         }
     });

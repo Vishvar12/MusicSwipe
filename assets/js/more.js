@@ -30,11 +30,13 @@
             if (next) {
                 link.href = next.getAttribute('href');
                 link.textContent = label;
-            } else {
+            }
+            else {
                 link.remove();
             }
             document.dispatchEvent(new CustomEvent('music:more'));
-        } catch {
+        }
+        catch {
             link.textContent = 'Réessayer';
             document.dispatchEvent(new CustomEvent('music:more-failed'));
         }

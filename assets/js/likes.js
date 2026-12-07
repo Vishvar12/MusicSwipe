@@ -5,11 +5,9 @@
     if (!root) {
         return;
     }
-
     const NOTE_MAX = 255;
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
     const $ = (selector) => root.querySelector(selector);
-
     const list = $('[data-likes-list]');
     const empty = $('[data-likes-empty]');
     const countBadge = $('[data-likes-count]');
@@ -17,7 +15,6 @@
     const dialog = $('[data-delete-dialog]');
     const heading = root.querySelector('h1');
     let toastTimer = null;
-
     // --- Utilitaires ---------------------------------------------------------
     const showToast = (message, type = 'success') => {
         $('[data-toast-text]').textContent = message;
@@ -26,12 +23,10 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
     };
-
     const showError = (element, message) => {
         element.querySelector('span').textContent = message;
         element.hidden = false;
     };
-
     const api = async (url, body) => {
         let response;
         try {
@@ -45,7 +40,8 @@
                 },
                 body: JSON.stringify(body),
             });
-        } catch {
+        }
+        catch {
             throw new Error(''); // réseau coupé : l'appelant affiche un message clair
         }
         if (response.status === 401) {
@@ -55,7 +51,8 @@
         let payload = null;
         try {
             payload = await response.json();
-        } catch {
+        }
+        catch {
             payload = null;
         }
         if (!response.ok || !payload || !payload.ok) {
@@ -63,13 +60,11 @@
         }
         return payload.data;
     };
-
     const setButtonBusy = (button, busyText) => {
         button.dataset.label ??= button.textContent;
         button.disabled = busyText !== null;
         button.textContent = busyText ?? button.dataset.label;
     };
-
     // Pochettes manquantes : l'icône de remplacement reste visible
     root.querySelectorAll('[data-cover]').forEach((img) => {
         const hide = () => { img.hidden = true; };
@@ -78,7 +73,6 @@
         }
         img.addEventListener('error', hide);
     });
-
     // --- Note personnelle (Update) -------------------------------------------
     const renderNote = (row) => {
         const text = row.querySelector('[data-note-text]');
@@ -86,12 +80,10 @@
         text.textContent = note ? `« ${note} »` : 'Ajouter une note…';
         text.classList.toggle('is-empty', !note);
     };
-
     const updateCounter = (row) => {
         const input = row.querySelector('[data-note-input]');
         row.querySelector('[data-note-count]').textContent = `${input.value.length} / ${NOTE_MAX} caractères`;
     };
-
     const openEditor = (row) => {
         const input = row.querySelector('[data-note-input]');
         input.value = row.dataset.note;
@@ -102,20 +94,17 @@
         updateCounter(row);
         input.focus();
     };
-
     const closeEditor = (row) => {
         row.querySelector('[data-note-form]').hidden = true;
         row.querySelector('[data-note-view]').hidden = false;
         row.classList.remove('is-editing');
         row.querySelector('[data-edit]').focus();
     };
-
     const saveNote = async (row) => {
         const form = row.querySelector('[data-note-form]');
         const error = row.querySelector('[data-note-error]');
         const submit = form.querySelector('[type="submit"]');
         const note = row.querySelector('[data-note-input]').value.trim();
-
         if (note.length > NOTE_MAX) {
             showError(error, `La note ne doit pas dépasser ${NOTE_MAX} caractères.`);
             return;
@@ -128,20 +117,19 @@
             renderNote(row);
             closeEditor(row);
             showToast(data.note ? 'Note enregistrée' : 'Note effacée');
-        } catch (err) {
+        }
+        catch (err) {
             showError(error, err.message || "La note n'a pas pu être enregistrée. Vérifie ta connexion.");
-        } finally {
+        }
+        finally {
             setButtonBusy(submit, null);
         }
     };
-
     // --- Retrait confirmé (Delete) -------------------------------------------
     let pendingRow = null;
     const deleteError = dialog.querySelector('[data-delete-error]');
     const confirmButton = dialog.querySelector('[data-delete-confirm]');
-
     const summary = $('[data-likes-summary]');
-
     const updateCount = (count) => {
         if (countBadge) {
             countBadge.textContent = count + (count > 1 ? ' morceaux' : ' morceau');
@@ -166,7 +154,6 @@
         }
         return true;
     };
-
     const askDelete = (row) => {
         pendingRow = row;
         dialog.querySelector('[data-delete-name]').textContent = row.dataset.title;
@@ -174,7 +161,6 @@
         dialog.showModal();
         dialog.querySelector('[data-delete-cancel]').focus(); // choix le moins destructif par défaut
     };
-
     const confirmDelete = async () => {
         const row = pendingRow;
         if (!row) {
@@ -193,13 +179,14 @@
                 showToast('Morceau retiré de Mes likes');
                 (nextFocus ?? heading).focus();
             }
-        } catch (err) {
+        }
+        catch (err) {
             showError(deleteError, err.message || "Le morceau n'a pas pu être retiré. Vérifie ta connexion.");
-        } finally {
+        }
+        finally {
             setButtonBusy(confirmButton, null);
         }
     };
-
     dialog.querySelector('[data-delete-cancel]').addEventListener('click', () => dialog.close());
     confirmButton.addEventListener('click', confirmDelete);
     dialog.addEventListener('close', () => {
@@ -209,11 +196,9 @@
             pendingRow = null;
         }
     });
-
     // --- Recherche, filtre, tri, pagination (US-06) --------------------------
     const filtersForm = $('[data-likes-filters]');
     const skeleton = $('[data-likes-skeleton]');
-
     // État chargement pendant que le serveur prépare la nouvelle page
     const showLoading = () => {
         if (list && skeleton) {
@@ -222,7 +207,6 @@
         }
         root.setAttribute('aria-busy', 'true');
     };
-
     if (filtersForm) {
         // Un changement de genre ou de tri relance la recherche (le bouton reste utile sans JavaScript)
         filtersForm.querySelectorAll('[data-autosubmit]').forEach((select) => {
@@ -236,13 +220,11 @@
             showLoading();
         });
     }
-
     $('[data-likes-pagination]')?.addEventListener('click', (event) => {
         if (event.target.closest('a[href]')) {
             showLoading();
         }
     });
-
     // Retour arrière depuis le cache du navigateur : on réaffiche la liste et les champs
     const restore = (event) => {
         if (event.persisted || event.type === 'music:back') {
@@ -254,7 +236,6 @@
     };
     window.addEventListener('pageshow', restore);
     document.addEventListener('music:back', restore); // retour depuis le cadre (shell.js)
-
     // --- Délégation des clics sur les lignes ---------------------------------
     list?.addEventListener('click', (event) => {
         const row = event.target.closest('[data-track-row]');
@@ -263,18 +244,18 @@
         }
         if (event.target.closest('[data-edit]')) {
             openEditor(row);
-        } else if (event.target.closest('[data-cancel]')) {
+        }
+        else if (event.target.closest('[data-cancel]')) {
             closeEditor(row);
-        } else if (event.target.closest('[data-delete]')) {
+        }
+        else if (event.target.closest('[data-delete]')) {
             askDelete(row);
         }
     });
-
     list?.addEventListener('submit', (event) => {
         event.preventDefault();
         saveNote(event.target.closest('[data-track-row]'));
     });
-
     list?.addEventListener('input', (event) => {
         if (event.target.matches('[data-note-input]')) {
             const row = event.target.closest('[data-track-row]');
@@ -282,7 +263,6 @@
             row.querySelector('[data-note-error]').hidden = true;
         }
     });
-
     list?.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && event.target.matches('[data-note-input]')) {
             closeEditor(event.target.closest('[data-track-row]'));

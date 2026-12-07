@@ -16,7 +16,6 @@
     const results = new Map(); // par adresse : promesse, puis analyse
     let active = null;
     let smooth = [0, 0, 0];
-
     const analyse = async (source) => {
         const response = await fetch(source, { credentials: 'same-origin' });
         if (!response.ok) {
@@ -26,7 +25,6 @@
         const buffer = await new Context(1, 1, RATE).decodeAudioData(await response.arrayBuffer());
         const data = buffer.getChannelData(0);
         const length = Math.min(data.length, RATE * 30);
-
         const step = Math.floor(length / BARS);
         const peaks = new Float32Array(BARS);
         for (let i = 0; i < BARS; i += 1) {
@@ -37,7 +35,6 @@
             peaks[i] = Math.sqrt(sum / (step / 4));
         }
         const loudest = Math.max(0.0001, ...peaks);
-
         // Trois bandes par filtres simples, une mesure par image
         const hop = Math.floor(RATE / FPS);
         const count = Math.floor(length / hop);
@@ -47,8 +44,8 @@
         for (let i = 0; i < count; i += 1) {
             const sums = [0, 0, 0];
             for (let j = i * hop; j < (i + 1) * hop; j += 1) {
-                low += 0.035 * (data[j] - low);      // sous 120 Hz environ
-                body += 0.42 * (data[j] - body);     // sous 2 kHz environ
+                low += 0.035 * (data[j] - low); // sous 120 Hz environ
+                body += 0.42 * (data[j] - body); // sous 2 kHz environ
                 sums[0] += low * low;
                 sums[1] += (body - low) * (body - low);
                 sums[2] += (data[j] - body) * (data[j] - body);
@@ -61,7 +58,6 @@
         });
         return { peaks: peaks.map((value) => Math.max(0.06, value / loudest)), bands, born: performance.now() };
     };
-
     const ask = (source) => {
         if (!source || saver || results.has(source)) {
             return;
@@ -76,9 +72,8 @@
             if (results.size > 24) {
                 results.delete(results.keys().next().value);
             }
-        }).catch(() => { /* pas d'analyse pour ce titre */ });
+        }).catch(() => { });
     };
-
     const follow = (audio) => {
         if (!audio?.getAttribute) {
             return;
@@ -87,7 +82,6 @@
         ask(audio.getAttribute('src'));
     };
     document.addEventListener('play', (event) => follow(event.target), true);
-
     const alive = () => active !== null && !active.paused && !active.ended && active.isConnected;
     const level = () => {
         let now = [0, 0, 0];
@@ -97,7 +91,8 @@
             if (result) {
                 const at = Math.min(result.bands[0].length - 1, Math.floor(time * FPS));
                 now = result.bands.map((band) => band[at] ?? 0);
-            } else {
+            }
+            else {
                 const beat = Math.exp(-((time * 1.9) % 1) * 4);
                 now = [beat * 0.5, 0.25, 0.15];
             }
@@ -106,7 +101,6 @@
         smooth = smooth.map((value, i) => value + (now[i] - value) * (now[i] > value ? 0.55 : 0.14));
         return smooth;
     };
-
     // --- Forme d'onde ----------------------------------------------------------------
     const drawn = new Set();
     const render = () => {
@@ -158,7 +152,8 @@
         render();
         if (alive()) {
             timer = requestAnimationFrame(tick);
-        } else {
+        }
+        else {
             timer = null;
         }
     };
@@ -176,9 +171,9 @@
     };
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => draw(document));
-    } else {
+    }
+    else {
         draw(document);
     }
-
     window.MusicSwipeSound = { level, follow, draw, playing: alive };
 })();

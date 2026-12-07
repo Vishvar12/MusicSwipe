@@ -11,7 +11,6 @@
         let index = 0;
         let liked = 0;
         let startX = null;
-
         const show = () => {
             cards.forEach((card, i) => {
                 card.classList.toggle('is-far', i === index + 2);
@@ -42,7 +41,6 @@
                 end.hidden = false;
             }
         };
-
         buttons.forEach((button) => button.addEventListener('click', () => choose(button.dataset.demoChoice === 'like')));
         demo.querySelector('[data-demo-again]').addEventListener('click', () => {
             index = 0;
@@ -78,7 +76,8 @@
             deck.classList.remove('is-dragging');
             if (event.type === 'pointerup' && Math.abs(x) > 80) {
                 choose(x > 0);
-            } else {
+            }
+            else {
                 cards[index].style.transform = '';
                 light()?.lean(0);
             }
@@ -87,9 +86,8 @@
         deck.addEventListener('pointercancel', release);
         show();
     }
-
     // --- Formes d'onde dessinées ---------------------------------------------------------
-    const peak = (i) => { // toujours la même forme
+    const peak = (i) => {
         const beat = Math.exp(-((i % 8) / 8) * 2.6);
         const noise = Math.abs(Math.sin(i * 12.9898) * 43758.5453 % 1);
         return 0.16 + 0.84 * Math.min(1, (0.35 + 0.65 * Math.sin((i / 96) * Math.PI)) * (0.45 * beat + 0.55 * noise) * 1.25);
@@ -122,7 +120,6 @@
             context.fill();
         }
     };
-
     const section = document.querySelector('[data-clip]');
     if (section) {
         const wave = section.querySelector('[data-clip-wave]');
@@ -151,7 +148,6 @@
         document.addEventListener('light:change', again);
         move();
     }
-
     const loop = document.querySelector('[data-clip-wave="loop"]');
     if (loop) {
         let visible = false;

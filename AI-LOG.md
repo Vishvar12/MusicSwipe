@@ -282,3 +282,11 @@
 - **Vérification :** vrais clics et vrais touchers (1440 et 390 px, son soumis au geste comme dans Chrome) sur tous les boutons du Wrapped ; croix testée sur la page, dans le cadre et à 360 px ; 5 thèmes ; scénarios de T29 rejoués ; `php -l` OK ; contraste des tuiles ≥ 5,6:1.
 - **Non vérifié :** vrai téléphone, Safari, Firefox ; feuille de partage de l'ordinateur (remplacée par un témoin pendant le test).
 - **Décision :** accepté, fusionné dans `main` le 2026-12-03.
+
+## 2026-12-07 — Ticket T31 — Scripts en TypeScript
+- **Outil :** Claude Code (plan validé, ajout de Node et TypeScript accepté) — **Branche :** `chore/typescript`
+- **Résultat :** les 21 scripts de `assets/js/` et `sw.js` sont écrits en TypeScript dans `assets/ts/` ; `npm run build` les compile aux mêmes chemins, donc aucun fichier PHP ne change. Seuls des types ont été ajoutés (`querySelector<…>`, `as …`, paramètres optionnels) ; `assets/ts/globals.d.ts` décrit les API partagées sur `window`. Les `.js` compilés restent versionnés : l'hébergeur n'a pas besoin de Node.
+- **Choix :** TypeScript 5.9 et non 7 : la version 7 ajoute `"use strict"` en tête de chaque fichier, ce qui aurait pu changer le comportement des scripts.
+- **Vérification :** `tsc` sans erreur ; le code produit est identique à l'ancien pour les 22 fichiers (comparaison sans commentaires ni mise en forme). Le compilateur supprime quelques commentaires et lignes vides dans les `.js` ; ils restent dans les `.ts`. Navigateur à 390 et 1440 px avec un compte de test local : démo de l'accueil, inscription, onboarding (blocage à 0 genre, compteur), swipe (lecture, ← →, audio remis à zéro), Mes likes (note `<script>` affichée en texte, retrait confirmé, état vide), mini-lecteur et plein écran, musique conservée d'une page à l'autre, suggestions de recherche, profil, amis, Wrapped. Console : seulement l'échec d'installation du service worker, propre au navigateur de test et déjà présent avec l'ancien `sw.js`, et les transitions CSS entre pages. Aucune nouvelle erreur PHP.
+- **Non vérifié :** discussion (il faut deux comptes amis), envoi d'une photo de profil, mode hors ligne dans une application installée.
+- **Décision :** à relire ; rien n'est commité.

@@ -3,7 +3,8 @@
     const CLIP = 30;
     try { // page ouverte dans le cadre d'une page qui joue déjà (shell.js)
         window.MusicSwipeFramed = window.parent !== window && Boolean(window.parent.MusicSwipeHost);
-    } catch {
+    }
+    catch {
         window.MusicSwipeFramed = false;
     }
     const FADE_IN = 0.6;
@@ -11,18 +12,19 @@
     const read = (key, fallback) => {
         try {
             return localStorage.getItem(key) ?? fallback;
-        } catch {
+        }
+        catch {
             return fallback; // stockage bloqué : réglages par défaut
         }
     };
     const write = (key, value) => {
         try {
             localStorage.setItem(key, value);
-        } catch { /* réglage gardé pour cette page seulement */ }
+        }
+        catch { /* réglage gardé pour cette page seulement */ }
     };
     let volume = Math.min(1, Math.max(0, Number(read('ms-volume', '1')) || 0));
     const listeners = [];
-
     // Historique : une écoute par morceau, secondes réellement entendues
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
     const watch = (audio) => {
@@ -37,7 +39,7 @@
                     keepalive: true, // envoyé même si on quitte la page
                     headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
                     body: JSON.stringify({ ...key, seconds }),
-                }).catch(() => {}); // l'écoute continue même si la note échoue
+                }).catch(() => { }); // l'écoute continue même si la note échoue
             }
             heard = 0;
             last = null;
@@ -57,8 +59,7 @@
         window.addEventListener('pagehide', flush);
         return flush;
     };
-
-    const attach = (audio, { tick = () => {}, end = () => {}, fades = () => [FADE_IN, FADE_OUT] }) => {
+    const attach = (audio, { tick = () => { }, end = () => { }, fades = () => [FADE_IN, FADE_OUT] }) => {
         let finishing = false;
         const flush = watch(audio);
         const clip = () => Math.min(CLIP, Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : CLIP);
@@ -93,7 +94,6 @@
         return { position, left: () => clip() - audio.currentTime };
     };
     const notify = () => listeners.forEach((listener) => listener());
-
     window.MusicSwipeListen = {
         attach,
         total: () => CLIP,

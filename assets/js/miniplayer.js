@@ -10,23 +10,22 @@
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
     const players = $$('[data-mini-audio]'); // deux éléments, pour le fondu enchaîné
     let audio = players[0];
-    let outgoing = null;  // extrait qui se termine pendant que le suivant démarre
+    let outgoing = null; // extrait qui se termine pendant que le suivant démarre
     let incoming = null;
     let fading = null;
-    let page = root;      // contenu affiché : celui-ci, ou celui du cadre (shell.js)
+    let page = root; // contenu affiché : celui-ci, ou celui du cadre (shell.js)
     const mini = $('[data-mini]');
     const full = $('[data-full]');
     const toast = $('[data-music-toast]');
-    let current = null;   // bouton du titre en cours
-    let list = null;      // liste affichée d'où vient la lecture
-    let queue = [];       // boutons, dans l'ordre d'écoute
+    let current = null; // bouton du titre en cours
+    let list = null; // liste affichée d'où vient la lecture
+    let queue = []; // boutons, dans l'ordre d'écoute
     let shuffled = false;
-    let repeat = 'off';   // off | all | one
+    let repeat = 'off'; // off | all | one
     const removed = new Set();
-    let sleepAt = 0;      // heure d'arrêt (ms), ou -1 : fin du titre
+    let sleepAt = 0; // heure d'arrêt (ms), ou -1 : fin du titre
     let toastTimer = null;
     let failures = 0;
-
     const showToast = (message) => {
         toast.textContent = message;
         toast.hidden = false;
@@ -34,9 +33,7 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
     };
-
     const likeOf = (button) => button?.closest('li')?.querySelector('[data-like]');
-
     const icons = { up: '↑', down: '↓', remove: '×' };
     // Position affichée sur l'écran verrouillé
     const showPosition = () => {
@@ -75,7 +72,6 @@
         renderQueue();
         showToast(next ? 'À écouter ensuite' : 'Ajouté à la file');
     };
-
     const renderQueue = () => {
         const upcoming = queue.slice(queue.indexOf(current) + 1, queue.indexOf(current) + 16);
         $('[data-full-queue]').replaceChildren(...upcoming.map((item) => {
@@ -93,18 +89,14 @@
             button.addEventListener('click', () => start(item, true));
             const label = item.dataset.title;
             row.className = 'full__row';
-            row.append(button,
-                queueButton('up', 'Monter ' + label, () => shift(item, -1)),
-                queueButton('down', 'Descendre ' + label, () => shift(item, 1)),
-                queueButton('remove', 'Retirer ' + label, () => {
-                    removed.add(item);
-                    queue = queue.filter((other) => other !== item);
-                    renderQueue();
-                }));
+            row.append(button, queueButton('up', 'Monter ' + label, () => shift(item, -1)), queueButton('down', 'Descendre ' + label, () => shift(item, 1)), queueButton('remove', 'Retirer ' + label, () => {
+                removed.add(item);
+                queue = queue.filter((other) => other !== item);
+                renderQueue();
+            }));
             return row;
         }));
     };
-
     const sameTrack = (button) => button === current
         || (button.ownerDocument !== current?.ownerDocument && button.dataset.src === current?.dataset.src);
     const render = () => {
@@ -120,7 +112,6 @@
         $('[data-full-like]').hidden = !heart;
         $('[data-full-like]').disabled = Boolean(heart?.disabled);
     };
-
     const tick = (position, total) => {
         const percent = Math.min(100, (position / total) * 100) + '%';
         $('[data-mini-fill]').style.width = percent;
@@ -130,7 +121,6 @@
         $('[data-full-bar]').setAttribute('aria-valuemax', String(total));
         $('[data-full-bar]').setAttribute('aria-valuenow', String(Math.floor(position)));
     };
-
     const shuffle = (items) => {
         for (let i = items.length - 1; i > 0; i -= 1) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -138,23 +128,21 @@
         }
         return items;
     };
-
     const buildQueue = () => {
         const all = [...list.querySelectorAll('[data-play]')];
         removed.clear();
         queue = shuffled ? [current, ...shuffle(all.filter((item) => item !== current))] : all;
     };
-
     // Le grand titre remplit sa ligne : il n'est mis en forme que lecteur ouvert (il lui faut une largeur)
     const fullTitle = () => {
         const element = $('[data-full-title]');
         if (full.open && window.MusicSwipeFx) {
             window.MusicSwipeFx.title(element, current?.dataset.title ?? '');
-        } else if (!window.MusicSwipeFx) {
+        }
+        else if (!window.MusicSwipeFx) {
             element.textContent = current?.dataset.title ?? '';
         }
     };
-
     const start = (button, fromQueue = false, crossing = false) => {
         current = button;
         const source = button.closest('[data-tracklist]');
@@ -176,7 +164,8 @@
         delete add.deezer;
         if (key.track) {
             add.track = key.track;
-        } else if (key.deezer) {
+        }
+        else if (key.deezer) {
             add.deezer = key.deezer;
         }
         tick(0, listen.total());
@@ -187,12 +176,14 @@
             incoming = audio;
             clearInterval(fading);
             fading = setInterval(listen.refresh, 50); // volume sans à-coups
-        } else {
+        }
+        else {
             stopFade();
         }
         if (audio.getAttribute('src') !== button.dataset.src || audio.error) {
             audio.src = button.dataset.src; // sinon déjà préchargé
-        } else {
+        }
+        else {
             audio.currentTime = 0;
         }
         const from = Number(button.dataset.start) || 0;
@@ -228,17 +219,17 @@
             }
         });
     };
-
     const toggle = (button) => {
         if (!current || !sameTrack(button) || audio.error) {
             start(button);
-        } else if (audio.paused) {
+        }
+        else if (audio.paused) {
             audio.play().catch(() => showToast('Extrait indisponible'));
-        } else {
+        }
+        else {
             pause();
         }
     };
-
     const move = (step) => {
         if (!current) {
             return false;
@@ -256,7 +247,6 @@
         }
         return false;
     };
-
     const syncQueue = () => {
         if (list) {
             const extra = [...list.querySelectorAll('[data-play]')].filter((item) => !queue.includes(item) && !removed.has(item));
@@ -264,7 +254,6 @@
             renderQueue();
         }
     };
-
     // Fondu enchaîné : les deux extraits se superposent quelques secondes, jamais plus (30 s chacun, listen.js)
     const following = () => queue[queue.indexOf(current) + 1] ?? (repeat === 'all' ? queue[0] : undefined);
     let cross = Math.min(5, Math.max(0, Number(listen.read('ms-cross', '3')) || 0));
@@ -272,7 +261,7 @@
     const canFade = players[0].volume === 0.5;
     players[0].volume = listen.volume();
     let canCross = canFade; // iPhone : volume réservé aux boutons, donc pas de superposition
-    const preload = () => { // le titre suivant est prêt dans l'autre lecteur
+    const preload = () => {
         const idle = players.find((other) => other !== audio);
         const next = following();
         if (next && next !== current && idle.getAttribute('src') !== next.dataset.src) {
@@ -324,7 +313,6 @@
         render();
         showToast('Minuterie terminée. Bonne nuit !');
     };
-
     players.forEach((player) => {
         const clip = listen.attach(player, {
             fades: () => [player === incoming ? cross : 0.6, player === outgoing ? cross : 1.2],
@@ -335,7 +323,8 @@
                 tick(position, total);
                 if (sleepAt > 0 && sleepReached()) {
                     sleepNow();
-                } else if (cross > 0 && canCross && !outgoing && !player.paused && clip.left() <= cross && sleepAt !== -1 && repeat !== 'one') {
+                }
+                else if (cross > 0 && canCross && !outgoing && !player.paused && clip.left() <= cross && sleepAt !== -1 && repeat !== 'one') {
                     const next = following();
                     if (next && next !== current) {
                         start(next, true, true);
@@ -381,7 +370,6 @@
         listen.write('ms-cross', String(cross));
         showToast(cross > 0 ? 'Fondu enchaîné réglé' : 'Fondu enchaîné désactivé');
     });
-
     // --- Lecteur plein écran ---------------------------------------------------
     $('[data-full-open]').addEventListener('click', () => {
         full.showModal();
@@ -415,7 +403,7 @@
     // Écran verrouillé, casque, clavier multimédia
     if ('mediaSession' in navigator) {
         const actions = {
-            play: () => audio.play().catch(() => {}),
+            play: () => audio.play().catch(() => { }),
             pause,
             previoustrack: () => move(-1),
             nexttrack: () => move(1),
@@ -424,7 +412,8 @@
         Object.entries(actions).forEach(([name, action]) => {
             try {
                 navigator.mediaSession.setActionHandler(name, action);
-            } catch { /* commande inconnue de ce navigateur */ }
+            }
+            catch { /* commande inconnue de ce navigateur */ }
         });
     }
     $('[data-full-like]').addEventListener('click', () => {
@@ -437,7 +426,6 @@
     volume.closest('label').hidden = !canFade; // iPhone : boutons de l'appareil
     volume.value = String(Math.round(listen.volume() * 100));
     volume.addEventListener('input', () => listen.setVolume(Number(volume.value) / 100));
-
     const like = async (button) => {
         button.disabled = true;
         const body = button.dataset.track ? { track_id: Number(button.dataset.track) } : { deezer_id: Number(button.dataset.deezer) };
@@ -457,12 +445,12 @@
             }
             showToast(payload.data.challenge ? 'Défi du jour réussi : +30 XP !' : 'Ajouté à Mes likes');
             render();
-        } catch (error) {
+        }
+        catch (error) {
             button.disabled = false;
             showToast(error instanceof TypeError || error instanceof SyntaxError ? 'Ajout impossible. Vérifie ta connexion.' : error.message);
         }
     };
-
     // Une page de musique : celle-ci, puis celles ouvertes dans le cadre
     const bind = (content) => {
         const home = content.ownerDocument;
@@ -472,9 +460,11 @@
             const first = event.target.closest('[data-play-first]');
             if (play) {
                 toggle(play);
-            } else if (heart) {
+            }
+            else if (heart) {
                 like(heart);
-            } else if (first) {
+            }
+            else if (first) {
                 const name = first.dataset.playFirst; // liste précise, sinon la première de la page
                 const track = content.querySelector(`[data-tracklist]${name ? `[aria-label="${name}"]` : ''} [data-play]`);
                 if (track) {
@@ -487,7 +477,8 @@
             queue = queue.filter((item) => item !== event.detail);
             if (current && sameTrack(event.detail)) {
                 stop();
-            } else {
+            }
+            else {
                 renderQueue();
             }
         });
@@ -509,13 +500,12 @@
         });
     };
     bind(root);
-
     window.MusicSwipeHost = {
         active: () => current !== null,
         pause,
         players,
         keep: [mini, full, $('[data-add-dialog]'), toast, ...players],
-        show: (content) => { // content : racine [data-music] du cadre, ou rien pour revenir à cette page
+        show: (content) => {
             page = content ?? root;
             if (content) {
                 bind(content);

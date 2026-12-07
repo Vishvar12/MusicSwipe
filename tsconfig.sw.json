@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "WebWorker"],
+    "rootDir": "assets/ts/sw",
+    "outDir": ".",
+    "strict": false,
+    "alwaysStrict": false,
+    "noImplicitAny": false,
+    "removeComments": false,
+    "newLine": "lf",
+    "skipLibCheck": true
+  },
+  "files": ["assets/ts/sw/sw.ts"]
+}

@@ -7,11 +7,9 @@
     if (!root || !player) {
         return;
     }
-
     const SWIPE_THRESHOLD = 100; // px à parcourir pour valider un glissement
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
-
     const $ = (selector) => root.querySelector(selector);
     const card = $('[data-card]');
     const views = root.querySelectorAll('[data-view]');
@@ -30,21 +28,18 @@
     const peeks = root.querySelectorAll('[data-peek]');
     let superAvailable = false;
     let canUndo = false;
-
     let queue = [];
     let current = null;
     let remaining = 0;
     let busy = false;
     let pendingAction = null;
     let toastTimer = null;
-
     // --- Affichage -----------------------------------------------------------
     const showView = (name) => {
         views.forEach((view) => { view.hidden = view.dataset.view !== name; });
         controls.forEach((el) => { el.hidden = name === 'error'; });
         setButtons(name === 'ready' && !busy);
     };
-
     const setButtons = (enabled) => {
         likeButton.disabled = !enabled;
         dislikeButton.disabled = !enabled;
@@ -52,19 +47,16 @@
         sendButton.disabled = !enabled;
         undoButton.disabled = busy || !canUndo;
     };
-
     const setRemaining = (count) => {
         remaining = count;
         remainingText.textContent = count + (count > 1 ? ' morceaux restants' : ' morceau restant');
     };
-
     const showToast = (message) => {
         $('[data-toast-text]').textContent = message;
         toast.hidden = false;
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
     };
-
     const resetCardPosition = () => {
         const leaving = card.classList.contains('is-leaving');
         card.classList.remove('is-dragging', 'is-leaving');
@@ -79,7 +71,6 @@
         }
         delete card.dataset.intent;
     };
-
     // Les boutons et le reflet de la carte répondent au geste
     const pull = (x, up) => {
         root.style.setProperty('--like', Math.max(0, Math.min(1, x / 160)).toFixed(2));
@@ -88,7 +79,6 @@
         card.style.setProperty('--mx', (50 + x / 4).toFixed(1) + '%');
         card.style.setProperty('--my', (20 - up / 5).toFixed(1) + '%');
     };
-
     const renderCard = (track) => {
         resetCardPosition();
         $('[data-track-title]').textContent = track.title;
@@ -108,7 +98,6 @@
         $('[data-track-score]').textContent = track.score + ' % compatible';
         player.load(track.preview_url);
         player.autoPlay();
-
         // La pochette éclaire la page, son titre s'affiche en grand derrière la carte
         window.MusicSwipeLight?.cover(track.cover_url);
         window.MusicSwipeFx?.title($('[data-swipe-title]'), track.title.replace(/\s*[([-].*$/, '') || track.title);
@@ -119,7 +108,6 @@
             }
         });
     };
-
     // --- Appels serveur ------------------------------------------------------
     const api = async (url, { method = 'GET', body } = {}) => {
         const headers = { Accept: 'application/json' };
@@ -135,7 +123,8 @@
                 credentials: 'same-origin',
                 body: body === undefined ? undefined : JSON.stringify(body),
             });
-        } catch {
+        }
+        catch {
             // Réseau coupé : pas de message technique du navigateur, l'appelant affiche un texte clair
             throw new Error('');
         }
@@ -146,7 +135,8 @@
         let payload = null;
         try {
             payload = await response.json();
-        } catch {
+        }
+        catch {
             payload = null;
         }
         if (!response.ok || !payload || !payload.ok) {
@@ -154,7 +144,6 @@
         }
         return payload.data;
     };
-
     const loadTracks = async () => {
         showView('loading');
         remainingText.textContent = 'Chargement…';
@@ -165,20 +154,22 @@
             canUndo = data.can_undo;
             setRemaining(data.remaining);
             next();
-        } catch {
+        }
+        catch {
             remainingText.textContent = '';
             showView('error');
         }
     };
-
     const next = () => {
         current = queue.shift() ?? null;
         if (current) {
             renderCard(current);
             showView('ready');
-        } else if (remaining > 0) {
+        }
+        else if (remaining > 0) {
             loadTracks(); // la file locale est vide mais il reste des morceaux côté serveur
-        } else {
+        }
+        else {
             player.stop();
             setRemaining(0);
             peeks.forEach((peek) => { peek.hidden = true; });
@@ -187,7 +178,6 @@
             showView('empty');
         }
     };
-
     const leaveAnimation = (action) => new Promise((resolve) => {
         if (reducedMotion) {
             resolve();
@@ -208,7 +198,6 @@
         card.style.transform = `translateX(${direction * 120}%) rotate(${direction * 18}deg)`;
         setTimeout(resolve, 250);
     });
-
     const decide = async (action) => {
         if (!current || busy || (action === 'super' && !superAvailable)) {
             return false;
@@ -220,7 +209,6 @@
         player.stop(); // l'audio s'arrête à chaque swipe
         swipeError.hidden = true;
         card.dataset.intent = action;
-
         try {
             const data = await api(root.dataset.apiSwipe, {
                 method: 'POST',
@@ -232,9 +220,11 @@
             if (data.challenge) {
                 showToast('Défi du jour réussi : +30 XP !');
                 rain();
-            } else if (action === 'like') {
+            }
+            else if (action === 'like') {
                 showToast('Ajouté à Mes likes');
-            } else if (action === 'super') {
+            }
+            else if (action === 'super') {
                 showToast('Super like !');
                 rain();
             }
@@ -247,7 +237,8 @@
                 showMatch(data.matches, title);
             }
             return true;
-        } catch (error) {
+        }
+        catch (error) {
             busy = false;
             resetCardPosition();
             swipeErrorText.textContent = error.message || "Ton choix n'a pas pu être enregistré. Vérifie ta connexion.";
@@ -256,7 +247,6 @@
             return false;
         }
     };
-
     // --- Effets ----------------------------------------------------------------
     const rain = () => {
         if (reducedMotion) {
@@ -273,7 +263,6 @@
             box.append(heart);
         }
     };
-
     const matchDialog = $('[data-match]');
     const showMatch = (matches, title) => {
         const names = matches.map((match) => match.pseudo).join(', ');
@@ -284,7 +273,6 @@
         matchDialog.showModal();
     };
     $('[data-match-close]').addEventListener('click', () => matchDialog.close());
-
     // --- Annuler le dernier swipe ------------------------------------------------
     const undo = async () => {
         if (busy || !canUndo) {
@@ -308,14 +296,14 @@
                 showView('ready');
                 showToast('Swipe annulé');
             }
-        } catch (error) {
+        }
+        catch (error) {
             busy = false;
             canUndo = false;
             showToast(error.message || "Le swipe n'a pas pu être annulé.");
         }
         setButtons(!card.hidden);
     };
-
     // --- Envoyer à un ami (le morceau est liké puis envoyé) ------------------------
     const sendDialog = $('[data-send-dialog]');
     const sendList = $('[data-send-list]');
@@ -346,25 +334,25 @@
                     try {
                         await api('api/send_message.php', { method: 'POST', body: { friendship_id: friend.id, track_id: track.id } });
                         showToast(`Envoyé à ${friend.pseudo}`);
-                    } catch (error) {
+                    }
+                    catch (error) {
                         showToast(error.message || "Le son n'a pas pu être envoyé.");
                     }
                 });
                 item.append(button);
                 return item;
             }));
-        } catch {
+        }
+        catch {
             $('[data-send-state]').textContent = 'Impossible de charger tes amis. Ferme puis réessaie.';
         }
     };
     $('[data-send-close]').addEventListener('click', () => sendDialog.close());
-
     // --- Glisser à la souris ou au doigt -------------------------------------
     let startX = null;
     let startY = 0;
     let deltaX = 0;
     let deltaY = 0;
-
     card.addEventListener('pointerdown', (event) => {
         if (busy || event.button !== 0 || event.target.closest('button')) {
             return;
@@ -376,7 +364,6 @@
         card.setPointerCapture(event.pointerId);
         card.classList.add('is-dragging');
     });
-
     card.addEventListener('pointermove', (event) => {
         if (startX === null) {
             return;
@@ -390,15 +377,17 @@
         pull(deltaX, superAvailable && Math.abs(deltaY) > Math.abs(deltaX) ? up : 0);
         if (superAvailable && deltaY < -60 && Math.abs(deltaY) > Math.abs(deltaX)) {
             card.dataset.intent = 'super';
-        } else if (deltaX > 40) {
+        }
+        else if (deltaX > 40) {
             card.dataset.intent = 'like';
-        } else if (deltaX < -40) {
+        }
+        else if (deltaX < -40) {
             card.dataset.intent = 'dislike';
-        } else {
+        }
+        else {
             delete card.dataset.intent;
         }
     });
-
     const endDrag = () => {
         if (startX === null) {
             return;
@@ -407,17 +396,19 @@
         card.classList.remove('is-dragging');
         if (superAvailable && deltaY < -SWIPE_THRESHOLD && Math.abs(deltaY) > Math.abs(deltaX)) {
             decide('super');
-        } else if (deltaX > SWIPE_THRESHOLD) {
+        }
+        else if (deltaX > SWIPE_THRESHOLD) {
             decide('like');
-        } else if (deltaX < -SWIPE_THRESHOLD) {
+        }
+        else if (deltaX < -SWIPE_THRESHOLD) {
             decide('dislike');
-        } else {
+        }
+        else {
             resetCardPosition();
         }
     };
     card.addEventListener('pointerup', endDrag);
     card.addEventListener('pointercancel', endDrag);
-
     // --- Boutons et clavier --------------------------------------------------
     likeButton.addEventListener('click', () => decide('like'));
     dislikeButton.addEventListener('click', () => decide('dislike'));
@@ -426,7 +417,6 @@
     sendButton.addEventListener('click', openSend);
     $('[data-swipe-retry]').addEventListener('click', () => decide(pendingAction));
     $('[data-reload]').addEventListener('click', loadTracks);
-
     document.addEventListener('keydown', (event) => {
         if (document.querySelector('dialog[open]')) {
             return;
@@ -442,18 +432,20 @@
         if (event.key === 'ArrowRight') {
             event.preventDefault();
             decide('like');
-        } else if (event.key === 'ArrowLeft') {
+        }
+        else if (event.key === 'ArrowLeft') {
             event.preventDefault();
             decide('dislike');
-        } else if (event.key === 'ArrowUp') {
+        }
+        else if (event.key === 'ArrowUp') {
             event.preventDefault();
             decide('super');
-        } else if (event.key === ' ' && !event.target.closest('a, button')) {
+        }
+        else if (event.key === ' ' && !event.target.closest('a, button')) {
             // Sur un bouton ou un lien, Espace garde son comportement natif (activer l'élément)
             event.preventDefault();
             player.toggle();
         }
     });
-
     loadTracks();
 })();

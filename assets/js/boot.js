@@ -6,5 +6,6 @@
         if (window.parent !== window && window.parent.MusicSwipeHost) {
             html.classList.add('is-framed');
         }
-    } catch { /* cadre d'un autre site : impossible ici (frame-ancestors 'self') */ }
+    }
+    catch { /* cadre d'un autre site : impossible ici (frame-ancestors 'self') */ }
 })();
