@@ -85,5 +85,17 @@ check('swipe trop ancien : rien à annuler', take_undoable_swipe(), null);
 $_SESSION['last_swipe'] = 42; // ancien format de session
 check('ancien format de session ignoré', take_undoable_swipe(), null);
 
+// --- Imports Deezer limités par session (revue T35) ---
+$_SESSION = [];
+$granted = 0;
+for ($i = 0; $i < DEEZER_IMPORTS_MAX + 5; $i++) {
+    $granted += take_deezer_import_slot() ? 1 : 0;
+}
+check('imports Deezer plafonnés par fenêtre', $granted, DEEZER_IMPORTS_MAX);
+$_SESSION['deezer_imports'] = array_fill(0, DEEZER_IMPORTS_MAX, time() - DEEZER_IMPORTS_WINDOW);
+check('imports anciens libérés', take_deezer_import_slot(), true);
+$_SESSION['deezer_imports'] = 'abc';
+check('compteur de session invalide ignoré', take_deezer_import_slot(), true);
+
 echo "$passed réussi(s), $failed échec(s)\n";
 exit($failed === 0 ? 0 : 1);
