@@ -8,6 +8,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/years.php';
 
 const DEEZER_TIMEOUT = 6;
+/** Imports de nouveaux titres Deezer par session : au plus DEEZER_IMPORTS_MAX par fenêtre (revue T35). */
+const DEEZER_IMPORTS_MAX = 60;
+const DEEZER_IMPORTS_WINDOW = 600;
 
 /**
  * Appelle Deezer. Retourne null en cas d'échec (journalisé) : la page reste utilisable.
@@ -119,6 +122,33 @@ function store_deezer_track(PDO $pdo, array $track, int $genreId): int
 }
 
 /**
+ * Réserve un import Deezer pour la session courante ; false si la limite est atteinte.
+ * Empêche un compte de remplir le catalogue ou d'enchaîner les appels à Deezer avec des identifiants au hasard.
+ */
+function take_deezer_import_slot(): bool
+{
+    // Les API ferment la session tôt pour ne pas bloquer les autres requêtes : on la rouvre le temps de compter
+    $reopen = session_status() !== PHP_SESSION_ACTIVE && session_id() !== '' && !headers_sent();
+    if ($reopen) {
+        session_start();
+    }
+    $now = time();
+    $recent = array_values(array_filter(
+        (array) ($_SESSION['deezer_imports'] ?? []),
+        static fn ($at): bool => is_int($at) && $now - $at < DEEZER_IMPORTS_WINDOW
+    ));
+    $allowed = count($recent) < DEEZER_IMPORTS_MAX;
+    if ($allowed) {
+        $recent[] = $now;
+    }
+    $_SESSION['deezer_imports'] = $recent;
+    if ($reopen) {
+        session_write_close();
+    }
+    return $allowed;
+}
+
+/**
  * Ajoute un morceau connu seulement par son identifiant Deezer (like depuis la recherche, un album…).
  */
 function import_deezer_id(PDO $pdo, int $deezerId): ?int
@@ -128,6 +158,10 @@ function import_deezer_id(PDO $pdo, int $deezerId): ?int
     $id = $stmt->fetchColumn();
     if ($id !== false) {
         return (int) $id;
+    }
+    if (!take_deezer_import_slot()) {
+        error_log('MusicSwipe deezer : limite d\'imports atteinte pour la session');
+        return null;
     }
     $data = deezer_get('track/' . $deezerId);
     $track = $data === null ? null : deezer_track($data);

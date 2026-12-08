@@ -25,7 +25,7 @@ try {
         'data' => [
             'tracks'    => get_next_tracks($pdo, $userId),
             'super'     => super_like_available($pdo, $userId),
-            'can_undo'  => isset($_SESSION['last_swipe']),
+            'can_undo'  => has_undoable_swipe(),
             'remaining' => count_remaining_tracks($pdo, $userId),
         ],
     ]);

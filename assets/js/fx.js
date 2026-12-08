@@ -195,8 +195,17 @@
         if (!element) {
             return;
         }
+        // Lignes imposées par des <br> : lues nœud par nœud, sans innerHTML (revue T35)
         const lines = text === undefined && element.querySelector('br')
-            ? element.innerHTML.split(/<br\s*\/?>/i).map((part) => { const span = document.createElement('span'); span.innerHTML = part; return span.textContent.trim(); })
+            ? [...element.childNodes].reduce((parts, node) => {
+                if (node.nodeName === 'BR') {
+                    parts.push('');
+                }
+                else {
+                    parts[parts.length - 1] += node.textContent;
+                }
+                return parts;
+            }, ['']).map((part) => part.trim())
             : null;
         const words = (text ?? element.textContent).trim().replace(/\s+/g, ' ');
         if (titles.get(element)?.text === words) {

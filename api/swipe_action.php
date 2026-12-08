@@ -59,7 +59,7 @@ try {
             $stmt->execute(['pid' => get_user_playlist_id($pdo, $userId), 'tid' => $trackId]);
         }
         $pdo->commit();
-        $_SESSION['last_swipe'] = $trackId; // annulable une fois (api/undo_swipe.php)
+        remember_swipe($trackId, $action); // annulable une fois, pendant UNDO_SECONDS (api/undo_swipe.php)
     } catch (PDOException $e) {
         $pdo->rollBack();
         if ($e->getCode() !== '23000') {
