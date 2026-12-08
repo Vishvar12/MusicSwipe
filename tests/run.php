@@ -14,6 +14,7 @@ require __DIR__ . '/../includes/functions.php';
 require __DIR__ . '/../includes/likes.php';
 require __DIR__ . '/../includes/avatar.php';
 require __DIR__ . '/../includes/tracks.php';
+require __DIR__ . '/../includes/describe.php';
 
 $passed = 0;
 $failed = 0;
@@ -96,6 +97,80 @@ $_SESSION['deezer_imports'] = array_fill(0, DEEZER_IMPORTS_MAX, time() - DEEZER_
 check('imports anciens libérés', take_deezer_import_slot(), true);
 $_SESSION['deezer_imports'] = 'abc';
 check('compteur de session invalide ignoré', take_deezer_import_slot(), true);
+
+// --- describe_criteria() : « Décris ta playlist », mots reconnus et listes blanches (US-28) ---
+// Genres fixes (pas ceux de la base) : identifiants volontairement différents de leur rang.
+$dGenres = [['id' => 21, 'name' => 'Rap'], ['id' => 22, 'name' => 'Jazz'], ['id' => 23, 'name' => 'Électro'],
+    ['id' => 24, 'name' => 'R&B'], ['id' => 25, 'name' => 'Chanson française'], ['id' => 26, 'name' => 'Rock']];
+$describe = static fn (array $input): array => describe_criteria($input, $dGenres);
+// Chemin normal : genre, époque et envie reconnus dans le texte (US-28 nominal)
+$c = $describe(['q' => 'du rap des années 2000, des pépites']);
+check('texte complet : genre reconnu', $c['genre'], 21);
+check('texte complet : époque reconnue', $c['decade'], 2000);
+check('texte complet : envie « pépites » reconnue', $c['known'], 'pepites');
+check('texte complet : texte reconnu', $c['unknown'], false);
+check('aucun critère : rien de choisi, pas de message « non reconnu »', $describe([]),
+    ['q' => '', 'genre' => 0, 'decade' => 0, 'known' => '', 'source' => '', 'size' => 20, 'unknown' => false]);
+// Genres : majuscules, accents, autres écritures, mot entier seulement
+check('genre en majuscules reconnu', $describe(['q' => 'JAZZ'])['genre'], 22);
+check('genre écrit sans accent reconnu', $describe(['q' => 'electro'])['genre'], 23);
+check('« hip-hop » reconnu comme Rap', $describe(['q' => 'hip-hop'])['genre'], 21);
+check('« R&B » reconnu', $describe(['q' => 'du R&B'])['genre'], 24);
+check('« chanson française » reconnue', $describe(['q' => 'chanson française'])['genre'], 25);
+check('« rapide » ne veut pas dire Rap', $describe(['q' => 'rapide'])['genre'], 0);
+check('« jazzy » ne veut pas dire Jazz', $describe(['q' => 'jazzy'])['genre'], 0);
+check('genre absent de la liste non reconnu (k-pop)', $describe(['q' => 'kpop'])['genre'], 0);
+check('genre absent de la liste : texte non reconnu', $describe(['q' => 'kpop'])['unknown'], true);
+// Époques : DECADES = années 60 à 2020
+check('« années 80 » => 1980', $describe(['q' => 'années 80'])['decade'], 1980);
+check('« 1990 » => 1990', $describe(['q' => 'tubes de 1990'])['decade'], 1990);
+check('« 70s » => 1970', $describe(['q' => 'disco 70s'])['decade'], 1970);
+check('« années 2010 » => 2010', $describe(['q' => 'années 2010'])['decade'], 2010);
+check('époque hors liste (1950) ignorée', $describe(['q' => 'rock 1950'])['decade'], 0);
+check('année non ronde (1985) ignorée', $describe(['q' => 'rock 1985'])['decade'], 0);
+// Envie et source reconnues
+check('« tubes » => titres connus', $describe(['q' => 'des tubes'])['known'], 'connus');
+check('« méconnus » => pépites', $describe(['q' => 'des titres méconnus'])['known'], 'pepites');
+check('« nouveautés » => jamais swipés', $describe(['q' => 'des nouveautés'])['source'], 'nouveaux');
+check('« mes likes » => mes likes', $describe(['q' => 'dans mes likes'])['source'], 'likes');
+// Les choix du formulaire passent avant les mots du texte
+check('genre choisi prioritaire sur le texte', $describe(['q' => 'rap', 'genre' => '22'])['genre'], 22);
+check('époque choisie prioritaire sur le texte', $describe(['q' => 'années 80', 'decade' => '1990'])['decade'], 1990);
+check('envie choisie prioritaire sur le texte', $describe(['q' => 'pépites', 'known' => 'connus'])['known'], 'connus');
+check('texte inconnu mais choix fait : pas de message « non reconnu »', $describe(['q' => 'blabla', 'genre' => '22'])['unknown'], false);
+// Texte non reconnu (US-28 erreur)
+check('texte non reconnu signalé', $describe(['q' => 'blabla truc'])['unknown'], true);
+check('balise script : non reconnue, gardée comme texte', $describe(['q' => '<script>alert(1)</script>']),
+    ['q' => '<script>alert(1)</script>', 'genre' => 0, 'decade' => 0, 'known' => '', 'source' => '', 'size' => 20, 'unknown' => true]);
+check('injection SQL : non reconnue, gardée comme texte', $describe(['q' => "' OR 1=1 --"])['q'], "' OR 1=1 --");
+// Texte : espaces, longueur maximale (maxlength 120 du champ), encodage, tableau
+check('texte nettoyé des espaces', $describe(['q' => '  jazz  '])['q'], 'jazz');
+check('texte de 120 caractères gardé entier', $describe(['q' => str_repeat('é', 120)])['q'], str_repeat('é', 120));
+check('texte de 121 caractères coupé à 120', mb_strlen($describe(['q' => str_repeat('é', 121)])['q']), 120);
+check('emoji comptés comme 1 caractère', $describe(['q' => str_repeat('🎵', 130)])['q'], str_repeat('🎵', 120));
+check('texte en UTF-8 invalide ignoré', $describe(['q' => "jazz \xff"])['q'], '');
+check('texte envoyé en tableau ignoré', $describe(['q' => ['jazz']])['q'], '');
+// Listes blanches des choix
+check('genre choisi de la liste conservé', $describe(['genre' => '25'])['genre'], 25);
+check('genre inexistant ignoré', $describe(['genre' => '999'])['genre'], 0);
+check('genre négatif ignoré', $describe(['genre' => '-21'])['genre'], 0);
+check('genre en tableau ignoré', $describe(['genre' => ['21']])['genre'], 0);
+check('époque de la liste conservée', $describe(['decade' => '1960'])['decade'], 1960);
+check('époque hors liste ignorée', $describe(['decade' => '1985'])['decade'], 0);
+check('envie « pepites » conservée', $describe(['known' => 'pepites'])['known'], 'pepites');
+check('envie inconnue ignorée', $describe(['known' => 'CONNUS'])['known'], '');
+check('envie en injection SQL ignorée', $describe(['known' => "connus' OR 1=1 --"])['known'], '');
+check('source « likes » conservée', $describe(['source' => 'likes'])['source'], 'likes');
+check('source inconnue ignorée', $describe(['source' => 'tous_les_comptes'])['source'], '');
+check('source en tableau ignorée', $describe(['source' => ['likes']])['source'], '');
+foreach (DESCRIBE_SIZES as $size) {
+    check("nombre de titres $size conservé", $describe(['size' => (string) $size])['size'], $size);
+}
+check('nombre de titres hors liste (15) => 20', $describe(['size' => '15'])['size'], 20);
+check('nombre de titres 0 => 20', $describe(['size' => '0'])['size'], 20);
+check('nombre de titres négatif => 20', $describe(['size' => '-40'])['size'], 20);
+check('nombre de titres énorme => 20', $describe(['size' => '100000'])['size'], 20);
+check('nombre de titres en tableau => 20', $describe(['size' => ['40']])['size'], 20);
 
 echo "$passed réussi(s), $failed échec(s)\n";
 exit($failed === 0 ? 0 : 1);

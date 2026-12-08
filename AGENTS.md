@@ -57,6 +57,16 @@ config.example.php   modèle de config (versionné) ; config.local.php (ignoré)
 7. **Erreurs :** jamais de `$e->getMessage()` affiché à l'utilisateur ; journaliser avec `error_log()` et afficher un message générique.
 8. **Secrets :** identifiants BDD seulement dans `config.local.php` (ignoré par Git). Vérifier `git status` avant chaque commit.
 
+## Agents spécialisés (`.claude/agents/`)
+Trois sous-agents Claude Code appliquent la méthode de la séance 5. Chacun travaille dans son propre contexte : la demande doit donc contenir tout ce qu'il doit savoir (fichiers, étapes, attendu, obtenu).
+| Agent | Quand l'utiliser | Ce qu'il peut faire |
+|---|---|---|
+| `code-reviewer` | Après chaque ticket, avant de committer ou de fusionner : relire `git diff main...HEAD` | Lecture seule ; rend un tableau S1 à S4 (fichier:ligne, risque, correction, confiance) et propose Accepter / Corriger / Rejeter |
+| `bug-fixer` | Dès qu'un bug, une erreur ou un test en échec apparaît | Reproduire, isoler, lire l'erreur exacte, hypothèses classées, une correction minimale, test de non-régression, casse volontaire, rapport dans `docs/bugs/` ; « diagnostic seulement » = ne modifie rien |
+| `test-writer` | Après une fonction ou une page ajoutée ou corrigée, ou pour un critère d'acceptation sans test | Écrit des tests dans `tests/run.php` ou `tests/*.sh` à partir de PROJECT.md, sans framework, et prouve chacun par la casse volontaire ; ne touche pas au code de l'application |
+
+Appel : « Utilise l'agent code-reviewer pour relire la branche », ou `@agent-bug-fixer` suivi du signalement. Aucun agent ne commite, ne pousse ni ne fusionne : l'étudiant relit le diff et décide. Une remarque d'agent se vérifie dans le code avant d'être corrigée, et la décision se note dans `AI-LOG.md`.
+
 ## Interdits
 - Aucun secret ni mot de passe réel dans un fichier versionné.
 - Aucune concaténation SQL.
