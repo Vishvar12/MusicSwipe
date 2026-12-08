@@ -52,7 +52,12 @@ function save_avatar(PDO $pdo, int $userId, mixed $file): ?string
         return 'La photo ne doit pas dépasser 5 Mo.';
     }
 
-    $jpeg = encode_avatar($file['tmp_name']);
+    try {
+        $jpeg = encode_avatar($file['tmp_name']);
+    } catch (Throwable $e) { // image piégée ou GD en échec : message générique, détail journalisé (revue T35)
+        error_log('MusicSwipe avatar : ' . $e->getMessage());
+        return "La photo n'a pas pu être traitée. Essaie une autre image.";
+    }
     if ($jpeg === null) {
         return 'Choisis une image JPG, PNG ou WebP valide.';
     }
@@ -111,6 +116,9 @@ function encode_avatar(string $path): ?string
         $angle = [3 => 180, 6 => -90, 8 => 90][$orientation] ?? 0;
         if ($angle !== 0) {
             $source = imagerotate($source, $angle, 0);
+            if ($source === false) {
+                return null;
+            }
         }
     }
 
