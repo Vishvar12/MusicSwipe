@@ -24,6 +24,17 @@ function has_undoable_swipe(): bool
 }
 
 /**
+ * Oublie le swipe annulable de ce morceau : retiré de « Mes likes » puis remis autrement, il ne doit plus être annulé (revue T37).
+ */
+function forget_undoable_swipe(int $trackId): void
+{
+    $last = $_SESSION['last_swipe'] ?? null;
+    if (is_array($last) && (int) ($last['track'] ?? 0) === $trackId) {
+        unset($_SESSION['last_swipe']);
+    }
+}
+
+/**
  * Dernier swipe ['track' => id, 'action' => like|dislike] s'il est encore annulable (null sinon).
  * Une seule annulation possible.
  */

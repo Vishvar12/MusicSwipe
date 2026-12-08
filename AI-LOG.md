@@ -385,3 +385,12 @@
 - **Résultat :** [`docs/lighthouse.md`](docs/lighthouse.md) : 7 pages × 2 profils. Accessibilité, bonnes pratiques et SEO à 96–100 ; performance à 97–99 sur desktop et 70–96 sur mobile (MAMP sans compression). 2 défauts d'accessibilité S3 : L1 contraste 4,08:1 des étapes atténuées de l'accueil public, L2 liens des tuiles de 18–20 px de haut sur `accueil.php`.
 - **Vérification :** pages privées auditées avec un compte de test local ; dans chaque rapport, la page finale est la page demandée et non `login.php`. Causes de L1 et L2 lues dans le CSS ; renvois du rapport contrôlés (deux phrases corrigées : le lecteur d'écran n'a jamais été testé, et `docs/DEPLOY.md` ne parle pas encore de compression). Compte de test et cookie supprimés.
 - **Décision :** à relire. L1 et L2 à corriger dans `fix/a11y-lighthouse` ; compression à vérifier au déploiement.
+
+## 2026-12-08 — Ticket T38 — Fiabiliser « Annuler le dernier swipe »
+- **Outil :** Claude Code, prompt `tache.md` — **Branche :** `fix/undo-swipe`
+- **Résultat :** rapport [`docs/bugs/2026-12-08-undo-swipe.md`](docs/bugs/2026-12-08-undo-swipe.md) ; `forget_undoable_swipe()` appelée au retrait d'un like ; 404 avant la transaction quand rien n'est annulable ; `tests/undo_swipe.sh` + 3 tests unitaires.
+- **Choix :** option « oublier au retrait » plutôt qu'« oublier dans `like_track()` », car `like_track.php` ferme la session avant l'appel.
+- **Vérification :** bug reproduit (2 échecs) sur l'ancien code, 11/11 après correction ; 3 casses volontaires, chacune en échec au bon endroit. Une première série de casses était faussée par l'OPcache de MAMP (fichiers relus toutes les 2 s) : rejouée avec 3 s d'attente.
+- **Navigateur :** à 375 et 1440 px, « z » rend la carte et affiche « Swipe annulé » ; après un retrait dans « Mes likes », rien n'est annulé (détail dans le rapport).
+- **Relecture `code-reviewer` :** aucun S1 à S3 ; deux S4 **acceptés** et notés dans le rapport (changement de comportement voulu, limite à plusieurs appareils). Vérifiés dans le code : `delete_like.php` est bien le seul chemin de retrait (`git grep`).
+- **Décision :** accepté, fusionné après validation de l'étudiant.

@@ -9,6 +9,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/auth.php';
 require __DIR__ . '/../includes/likes.php';
+require_once __DIR__ . '/../includes/tracks.php';
 
 $userId = require_login();
 
@@ -23,6 +24,7 @@ try {
     if (delete_like($pdo, $userId, $trackId) === 0) {
         json_response(['ok' => false, 'error' => "Ce morceau n'est pas dans ta playlist."], 404);
     }
+    forget_undoable_swipe($trackId);
     json_response(['ok' => true, 'data' => [
         'track_id' => $trackId,
         'count'    => count_user_likes($pdo, $userId),
