@@ -7,7 +7,7 @@
     "watch": "tsc -p tsconfig.json --watch",
     "lint": "php scripts/lint.php && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.sw.json --noEmit",
     "test": "php tests/run.php",
-    "test:http": "bash tests/chat_404.sh"
+    "test:http": "bash tests/chat_404.sh && bash tests/likes_noresult.sh"
   },
   "devDependencies": {
     "typescript": "^5.9.3"
