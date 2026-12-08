@@ -129,7 +129,7 @@
             closeEditor(row);
             showToast(data.note ? 'Note enregistrée' : 'Note effacée');
         } catch (err) {
-            showError(error, err.message || "La note n'a pas pu être enregistrée. Vérifie ta connexion.");
+            showError(error, (err as Error).message || "La note n'a pas pu être enregistrée. Vérifie ta connexion.");
         } finally {
             setButtonBusy(submit, null);
         }
@@ -194,7 +194,7 @@
                 (nextFocus ?? heading).focus();
             }
         } catch (err) {
-            showError(deleteError, err.message || "Le morceau n'a pas pu être retiré. Vérifie ta connexion.");
+            showError(deleteError, (err as Error).message || "Le morceau n'a pas pu être retiré. Vérifie ta connexion.");
         } finally {
             setButtonBusy(confirmButton, null);
         }

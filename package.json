@@ -1,10 +1,12 @@
 {
   "name": "musicswipe",
   "private": true,
-  "description": "Compilation des scripts TypeScript (assets/ts -> assets/js)",
+  "description": "Compilation des scripts TypeScript (assets/ts -> assets/js) et vérifications de qualité",
   "scripts": {
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.sw.json",
-    "watch": "tsc -p tsconfig.json --watch"
+    "watch": "tsc -p tsconfig.json --watch",
+    "lint": "php scripts/lint.php && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.sw.json --noEmit",
+    "test": "php tests/run.php"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -25,12 +25,14 @@ assets/css/          tokens.css, base.css, components.css (partagé), pages.css 
 assets/js/           swipe.js, player.js, likes.js ; boot.js, light.js, sound.js, fx.js (effets)
 docs/screens/        exports Figma (référence visuelle)
 database.sql         schéma + données de test (importable phpMyAdmin)
+scripts/lint.php     vérifications de `npm run lint` ; tests/run.php : tests unitaires (`npm test`)
 config.example.php   modèle de config (versionné) ; config.local.php (ignoré)
 ```
 
 ## Commandes & vérifications
 - Serveur local : MAMP (`http://localhost:8888/MusicSwipe/`) ou `php -S localhost:8000`.
-- Avant de conclure un ticket : `php -l` sur **chaque** fichier PHP modifié, et montrer la sortie.
+- Avant de conclure un ticket : `npm run build`, `npm run lint` (`php -l` sur chaque fichier PHP, couleurs hors `tokens.css`, types TypeScript) et `npm test` (`tests/run.php`), et montrer la sortie.
+- Tout bug corrigé reçoit un test dans `tests/run.php` qui l'aurait détecté. Interdit : `as any`, `@ts-ignore`, ou modifier une valeur attendue d'un test pour le faire passer.
 - Console navigateur (F12) sans erreur ; logs PHP MAMP (`/Applications/MAMP/logs/php_error.log`) sans nouvelle erreur.
 - Vérifier le rendu à 390 px et 1440 px (DevTools, mode appareil).
 

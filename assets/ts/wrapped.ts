@@ -340,7 +340,7 @@
         try {
             await navigator.share({ files: [await toFile()], title: 'Mon Wrapped MusicSwipe' });
         } catch (error) {
-            if (error.name !== 'AbortError') {
+            if ((error as Error).name !== 'AbortError') {
                 showToast('Partage impossible. Télécharge plutôt l’image.');
             }
         }

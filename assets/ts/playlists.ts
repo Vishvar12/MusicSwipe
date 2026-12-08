@@ -51,7 +51,7 @@
             form.reset();
             setTimeout(() => dialog.close(), 900);
         } catch (error) {
-            state.textContent = error.message;
+            state.textContent = (error as Error).message;
         }
         busy = false;
     };
@@ -82,7 +82,7 @@
                 return item;
             }));
         } catch (error) {
-            state.textContent = error.message;
+            state.textContent = (error as Error).message;
         }
     };
 
@@ -94,7 +94,7 @@
     });
     form.addEventListener('submit', (event) => {
         event.preventDefault();
-        add({ name: (form.elements as any).name.value.trim() });
+        add({ name: (form.elements.namedItem('name') as HTMLInputElement).value.trim() });
     });
     $('[data-add-close]').addEventListener('click', () => dialog.close());
 })();

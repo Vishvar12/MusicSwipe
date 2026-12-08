@@ -58,7 +58,7 @@
         try {
             await audio.play();
         } catch (error) {
-            if (error.name !== 'AbortError') {
+            if ((error as Error).name !== 'AbortError') {
                 setState('error');
             }
         }

@@ -250,7 +250,7 @@
         } catch (error) {
             busy = false;
             resetCardPosition();
-            swipeErrorText.textContent = error.message || "Ton choix n'a pas pu être enregistré. Vérifie ta connexion.";
+            swipeErrorText.textContent = (error as Error).message || "Ton choix n'a pas pu être enregistré. Vérifie ta connexion.";
             swipeError.hidden = false;
             setButtons(true);
             return false;
@@ -311,7 +311,7 @@
         } catch (error) {
             busy = false;
             canUndo = false;
-            showToast(error.message || "Le swipe n'a pas pu être annulé.");
+            showToast((error as Error).message || "Le swipe n'a pas pu être annulé.");
         }
         setButtons(!card.hidden);
     };
@@ -347,7 +347,7 @@
                         await api('api/send_message.php', { method: 'POST', body: { friendship_id: friend.id, track_id: track.id } });
                         showToast(`Envoyé à ${friend.pseudo}`);
                     } catch (error) {
-                        showToast(error.message || "Le son n'a pas pu être envoyé.");
+                        showToast((error as Error).message || "Le son n'a pas pu être envoyé.");
                     }
                 });
                 item.append(button);

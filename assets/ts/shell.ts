@@ -25,7 +25,7 @@
 
     const behind = (hidden) => {
         document.body.classList.toggle('is-shelled', hidden);
-        [...document.body.children, ...root.children].forEach((element: HTMLElement) => {
+        ([...document.body.children, ...root.children] as HTMLElement[]).forEach((element) => {
             if (element !== frame && !element.contains(root) && !host.keep.includes(element)) {
                 element.inert = hidden;
             }
