@@ -391,5 +391,6 @@
 - **Résultat :** rapport [`docs/bugs/2026-12-08-undo-swipe.md`](docs/bugs/2026-12-08-undo-swipe.md) ; `forget_undoable_swipe()` appelée au retrait d'un like ; 404 avant la transaction quand rien n'est annulable ; `tests/undo_swipe.sh` + 3 tests unitaires.
 - **Choix :** option « oublier au retrait » plutôt qu'« oublier dans `like_track()` », car `like_track.php` ferme la session avant l'appel.
 - **Vérification :** bug reproduit (2 échecs) sur l'ancien code, 11/11 après correction ; 3 casses volontaires, chacune en échec au bon endroit. Une première série de casses était faussée par l'OPcache de MAMP (fichiers relus toutes les 2 s) : rejouée avec 3 s d'attente.
-- **Non vérifié :** l'annulation dans le navigateur (390 et 1440 px), et une relecture par `code-reviewer`.
-- **Décision :** à relire.
+- **Navigateur :** à 375 et 1440 px, « z » rend la carte et affiche « Swipe annulé » ; après un retrait dans « Mes likes », rien n'est annulé (détail dans le rapport).
+- **Relecture `code-reviewer` :** aucun S1 à S3 ; deux S4 **acceptés** et notés dans le rapport (changement de comportement voulu, limite à plusieurs appareils). Vérifiés dans le code : `delete_like.php` est bien le seul chemin de retrait (`git grep`).
+- **Décision :** accepté, fusionné après validation de l'étudiant.
