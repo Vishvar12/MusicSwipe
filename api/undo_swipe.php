@@ -19,7 +19,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 csrf_check();
 
 $last = take_undoable_swipe();
-$trackId = $last['track'] ?? 0;
+if ($last === null) {
+    json_response(['ok' => false, 'error' => 'Rien à annuler.'], 404);
+}
+$trackId = $last['track'];
 
 try {
     $pdo->beginTransaction();

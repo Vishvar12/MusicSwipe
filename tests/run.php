@@ -85,6 +85,15 @@ check('swipe trop ancien non annulable', has_undoable_swipe(), false);
 check('swipe trop ancien : rien à annuler', take_undoable_swipe(), null);
 $_SESSION['last_swipe'] = 42; // ancien format de session
 check('ancien format de session ignoré', take_undoable_swipe(), null);
+// Retrait dans « Mes likes » : le swipe de ce morceau n'est plus annulable, celui d'un autre l'est encore (T38)
+remember_swipe(42, 'like');
+forget_undoable_swipe(7);
+check('retrait d\'un autre morceau : swipe toujours annulable', has_undoable_swipe(), true);
+forget_undoable_swipe(42);
+check('retrait du morceau swipé : plus rien à annuler', take_undoable_swipe(), null);
+$_SESSION['last_swipe'] = 42; // ancien format de session
+forget_undoable_swipe(42);
+check('ancien format de session : retrait sans erreur', $_SESSION['last_swipe'], 42);
 
 // --- Imports Deezer limités par session (revue T35) ---
 $_SESSION = [];
