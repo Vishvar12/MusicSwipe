@@ -346,3 +346,10 @@
 - **Vérification :** guide d'installation suivi à la lettre depuis un **clone neuf** (base séparée, serveur `php -S`) : `database.sql` crée 20 tables et 28 titres ; inscription, connexion, onboarding, swipe, Mes likes, profil et accueil OK. Ce test a révélé 2 manques, ajoutés au README : sans SMTP, il faut confirmer le compte en SQL ; `php -S` ignore `.htaccess` (`database.sql` lisible par URL), donc réservé au local. Secrets : `git log -p` sur tout l'historique ne montre que les valeurs d'exemple ; `config.local.php` jamais versionné. Chaque affirmation de `data-model.md` a été recoupée avec le code (2 règles corrigées : défis non supprimables, actions sur les amitiés). Clone, base de test et compte de test supprimés.
 - **Choix :** aucune URL ni aucun compte de démo inventés : l'URL reste à ajouter après le déploiement, fait par l'étudiant avec ses identifiants (`docs/DEPLOY.md`), et les mots de passe des comptes de démo sont donnés à l'oral. Pas de `brief.md` ni de `tache.md` reconstitués après coup.
 - **Décision :** à relire. Reste à faire par l'étudiant : déployer, ajouter l'URL au README et à `soutenance.md`, créer les 2 comptes de démo, répéter la démo, enregistrer la vidéo du plan B.
+
+## 2026-12-08 — Ticket T39a — Brief et prompt de tâche (séances 1 et 3)
+- **Outil :** Claude Code (gabarits « mini-brief » de la séance 1 et « tache.md » de la séance 3 relus) — **Branche :** `docs/brief-tache`
+- **Prompt / Objectif :** ajouter les deux livrables du cours absents du dépôt.
+- **Résultat :** `brief.md` reconstitué à partir de `CAHIER DES CHARGES.pdf` (8 rubriques), daté et signalé comme reconstitué, avec le changement de stack de la séance 2 ; `tache.md` en 6 rubriques pour T38 (annulation de swipe, remarques n°1 à n°3 de `code-reviewer`), chaque fichier et fonction cité vérifié dans le code. `AGENTS.md` renvoie aux deux.
+- **Modifié :** le critère de réussite chiffré de ma première version (« moins de 3 minutes ») ne figurait dans aucune source ; remplacé par le parcours principal du cahier des charges, vérifié dans `recette.md`.
+- **Décision :** à relire.
