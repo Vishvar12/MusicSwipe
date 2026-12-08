@@ -6,13 +6,13 @@ const PRIVATE = 'ms-private';
 const MAX_COVERS = 150;
 const PRECACHE = ['offline.html', 'assets/css/tokens.css', 'assets/css/base.css', 'assets/css/components.css', 'assets/css/pages.css', 'assets/img/icon-192.png'];
 
-self.addEventListener('install', (event: ExtendableEvent) => {
+(self as unknown as ServiceWorkerGlobalScope).addEventListener('install', (event: ExtendableEvent) => {
     event.waitUntil(caches.open(SHELL)
         .then((cache) => cache.addAll(PRECACHE.map((path) => new Request(path, { cache: 'reload' }))))
         .then(() => (self as unknown as ServiceWorkerGlobalScope).skipWaiting()));
 });
 
-self.addEventListener('activate', (event: ExtendableEvent) => {
+(self as unknown as ServiceWorkerGlobalScope).addEventListener('activate', (event: ExtendableEvent) => {
     event.waitUntil(caches.keys()
         .then((keys) => Promise.all(keys.filter((key) => key.startsWith('ms-') && ![SHELL, COVERS, PRIVATE].includes(key)).map((key) => caches.delete(key))))
         .then(() => (self as unknown as ServiceWorkerGlobalScope).clients.claim()));
@@ -76,7 +76,7 @@ const page = async (request) => {
     }
 };
 
-self.addEventListener('fetch', (event: FetchEvent) => {
+(self as unknown as ServiceWorkerGlobalScope).addEventListener('fetch', (event: FetchEvent) => {
     const { request } = event;
     if (request.method !== 'GET') {
         return;

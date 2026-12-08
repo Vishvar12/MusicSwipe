@@ -92,7 +92,7 @@
     });
     form.addEventListener('submit', (event) => {
         event.preventDefault();
-        add({ name: form.elements.name.value.trim() });
+        add({ name: form.elements.namedItem('name').value.trim() });
     });
     $('[data-add-close]').addEventListener('click', () => dialog.close());
 })();

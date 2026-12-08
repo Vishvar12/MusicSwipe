@@ -68,6 +68,13 @@ MusicSwipe est une application web interactive de découverte musicale inspirée
 
 5. **Tester :** créer deux comptes (dont un en navigation privée) pour vérifier l'isolation des données — voir le plan de test dans [`AGENTS.md`](AGENTS.md).
 
+6. **Vérifications automatiques** (Node.js et PHP en ligne de commande, après `npm install`) :
+   ```bash
+   npm run build   # compile assets/ts en assets/js (TypeScript)
+   npm run lint    # php -l sur chaque fichier PHP, couleurs hors tokens.css, types TypeScript
+   npm test        # tests unitaires PHP (tests/run.php)
+   ```
+
 ## Structure du projet
 ```
 index.php, register.php, login.php, logout.php

@@ -4,7 +4,7 @@
 Options -Indexes
 
 # Dossiers internes : jamais servis directement (code inclus, migrations, documentation, dépôt Git)
-RedirectMatch 403 (^|/)(includes|migrations|scripts|docs|\.git)(/|$)
+RedirectMatch 403 (^|/)(includes|migrations|scripts|tests|docs|node_modules|\.git)(/|$)
 
 # Fichiers sensibles ou internes : schéma SQL, documentation, configuration, fichiers système
 <FilesMatch "\.(sql|md|pdf|log|bak|ini)$">

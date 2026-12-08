@@ -459,7 +459,7 @@
             render();
         } catch (error) {
             button.disabled = false;
-            showToast(error instanceof TypeError || error instanceof SyntaxError ? 'Ajout impossible. Vérifie ta connexion.' : error.message);
+            showToast(error instanceof TypeError || error instanceof SyntaxError ? 'Ajout impossible. Vérifie ta connexion.' : (error as Error).message);
         }
     };
 

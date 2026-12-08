@@ -103,7 +103,7 @@
                 await refreshing?.catch(() => {}); // une réponse partie avant l'enregistrement serait périmée
                 press(group, reaction);
             } catch (err) {
-                showSendError(err.message || "Ta réaction n'a pas pu être enregistrée.");
+                showSendError((err as Error).message || "Ta réaction n'a pas pu être enregistrée.");
             }
             reactionBusy = false;
         });
@@ -185,7 +185,7 @@
                     setLiked();
                 } catch (err) {
                     like.disabled = false;
-                    showSendError(err.message || "Le morceau n'a pas pu être ajouté.");
+                    showSendError((err as Error).message || "Le morceau n'a pas pu être ajouté.");
                 }
             });
             box.append(like, renderReactions(message.id));
@@ -248,7 +248,7 @@
     const renderDays = () => {
         list.querySelectorAll('.chat__day').forEach((el) => el.remove());
         let current = '';
-        [...list.children].forEach((item: HTMLElement) => {
+        [...(list.children as HTMLCollectionOf<HTMLElement>)].forEach((item) => {
             if (item.dataset.day !== current) {
                 current = item.dataset.day;
                 const separator = document.createElement('li');
@@ -389,7 +389,7 @@
         try {
             await api('api/send_message.php', { friendship_id: friendshipId, ...payload });
         } catch (err) {
-            showSendError(err.message || "Ton message n'a pas pu être envoyé. Vérifie ta connexion.");
+            showSendError((err as Error).message || "Ton message n'a pas pu être envoyé. Vérifie ta connexion.");
             return false;
         }
         if (refreshing) {
@@ -434,7 +434,7 @@
             scroller.scrollTop += scroller.scrollHeight - height;
             older.hidden = data.messages.length < PAGE_SIZE;
         } catch (err) {
-            showSendError(err.message || 'Impossible de charger les messages.');
+            showSendError((err as Error).message || 'Impossible de charger les messages.');
         }
         older.disabled = false;
     });

@@ -21,7 +21,7 @@
             const cell = document.createElement('span');
             cell.className = 'eq__letter';
             cell.textContent = letter === ' ' ? ' ' : letter;
-            cell.style.setProperty('--w', width);
+            cell.style.setProperty('--w', String(width));
             ruler.append(cell);
             return cell;
         }));
