@@ -357,3 +357,10 @@
   - `test-writer` sur `describe_criteria()` (US-28, sans test) : 57 vérifications dans `tests/run.php`, casse volontaire en 4 lots ; il a supprimé lui-même un test qui ne détectait rien et signalé une branche de la regex non couverte faute de règle écrite. Casse refaite par moi (limite 120 → 121) : 2 échecs, puis 100/100 après restauration. **Accepté.**
 - **Vérification :** en-têtes YAML valides ; agents reconnus par Claude Code (liste des agents disponibles) ; `npm run build`, `npm run lint` OK, `npm test` 100/100, `npm run test:http` OK (17 vérifications), 0 compte `@example.test` restant ; copie jetable et serveur d'essai supprimés.
 - **Décision :** à relire.
+
+## 2026-12-08 — Ticket T39a — Brief et prompt de tâche (séances 1 et 3)
+- **Outil :** Claude Code (gabarits « mini-brief » de la séance 1 et « tache.md » de la séance 3 relus) — **Branche :** `docs/brief-tache`
+- **Prompt / Objectif :** ajouter les deux livrables du cours absents du dépôt.
+- **Résultat :** `brief.md` reconstitué à partir de `CAHIER DES CHARGES.pdf` (8 rubriques), daté et signalé comme reconstitué, avec le changement de stack de la séance 2 ; `tache.md` en 6 rubriques pour T38 (annulation de swipe, remarques n°1 à n°3 de `code-reviewer`), chaque fichier et fonction cité vérifié dans le code. `AGENTS.md` renvoie aux deux.
+- **Modifié :** le critère de réussite chiffré de ma première version (« moins de 3 minutes ») ne figurait dans aucune source ; remplacé par le parcours principal du cahier des charges, vérifié dans `recette.md`.
+- **Décision :** à relire.
