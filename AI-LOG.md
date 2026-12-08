@@ -346,3 +346,10 @@
 - **Vérification :** guide d'installation suivi à la lettre depuis un **clone neuf** (base séparée, serveur `php -S`) : `database.sql` crée 20 tables et 28 titres ; inscription, connexion, onboarding, swipe, Mes likes, profil et accueil OK. Ce test a révélé 2 manques, ajoutés au README : sans SMTP, il faut confirmer le compte en SQL ; `php -S` ignore `.htaccess` (`database.sql` lisible par URL), donc réservé au local. Secrets : `git log -p` sur tout l'historique ne montre que les valeurs d'exemple ; `config.local.php` jamais versionné. Chaque affirmation de `data-model.md` a été recoupée avec le code (2 règles corrigées : défis non supprimables, actions sur les amitiés). Clone, base de test et compte de test supprimés.
 - **Choix :** aucune URL ni aucun compte de démo inventés : l'URL reste à ajouter après le déploiement, fait par l'étudiant avec ses identifiants (`docs/DEPLOY.md`), et les mots de passe des comptes de démo sont donnés à l'oral. Pas de `brief.md` ni de `tache.md` reconstitués après coup.
 - **Décision :** à relire. Reste à faire par l'étudiant : déployer, ajouter l'URL au README et à `soutenance.md`, créer les 2 comptes de démo, répéter la démo, enregistrer la vidéo du plan B.
+
+## 2026-12-08 — Ticket T39b — Plan de construction (séance 4)
+- **Outil :** Claude Code (gabarit « BUILD-PLAN.md » de la séance 4 relu) — **Branche :** `docs/build-plan`
+- **Prompt / Objectif :** donner au projet le plan de construction demandé en séance 4 ; jusqu'ici, il n'existait que sous forme de tableau dans `AGENTS.md`.
+- **Résultat :** `BUILD-PLAN.md` : tickets T0 à T38 cochés d'après `git log --merges`, critère « terminé quand » repris d'`AGENTS.md` pour le socle, contrôles réels d'`AI-LOG.md` pour les bonus, vérifications, modèle de commit, définition de « terminé ». `AGENTS.md` y renvoie.
+- **Modifié :** ma première version donnait aux bonus des critères que je n'avais pas trouvés dans les sources ; remplacés par les contrôles notés dans leurs entrées.
+- **Décision :** à relire.
