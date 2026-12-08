@@ -112,6 +112,7 @@ En local, ajouter `define('APP_DEBUG', true);` dans `config.local.php` pour voir
 | [`AGENTS.md`](AGENTS.md) / [`CLAUDE.md`](CLAUDE.md) | Règles techniques, sécurité, workflow Git et agent, tickets |
 | [`AI-LOG.md`](AI-LOG.md) | Journal des décisions prises avec l'IA |
 | [`docs/security-audit.md`](docs/security-audit.md) | Audit de sécurité et plan de test à 2 comptes |
+| [`recette.md`](recette.md) | Recette : scénarios tirés des critères d'acceptation, cas limites, anomalies |
 | [`docs/DEPLOY.md`](docs/DEPLOY.md) | Procédure de déploiement |
 
 ## Contexte
