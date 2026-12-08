@@ -21,7 +21,7 @@ try {
         $id = $tracks ? create_playlist($pdo, $userId, mb_substr(describe_label($criteria, $genres), 0, PLAYLIST_NAME_MAX)) : null;
         if ($id !== null) {
             foreach ($tracks as $track) {
-                add_to_playlist($pdo, $id, (int) $track['id']);
+                add_to_playlist($pdo, $userId, $id, (int) $track['id']);
             }
             $_SESSION['flash'] = 'Playlist enregistrée';
             redirect('playlist.php?id=' . $id);

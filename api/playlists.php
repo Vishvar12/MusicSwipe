@@ -61,7 +61,7 @@ try {
     if ((int) $stmt->fetchColumn() >= PLAYLIST_TRACKS_MAX) {
         json_response(['ok' => false, 'error' => 'Cette playlist est pleine (' . PLAYLIST_TRACKS_MAX . ' titres).'], 400);
     }
-    json_response(['ok' => true, 'data' => ['name' => $playlist['name'], 'added' => add_to_playlist($pdo, $playlistId, $trackId)]]);
+    json_response(['ok' => true, 'data' => ['name' => $playlist['name'], 'added' => add_to_playlist($pdo, $userId, $playlistId, $trackId)]]);
 } catch (PDOException $e) {
     error_log('MusicSwipe playlists : ' . $e->getMessage());
     json_response(['ok' => false, 'error' => "La playlist n'a pas pu être modifiée."], 500);

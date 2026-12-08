@@ -95,11 +95,19 @@ function remove_from_playlist(PDO $pdo, int $userId, int $id, int $trackId): int
     return $removed;
 }
 
-function add_to_playlist(PDO $pdo, int $playlistId, int $trackId): bool
+function add_to_playlist(PDO $pdo, int $userId, int $playlistId, int $trackId): bool
 {
-    $stmt = $pdo->prepare('SELECT COALESCE(MAX(position), 0) + 1 FROM custom_playlist_tracks WHERE playlist_id = :pid');
-    $stmt->execute(['pid' => $playlistId]);
-    $position = (int) $stmt->fetchColumn();
+    // Le propriétaire est vérifié ici aussi, pas seulement par l'appelant (règle 2 d'AGENTS.md)
+    $stmt = $pdo->prepare(
+        'SELECT COALESCE(MAX(pt.position), 0) + 1 FROM custom_playlists p
+         LEFT JOIN custom_playlist_tracks pt ON pt.playlist_id = p.id
+         WHERE p.id = :pid AND p.user_id = :uid GROUP BY p.id'
+    );
+    $stmt->execute(['pid' => $playlistId, 'uid' => $userId]);
+    $position = $stmt->fetchColumn();
+    if ($position === false) {
+        return false;
+    }
     $stmt = $pdo->prepare('INSERT IGNORE INTO custom_playlist_tracks (playlist_id, track_id, position) VALUES (:pid, :tid, :pos)');
     $stmt->execute(['pid' => $playlistId, 'tid' => $trackId, 'pos' => $position]);
     return $stmt->rowCount() > 0;
@@ -148,8 +156,11 @@ function move_in_playlist(PDO $pdo, int $userId, int $id, int $trackId, int $ste
 function set_playlist_cover(PDO $pdo, int $userId, int $id, int $trackId): bool
 {
     if ($trackId > 0) {
-        $stmt = $pdo->prepare('SELECT 1 FROM custom_playlist_tracks WHERE playlist_id = :id AND track_id = :tid');
-        $stmt->execute(['id' => $id, 'tid' => $trackId]);
+        $stmt = $pdo->prepare(
+            'SELECT 1 FROM custom_playlist_tracks pt JOIN custom_playlists p ON p.id = pt.playlist_id
+             WHERE pt.playlist_id = :id AND pt.track_id = :tid AND p.user_id = :uid'
+        );
+        $stmt->execute(['id' => $id, 'tid' => $trackId, 'uid' => $userId]);
         if (!$stmt->fetchColumn()) {
             return false;
         }
