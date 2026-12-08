@@ -378,3 +378,10 @@
 - **Résolution :** entrées gardées toutes les trois, dans l'ordre des tickets ; les deux phrases d'`AGENTS.md` gardées bout à bout. Piège évité : Git plaçait la ligne « Décision : à relire. », commune aux entrées, après les marqueurs. Garder simplement les deux blocs aurait laissé une entrée sans décision ; elle est rendue à chacune.
 - **Après fusion :** `BUILD-PLAN.md` mis à jour (T37 coché, T39 ajouté).
 - **Vérification :** aucun marqueur de conflit restant (`grep`), `npm run build`, `npm run lint`, `npm test`, `npm run test:http` relancés sur `main`.
+
+## 2026-12-08 — Ticket T40 — Audit Lighthouse (séance 5)
+- **Outil :** Claude Code, Lighthouse 12.8.2 par `npx` (téléchargement accepté par l'étudiant, rien ajouté à `package.json`) — **Branche :** `docs/lighthouse`
+- **Prompt / Objectif :** passer l'outil rapide de la séance 5 sur les pages principales, publiques et privées, en mobile et desktop.
+- **Résultat :** [`docs/lighthouse.md`](docs/lighthouse.md) : 7 pages × 2 profils. Accessibilité, bonnes pratiques et SEO à 96–100 ; performance à 97–99 sur desktop et 70–96 sur mobile (MAMP sans compression). 2 défauts d'accessibilité S3 : L1 contraste 4,08:1 des étapes atténuées de l'accueil public, L2 liens des tuiles de 18–20 px de haut sur `accueil.php`.
+- **Vérification :** pages privées auditées avec un compte de test local ; dans chaque rapport, la page finale est la page demandée et non `login.php`. Causes de L1 et L2 lues dans le CSS ; renvois du rapport contrôlés (deux phrases corrigées : le lecteur d'écran n'a jamais été testé, et `docs/DEPLOY.md` ne parle pas encore de compression). Compte de test et cookie supprimés.
+- **Décision :** à relire. L1 et L2 à corriger dans `fix/a11y-lighthouse` ; compression à vérifier au déploiement.
