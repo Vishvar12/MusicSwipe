@@ -300,3 +300,12 @@
 - **Vérification :** `npm run build`, `npm run lint`, `npm test` OK ; JS compilé comparé à l'ancien : seules les 2 lignes `as any` changent, `sw.js` identique ; `curl` : `tests/run.php`, `scripts/lint.php`, `node_modules/` → 403, accueil → 200 ; navigateur avec un compte de test local : titre ajusté (`fx.js`) à 390 et 1440 px, création de playlist « ␣␣Test T32␣␣ » → enregistrée « Test T32 » avec le morceau en base ; aucune nouvelle erreur PHP ; console : seulement les 2 erreurs déjà notées en T31. Compte de test supprimé.
 - **Dette connue, non traitée :** `strictNullChecks` et `noImplicitAny` désactivés (1 100 erreurs) ; à traiter script par script. `package.json` et `tsconfig*.json` restent lisibles par URL (à voir en T35).
 - **Décision :** à relire.
+
+## 2026-12-08 — Ticket T33 — Recette du MVP (séance 5)
+- **Outil :** Claude Code, en rôle de testeur QA (le code n'est pas défendu) — **Branche :** `docs/recette`
+- **Prompt / Objectif :** transformer chaque critère d'acceptation de PROJECT.md en scénario de recette, ajouter les cas limites, jouer la recette et le test à 2 comptes, noter chaque anomalie avec sa sévérité.
+- **Résultat :** `recette.md` (synthèse, 13 scénarios navigateur, cas limites, test d'isolation étendu aux tables ajoutées après T7, anomalies, checklist sécurité, annexe des 81 vérifications serveur) ; lien ajouté dans le README.
+- **Vérification :** script `curl` (3 comptes, sessions séparées, contrôles en base) : 80 OK, 1 KO ; navigateur : clavier ← → et Espace, coupure réseau simulée + « Réessayer », extrait introuvable, arrêt à 30 s, note, modale (Échap et confirmation), aucun résultat, compteurs du profil, « Précédent » après déconnexion, 390 et 1440 px ; envois simultanés (3 inscriptions, 4 likes) sans doublon ; `npm audit` : 0 vulnérabilité. Comptes de test supprimés.
+- **Erreurs de l'IA corrigées pendant la recette :** 2 KO du premier passage examinés avant toute conclusion. R51 était une **erreur du script** (il comparait « Likes » aux swipes « like », alors que T6 a choisi le contenu de « Mes likes ») : attente corrigée, pas le code. R65 est un **vrai écart** (A1).
+- **Anomalies :** A1 (S3) `chat.php` d'une autre discussion → redirection au lieu du 404 écrit dans US-11, sans fuite ; A2 (S3) à 390 px le message « aucun résultat » est sous le bas de l'écran ; A3 (S4) chiffres du profil qui ne se recoupent pas ; A4 et A5 : observations sans correction.
+- **Décision :** à relire. A1 et A2 passent en T34 (rapport de bug, une correction à la fois).
