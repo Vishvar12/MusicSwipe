@@ -4,20 +4,32 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/friends.php';
+require_once __DIR__ . '/includes/music.php';
 
 $userId = require_login();
 $friendshipId = positive_int($_GET['id'] ?? null);
 
 $friendship = null;
+$loadError = false;
 try {
     $friendship = $friendshipId > 0 ? get_friendship($pdo, $userId, $friendshipId) : null;
 } catch (PDOException $e) {
     error_log('MusicSwipe chat : ' . $e->getMessage());
+    $loadError = true;
 }
 if ($friendship === null || $friendship['status'] !== 'accepted') {
-    // Conversation d'un autre, inexistante ou bloquée : même réponse
-    $_SESSION['friend_flash'] = [false, 'Conversation introuvable.'];
-    redirect('amis.php');
+    // Conversation d'un autre, inexistante ou bloquée : même réponse 404 (US-11), comme duo.php
+    http_response_code($loadError ? 500 : 404);
+    $pageTitle = 'Conversation introuvable';
+    $activeNav = 'amis';
+    require __DIR__ . '/includes/header.php';
+    echo '<section class="feed" aria-labelledby="page-title"><h1 class="feed__title" id="page-title">Discussion</h1>',
+        $loadError
+            ? music_state('Impossible de charger la conversation', 'Vérifie ta connexion puis réessaie.', 'chat.php?id=' . $friendshipId, 'Réessayer', true)
+            : music_state('Conversation introuvable', "Cette conversation n'existe pas ou n'est plus disponible.", 'amis.php', 'Retour aux amis', true),
+        '</section>';
+    require __DIR__ . '/includes/footer.php';
+    exit;
 }
 
 try {
