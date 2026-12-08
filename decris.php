@@ -11,24 +11,32 @@ $error = null;
 $genres = $tracks = [];
 $criteria = ['q' => '', 'genre' => 0, 'decade' => 0, 'known' => '', 'source' => '', 'size' => 20, 'unknown' => false];
 $asked = isset($_GET['q']);
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_check(); // avant tout calcul (revue T35)
+}
 try {
     $genres = get_choosable_genres($pdo);
     $criteria = describe_criteria($_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : $_GET, $genres);
     $asked = $asked || $_SERVER['REQUEST_METHOD'] === 'POST';
     $tracks = $asked && !$criteria['unknown'] ? describe_tracks($pdo, $userId, $criteria) : [];
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        csrf_check();
+        // Playlist et titres enregistrés ensemble : rien de partiel en cas d'erreur (revue T35)
+        $pdo->beginTransaction();
         $id = $tracks ? create_playlist($pdo, $userId, mb_substr(describe_label($criteria, $genres), 0, PLAYLIST_NAME_MAX)) : null;
+        foreach ($id !== null ? $tracks : [] as $track) {
+            add_to_playlist($pdo, $userId, $id, (int) $track['id']);
+        }
+        $pdo->commit();
         if ($id !== null) {
-            foreach ($tracks as $track) {
-                add_to_playlist($pdo, $userId, $id, (int) $track['id']);
-            }
             $_SESSION['flash'] = 'Playlist enregistrée';
             redirect('playlist.php?id=' . $id);
         }
         $error = $tracks ? 'Tu as déjà ' . PLAYLISTS_MAX . ' playlists, le maximum.' : 'Aucun titre à enregistrer.';
     }
 } catch (PDOException $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     error_log('MusicSwipe decris : ' . $e->getMessage());
     $loadError = true;
 }
