@@ -380,7 +380,7 @@ html:has(.landing-bar) {
 }
 
 .clip.is-scrolled .clip__step {
-    opacity: 0.45;
+    opacity: 0.6; /* étapes à venir atténuées, texte toujours à 4,5:1 au moins dans les 5 thèmes (audit Lighthouse L1) */
     transition: opacity 400ms ease;
 }
 
