@@ -46,7 +46,10 @@ L'élément le plus long à s'afficher (LCP) est le grand titre animé (`h1.eq`)
 
 ## 4. Suite donnée
 
-- **L1 et L2 :** à corriger dans un ticket séparé (`fix/a11y-lighthouse`), avec relance de Lighthouse sur les 2 pages comme critère de fin.
+- **L1 et L2 : corrigés** dans `fix/a11y-lighthouse` (même jour).
+  - L1 : opacité des étapes à venir passée de 0,45 à 0,6 (`assets/css/pages.css`). Calcul sur les 5 thèmes de `tokens.css` : 0,45 ne donnait que 2,99 à 3,36:1 une fois la transition finie (Lighthouse avait mesuré 4,08 en pleine transition) ; il faut 0,57 à 0,59 ; à 0,6, le pire thème (« nuit ») est à 4,69:1.
+  - L2 : liens titre et artiste des tuiles de morceau en bloc d'au moins 24 px de haut, avec les points de suspension sur le lien (`assets/css/components.css`, `.tile__text > .tile__title > a`). Mesuré dans le navigateur : 87 × 24 px au lieu de 87 × 20.
+  - **Relance Lighthouse :** accessibilité **100** sur `index.php` et `accueil.php`, en mobile et en desktop ; contraste et taille des cibles validés. Tuiles contrôlées à l'œil à 375 et 1440 px.
 - **Compression :** à activer chez l'hébergeur au déploiement (étape à ajouter à `docs/DEPLOY.md`, qui n'en parle pas encore), puis à remesurer sur l'URL publique. Ce rapport mesure MAMP, pas l'hébergeur.
 - **Décalages (CLS) et CSS bloquante :** pistes d'amélioration, sans priorité pour le MVP : réserver la hauteur de `.fan`, et charger chaque page avec ses seuls styles.
 - **Google Fonts :** choix documenté dans `DESIGN.md` §Typographie et autorisé dans la CSP (`includes/security.php`). Ce n'est pas un défaut ; la feuille de police compte toutefois parmi les ressources bloquantes.

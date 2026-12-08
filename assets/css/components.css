@@ -1088,6 +1088,15 @@ input[type="file"].field__input::file-selector-button {
     text-decoration: none;
 }
 
+/* Cible tactile d'au moins 24 px de haut (WCAG 2.5.8, audit Lighthouse L2) */
+.tile__text > .tile__title > a {
+    display: block;
+    min-height: 24px;
+    overflow: hidden;
+    line-height: 24px;
+    text-overflow: ellipsis;
+}
+
 .tile__title > a:hover,
 .tile__title > a:focus-visible {
     text-decoration: underline;

@@ -394,3 +394,11 @@
 - **Navigateur :** à 375 et 1440 px, « z » rend la carte et affiche « Swipe annulé » ; après un retrait dans « Mes likes », rien n'est annulé (détail dans le rapport).
 - **Relecture `code-reviewer` :** aucun S1 à S3 ; deux S4 **acceptés** et notés dans le rapport (changement de comportement voulu, limite à plusieurs appareils). Vérifiés dans le code : `delete_like.php` est bien le seul chemin de retrait (`git grep`).
 - **Décision :** accepté, fusionné après validation de l'étudiant.
+
+## 2026-12-08 — Ticket T41 — Accessibilité : défauts L1 et L2 de l'audit Lighthouse
+- **Outil :** Claude Code — **Branche :** `fix/a11y-lighthouse`
+- **Résultat :** L1, opacité des étapes atténuées de l'accueil public de 0,45 à 0,6 ; L2, liens des tuiles de morceau d'au moins 24 px de haut. Détail et calculs dans `docs/lighthouse.md` §4.
+- **Choix :** opacité calculée pour les 5 thèmes, pas seulement le thème par défaut ; règle des liens limitée aux tuiles de morceau pour ne rien changer ailleurs.
+- **Vérification :** Lighthouse relancé, accessibilité 100 sur les 2 pages en mobile et desktop ; navigateur à 375 et 1440 px (liens 24 px, points de suspension conservés) ; `npm run lint` OK.
+- **Non vérifié :** l'aspect de l'accueil public pendant le défilement du clip, contrôlé seulement par le calcul et par Lighthouse.
+- **Décision :** à relire.
