@@ -13,6 +13,7 @@ if (PHP_SAPI !== 'cli') {
 require __DIR__ . '/../includes/functions.php';
 require __DIR__ . '/../includes/likes.php';
 require __DIR__ . '/../includes/avatar.php';
+require __DIR__ . '/../includes/tracks.php';
 
 $passed = 0;
 $failed = 0;
@@ -71,6 +72,18 @@ check('saut de ligne final refusé', is_valid_avatar_url($valid . "\n"), false);
 check('absence de photo refusée', is_valid_avatar_url(null), false);
 check("avatar sans photo : pas d'image", str_contains(avatar_html('Léa', null), '<img'), false);
 check('initiale du pseudo échappée', str_contains(avatar_html('<b>', null), '<span>&lt;</span>'), true);
+
+// --- Annulation du dernier swipe : une seule fois, dans la minute (revue T35) ---
+$_SESSION = [];
+remember_swipe(42, 'like');
+check('swipe récent annulable', has_undoable_swipe(), true);
+check('annulation : morceau et action du dernier swipe', take_undoable_swipe(), ['track' => 42, 'action' => 'like']);
+check('pas de seconde annulation', take_undoable_swipe(), null);
+$_SESSION['last_swipe'] = ['track' => 42, 'at' => time() - UNDO_SECONDS - 1];
+check('swipe trop ancien non annulable', has_undoable_swipe(), false);
+check('swipe trop ancien : rien à annuler', take_undoable_swipe(), null);
+$_SESSION['last_swipe'] = 42; // ancien format de session
+check('ancien format de session ignoré', take_undoable_swipe(), null);
 
 echo "$passed réussi(s), $failed échec(s)\n";
 exit($failed === 0 ? 0 : 1);

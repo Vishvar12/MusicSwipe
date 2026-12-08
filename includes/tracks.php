@@ -9,6 +9,31 @@ require_once __DIR__ . '/taste.php';
  * Toutes les requêtes sont filtrées par l'utilisateur connecté (passé par l'appelant depuis la session).
  */
 
+/** Délai pendant lequel le dernier swipe peut être annulé (revue T35). */
+const UNDO_SECONDS = 60;
+
+function remember_swipe(int $trackId, string $action): void
+{
+    $_SESSION['last_swipe'] = ['track' => $trackId, 'action' => $action, 'at' => time()];
+}
+
+function has_undoable_swipe(): bool
+{
+    $last = $_SESSION['last_swipe'] ?? null;
+    return is_array($last) && time() - (int) ($last['at'] ?? 0) <= UNDO_SECONDS;
+}
+
+/**
+ * Dernier swipe ['track' => id, 'action' => like|dislike] s'il est encore annulable (null sinon).
+ * Une seule annulation possible.
+ */
+function take_undoable_swipe(): ?array
+{
+    $last = has_undoable_swipe() ? $_SESSION['last_swipe'] : null;
+    unset($_SESSION['last_swipe']);
+    return $last !== null ? ['track' => (int) ($last['track'] ?? 0), 'action' => (string) ($last['action'] ?? '')] : null;
+}
+
 /**
  * Identifiant de la playlist « Mes likes » de l'utilisateur (créée si elle manque).
  */

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * POST api/undo_swipe.php — annule le dernier swipe de la session (un seul, une seule fois).
+ * POST api/undo_swipe.php — annule le dernier swipe de la session (un seul, une seule fois, dans la minute).
  * Le morceau vient de la session, jamais du client.
  */
 require_once __DIR__ . '/../includes/db.php';
@@ -18,21 +18,27 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 csrf_check();
 
-$trackId = (int) ($_SESSION['last_swipe'] ?? 0);
-unset($_SESSION['last_swipe']);
+$last = take_undoable_swipe();
+$trackId = $last['track'] ?? 0;
 
 try {
     $pdo->beginTransaction();
-    $stmt = $pdo->prepare('DELETE FROM swipes WHERE user_id = :uid AND track_id = :tid');
+    $stmt = $pdo->prepare('SELECT action FROM swipes WHERE user_id = :uid AND track_id = :tid FOR UPDATE');
     $stmt->execute(['uid' => $userId, 'tid' => $trackId]);
-    if ($stmt->rowCount() === 0) {
+    $action = $stmt->fetchColumn();
+    // Le swipe doit être resté tel quel : un titre ajouté aux likes depuis un dislike n'est pas annulé (revue T35)
+    if ($action === false || $action !== $last['action']) {
         $pdo->rollBack();
         json_response(['ok' => false, 'error' => 'Rien à annuler.'], 404);
     }
-    $stmt = $pdo->prepare(
-        'DELETE pt FROM playlist_tracks pt JOIN playlists p ON p.id = pt.playlist_id WHERE p.user_id = :uid AND pt.track_id = :tid'
-    );
+    $stmt = $pdo->prepare('DELETE FROM swipes WHERE user_id = :uid AND track_id = :tid');
     $stmt->execute(['uid' => $userId, 'tid' => $trackId]);
+    if ($action === 'like') {
+        $stmt = $pdo->prepare(
+            'DELETE pt FROM playlist_tracks pt JOIN playlists p ON p.id = pt.playlist_id WHERE p.user_id = :uid AND pt.track_id = :tid'
+        );
+        $stmt->execute(['uid' => $userId, 'tid' => $trackId]);
+    }
     $pdo->commit();
     json_response(['ok' => true, 'data' => [
         'track'     => get_next_tracks($pdo, $userId, 1, $trackId)[0] ?? null,
