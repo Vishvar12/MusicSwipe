@@ -2176,6 +2176,10 @@ kbd {
     width: clamp(130px, 36vw, 220px);
 }
 
+.likes__noresult {
+    scroll-margin-bottom: calc(var(--tabbar-height) + var(--space-4)); /* reste au-dessus de la barre d'onglets */
+}
+
 .likes-filters {
     display: grid;
     gap: var(--space-3);

@@ -15,6 +15,9 @@
     const dialog = $('[data-delete-dialog]');
     const heading = root.querySelector('h1');
     let toastTimer = null;
+    // Recherche sans résultat : sur mobile, le message serait sous la barre d'onglets ;
+    // on le fait défiler juste ce qu'il faut pour qu'il soit lu (anomalie A2 de la recette)
+    $('[data-likes-noresult]')?.scrollIntoView({ block: 'nearest' });
     // --- Utilitaires ---------------------------------------------------------
     const showToast = (message, type = 'success') => {
         $('[data-toast-text]').textContent = message;

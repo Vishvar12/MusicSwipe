@@ -109,7 +109,7 @@ require __DIR__ . '/includes/header.php';
 
         <!-- État : aucun résultat (des likes existent, mais aucun ne correspond) -->
         <?php if ($view === 'noresult'): ?>
-            <div class="state-block" role="status">
+            <div class="state-block likes__noresult" role="status" data-likes-noresult>
                 <span class="state-block__icon"><?= icon('search', 32) ?></span>
                 <h2 class="subtitle">Aucun morceau ne correspond à ta recherche</h2>
                 <p class="text-secondary">Essaie un autre mot-clé ou un autre genre.</p>

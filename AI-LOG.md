@@ -329,3 +329,12 @@
 - **Vérification :** `npm run build`, `npm run lint` (PHP, couleurs, TypeScript), `npm test` 43/43 (9 nouvelles vérifications), `npm run test:http` OK ; recette rejouée 81/81 ; sécurité 27/28, le KO restant est S19 (refus du pare-feu Deezer, classé S4) ; casse volontaire : sans le plafond ou sans le délai, `npm test` échoue 3 fois puis repasse ; tests HTTP ciblés pour 1, 2, 4 et 7 contrôlés en base ; titre de l'accueil vérifié dans le navigateur après la n°6 ; aucune nouvelle erreur PHP. Comptes et fichiers de test supprimés.
 - **Non vérifié :** retour arrière dans le navigateur (le code client n'a pas changé) ; erreur fatale par manque de mémoire sur une photo géante (PHP ne peut pas l'attraper) ; Lighthouse.
 - **Décision :** à relire. Reste : anomalie A2 (ticket séparé), puis T36 (livraison).
+
+## 2026-12-08 — Anomalie A2 — « Aucun résultat » invisible sur mobile dans Mes likes
+- **Outil :** Claude Code (méthode de débogage de la séance 5 : reproduire, mesurer, hypothèses classées, une seule correction) — **Branche :** `fix/likes-empty-state`
+- **Prompt / Objectif :** traiter l'anomalie A2 de la recette avec un rapport de bug et un test de non-régression.
+- **Résultat :** rapport [`docs/bugs/2026-12-08-likes-aucun-resultat.md`](docs/bugs/2026-12-08-likes-aucun-resultat.md) ; à l'ouverture d'une recherche sans résultat, `likes.js` fait défiler le message juste au-dessus de la barre d'onglets (`scrollIntoView` + `scroll-margin-bottom`) ; test `tests/likes_noresult.sh` ajouté à `npm run test:http` ; `recette.md` renvoie au rapport.
+- **Choix :** proposition écartée : réduire le grand titre « Mes likes » sur mobile, comme sur la maquette. Ce titre fait partie de la charte de toutes les pages, et le changer dépasse cette anomalie.
+- **Vérification :** navigateur avec un compte de test local : à 390 px, message de 326 à 744 px (barre d'onglets à 768) avec le champ de recherche encore visible ; à 1440 px, message entier et formulaire à l'écran ; liste avec résultats, aucun défilement. Casse volontaire : 3 échecs sur l'ancien code, puis tout repasse. Mon premier script de test plantait au lieu d'afficher « ÉCHEC » (variable vide avec `set -u`) : corrigé et rejoué. `npm run build`, `npm run lint`, `npm test` (43/43) et `npm run test:http` (10/10) OK ; console : seulement l'erreur du service worker déjà notée (A4) ; aucune nouvelle erreur PHP. Comptes de test supprimés.
+- **Limite :** le test HTTP vérifie le repère, le script et la marge, pas la position à l'écran, qui se contrôle dans le navigateur.
+- **Décision :** à relire.
