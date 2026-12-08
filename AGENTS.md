@@ -1,7 +1,7 @@
 # AGENTS.md — MusicSwipe
 
 ## Contexte
-Lis `PROJECT.md` (périmètre, entités, user stories, user flow) et `DESIGN.md` (tokens, composants, états, maquettes `docs/screens/`) avant toute tâche, et `data-model.md` (tables, liens, règles d'accès) avant tout ticket qui touche aux données. Si une maquette existe pour l'écran concerné dans `docs/screens/`, lis-la avant de coder. Pour une tâche précise, lis aussi `tache.md` (objectif, contexte, contraintes, étapes, critères de fin, interdits) ; `brief.md` garde l'idée de départ (séance 1).
+Lis `PROJECT.md` (périmètre, entités, user stories, user flow) et `DESIGN.md` (tokens, composants, états, maquettes `docs/screens/`) avant toute tâche, et `data-model.md` (tables, liens, règles d'accès) avant tout ticket qui touche aux données. Si une maquette existe pour l'écran concerné dans `docs/screens/`, lis-la avant de coder. Pour une tâche précise, lis aussi `tache.md` (objectif, contexte, contraintes, étapes, critères de fin, interdits) ; `brief.md` garde l'idée de départ (séance 1). `BUILD-PLAN.md` dit quel ticket vient ensuite : coche-le une fois fusionné.
 
 ## Stack technique
 - **Front-end :** HTML5 sémantique, CSS3 (variables dans `assets/css/tokens.css`, mobile-first), JavaScript natif (swipe, lecteur audio, `fetch`).

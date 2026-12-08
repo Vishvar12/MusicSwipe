@@ -364,3 +364,17 @@
 - **Résultat :** `brief.md` reconstitué à partir de `CAHIER DES CHARGES.pdf` (8 rubriques), daté et signalé comme reconstitué, avec le changement de stack de la séance 2 ; `tache.md` en 6 rubriques pour T38 (annulation de swipe, remarques n°1 à n°3 de `code-reviewer`), chaque fichier et fonction cité vérifié dans le code. `AGENTS.md` renvoie aux deux.
 - **Modifié :** le critère de réussite chiffré de ma première version (« moins de 3 minutes ») ne figurait dans aucune source ; remplacé par le parcours principal du cahier des charges, vérifié dans `recette.md`.
 - **Décision :** à relire.
+
+## 2026-12-08 — Ticket T39b — Plan de construction (séance 4)
+- **Outil :** Claude Code (gabarit « BUILD-PLAN.md » de la séance 4 relu) — **Branche :** `docs/build-plan`
+- **Prompt / Objectif :** donner au projet le plan de construction demandé en séance 4 ; jusqu'ici, il n'existait que sous forme de tableau dans `AGENTS.md`.
+- **Résultat :** `BUILD-PLAN.md` : tickets T0 à T38 cochés d'après `git log --merges`, critère « terminé quand » repris d'`AGENTS.md` pour le socle, contrôles réels d'`AI-LOG.md` pour les bonus, vérifications, modèle de commit, définition de « terminé ». `AGENTS.md` y renvoie.
+- **Modifié :** ma première version donnait aux bonus des critères que je n'avais pas trouvés dans les sources ; remplacés par les contrôles notés dans leurs entrées.
+- **Décision :** à relire.
+
+## 2026-12-08 — Fusion de T37, T39a et T39b dans `main` : conflits résolus
+- **Outil :** Claude Code, fusion validée par l'étudiant — **Branches :** `chore/agents`, `docs/brief-tache`, `docs/build-plan`
+- **Conflits :** `AI-LOG.md` à chaque fusion (les trois branches ajoutaient leur entrée à la fin du fichier) ; `AGENTS.md` à la dernière (`docs/brief-tache` et `docs/build-plan` ajoutaient chacune une phrase à la même ligne « Contexte »).
+- **Résolution :** entrées gardées toutes les trois, dans l'ordre des tickets ; les deux phrases d'`AGENTS.md` gardées bout à bout. Piège évité : Git plaçait la ligne « Décision : à relire. », commune aux entrées, après les marqueurs. Garder simplement les deux blocs aurait laissé une entrée sans décision ; elle est rendue à chacune.
+- **Après fusion :** `BUILD-PLAN.md` mis à jour (T37 coché, T39 ajouté).
+- **Vérification :** aucun marqueur de conflit restant (`grep`), `npm run build`, `npm run lint`, `npm test`, `npm run test:http` relancés sur `main`.
