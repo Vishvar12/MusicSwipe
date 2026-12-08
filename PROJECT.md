@@ -1,6 +1,7 @@
 # PROJECT.md — MusicSwipe
 
-> Fichier « quoi et pourquoi » du projet. Les règles techniques sont dans `AGENTS.md`, l'interface dans `DESIGN.md`, les décisions dans `AI-LOG.md`.
+> Fichier « quoi et pourquoi » du projet. Les règles techniques sont dans `AGENTS.md`, l'interface dans `DESIGN.md`, les données dans `data-model.md`, les décisions dans `AI-LOG.md`.
+> **État réel à la livraison : voir la [section 11](#11-état-réel-à-la-livraison-8-décembre-2026).**
 
 ## 1. Pitch & proposition de valeur
 **MusicSwipe** — *Swipe, découvre, crée ta playlist.*
@@ -40,7 +41,7 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 
 ### Should have
 - Exclusion des morceaux déjà swipés et priorité aux genres préférés dans la pile de swipe.
-- Bouton « Annuler le dernier swipe » (uniquement le dernier, dans la session courante).
+- Bouton « Annuler le dernier swipe » (uniquement le dernier, dans la session courante, dans la minute depuis T35).
 
 ### Could have — bonus, uniquement quand le MVP est 100 % fonctionnel et déployé
 - ✅ Fait (T11) : alimentation du catalogue via l'API Deezer (gratuite, sans clé), avec mise en cache dans `tracks`.
@@ -51,7 +52,7 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 - Pas de profils publics ni de classements communautaires.
 - Pas de blind test ni de découverte par humeur.
 - Pas de paiement, pas d'abonnement.
-- Pas de rôle administrateur ni de back-office de modération (le catalogue est alimenté par `database.sql`).
+- Pas de rôle administrateur ni de back-office de modération (le catalogue est alimenté par `database.sql` et l'import Deezer côté serveur).
 - Pas de lecture de morceaux complets (extraits de 30 s uniquement).
 - *(Les playlists personnelles privées étaient exclues : ajoutées par T18 à la demande de l'étudiant.)*
 
@@ -60,7 +61,7 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 |---|---|---|
 | Authentification | `register.php`, `login.php`, `logout.php`, `password_hash()` / `password_verify()`, `session_regenerate_id()` | Navigateur + table `users` |
 | Pages privées | `includes/auth.php` inclus en tête de `onboarding.php`, `swipe.php`, `likes.php`, `profil.php` et de chaque `api/*.php` → redirection `login.php` (ou JSON 401) | Navigation privée sans session |
-| ≥ 2 entités reliées | 7 tables : `users`, `genres`, `user_genres`, `tracks`, `swipes`, `playlists`, `playlist_tracks` (clés étrangères) | phpMyAdmin → Concepteur |
+| ≥ 2 entités reliées | 7 tables du socle : `users`, `genres`, `user_genres`, `tracks`, `swipes`, `playlists`, `playlist_tracks` (clés étrangères) ; 20 tables au total, voir `data-model.md` | phpMyAdmin → Concepteur |
 | **C**reate | Inscription ; swipe « like » → ligne dans `swipes` + `playlist_tracks` | phpMyAdmin |
 | **R**ead | Pile de swipe ; liste « Mes likes » ; dashboard | Navigateur |
 | **U**pdate | (1) Note personnelle d'un morceau liké (`playlist_tracks.personal_note`) ; (2) pseudo et genres préférés depuis `profil.php` | Navigateur + phpMyAdmin |
@@ -84,10 +85,10 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 | `streaks` | Flamme de deux amis | `friendship_id` (PK), `count`, `best`, `last_day`, `low_day`, `high_day` | FK → `friendships` (CASCADE) |
 | `genres` | Catalogue des genres (25 en base, « Autre » n'est pas proposé) | `id`, `name` (unique), `deezer_genre_id` (nullable) | — |
 | `user_genres` | Genres préférés (N-N) | `user_id`, `genre_id` (PK composite) | FK → `users`, `genres` (CASCADE) |
-| `tracks` | Catalogue de morceaux | `id`, `title`, `artist`, `cover_url`, `preview_url`, `genre_id`, `created_at` | FK → `genres` (RESTRICT) |
-| `swipes` | Historique des décisions | `id`, `user_id`, `track_id`, `action` (`like`/`dislike`), `created_at` | UNIQUE (`user_id`, `track_id`) |
+| `tracks` | Catalogue de morceaux | `id`, `title`, `artist`, `cover_url`, `preview_url`, `genre_id`, `created_at`, `deezer_id` (unique), `artist_id`, `album`, `album_id`, `popularity`, `release_year` | FK → `genres` (RESTRICT) |
+| `swipes` | Historique des décisions | `id`, `user_id`, `track_id`, `action` (`like`/`dislike`), `is_super`, `created_at` | UNIQUE (`user_id`, `track_id`) |
 | `playlists` | Playlist « Mes likes » (créée à l'inscription) | `id`, `user_id`, `name`, `created_at` | FK → `users` (CASCADE) |
-| `playlist_tracks` | Morceaux de la playlist (N-N) | `playlist_id`, `track_id`, `added_at`, **`personal_note` VARCHAR(255) NULL** *(à ajouter en T4)* | PK composite, FK CASCADE |
+| `playlist_tracks` | Morceaux de la playlist (N-N) | `playlist_id`, `track_id`, `added_at`, **`personal_note` VARCHAR(255) NULL** *(ajoutée en T4)* | PK composite, FK CASCADE |
 | `custom_playlists` | Playlists personnelles privées (T18) | voir `database.sql` | FK → `users` (CASCADE) |
 | `custom_playlist_tracks` | Titres d'une playlist (N-N) | `playlist_id`, `track_id` | PK composite, FK CASCADE |
 | `challenge_wins` | Défis du jour réussis | voir `database.sql` | FK → `users` (CASCADE) |
@@ -223,7 +224,7 @@ En tant qu'utilisateur connecté, je veux modifier mon pseudo et mes genres pré
 
 ## 10. Hypothèses et questions ouvertes
 - Catalogue (T11) : vrais titres Deezer (extraits officiels de 30 s). Les morceaux complets restent hors périmètre : aucune API gratuite et légale ne les fournit.
-- Hébergement : à choisir parmi les hébergeurs gratuits PHP 8 + MySQL (alwaysdata recommandé).
+- Hébergement : alwaysdata retenu (PHP 8 + MySQL, HTTPS gratuit) ; procédure dans `docs/DEPLOY.md`. Déploiement encore à faire au 8 décembre 2026.
 
 ### US-11 — Amis et messages (T9)
 En tant qu'utilisateur, je veux ajouter un ami et discuter avec lui.
@@ -301,3 +302,35 @@ En tant qu'utilisateur, je veux échanger un son par jour avec un ami pour faire
 ### US-30 — Entre amis (T28)
 - **Nominal :** mix à deux (`duo.php`) si les deux amis partagent leurs goûts ; écoute en ce moment (3 min), désactivée par défaut et visible seulement si les deux l'activent ; réactions aux sons reçus.
 - **Erreur :** sans accord des deux, le mix reste verrouillé ; amitié absente ou bloquée : 404.
+
+## 11. État réel à la livraison (8 décembre 2026)
+
+### Livré et vérifié
+| # | Fonctionnalité | État | Preuve |
+|---|---|---|---|
+| M1 | Inscription (avec confirmation par email), connexion, mot de passe oublié, déconnexion en POST, pages privées | ✅ | `recette.md` US-01, US-02 |
+| M2 | Onboarding des genres (au moins 1, refus côté écran et serveur) | ✅ | `recette.md` US-03 |
+| M3 | Swipe like / dislike, extrait de 30 s arrêté à chaque swipe, clavier ← → | ✅ | `recette.md` US-04 |
+| M4 | « Mes likes » : liste, réécoute, note modifiable, retrait confirmé | ✅ | `recette.md` US-05, US-07, US-08 ; test à 2 comptes |
+| M5 | Recherche, filtre genre, tri, pagination par 10, critères dans l'URL | ✅ | `recette.md` US-06 ; message « aucun résultat » corrigé sur mobile (A2) |
+| M6 | Dashboard (compteurs = `COUNT(*)` en base) et modification du pseudo, de la photo et des genres | ✅ | `recette.md` US-09, US-10 |
+| M7 | Responsive 390 → 1440 px, Design System, états d'écran, accessibilité AA contrôlée | ✅ | `docs/security-audit.md` §5.3 |
+| M8 | Dépôt GitHub (1 ticket = 1 branche, Conventional Commits) | ✅ | `git log --graph` |
+| M8 | Déploiement public | ⏳ **À faire** | Procédure prête : `docs/DEPLOY.md` ; URL à ajouter au README |
+| Should | Morceaux déjà swipés exclus, genres préférés en priorité ; annulation du dernier swipe | ✅ | `recette.md` US-04 |
+| Could | Catalogue Deezer (bonus API externe) ; photo de profil | ✅ | US-13 ; `docs/security-audit.md` §5.1 |
+
+Au-delà du MVP, les tickets T9 à T28 ont ajouté les fonctions des user stories US-11 à US-30 (amis, messages, Wrapped, playlists privées, hors ligne, découverte…). Elles ont été vérifiées avec 3 comptes pendant le contre-audit T35.
+
+### Qualité
+`npm run build`, `npm run lint` (PHP, couleurs, TypeScript) et `npm test` (43 vérifications) passent ; `npm run test:http` rejoue les 2 bugs corrigés. Recette : 81 vérifications automatiques plus 13 scénarios dans le navigateur. Revue de code par une seconde IA : 12 remarques triées, 6 corrigées.
+
+### Reporté ou limité (décisions de périmètre)
+- **Déploiement :** compte d'hébergement et identifiants personnels, donc fait par l'étudiant (`docs/DEPLOY.md`).
+- **Limites en session** (tentatives de connexion, codes amis, imports Deezer) : remises à zéro par une nouvelle connexion ; une table des tentatives est la prochaine étape.
+- **Hors ligne sur un appareil partagé :** les copies de « Mes likes » restent lisibles si l'application est fermée sans déconnexion.
+- **Remarques de revue reportées :** messages marqués lus par une simple ouverture, code ami en partie devinable, fichier de photo orphelin en cas d'envois simultanés, Wrapped lent si Deezer l'est (`docs/security-audit.md` §5.4).
+- **TypeScript :** `strictNullChecks` et `noImplicitAny` désactivés (environ 1 100 erreurs), à corriger script par script.
+- **Pas de suppression de compte en libre-service.**
+- **Hors périmètre maintenu :** tout le « Won't have » (§4) reste non implémenté. Seules exceptions décidées par l'étudiant et notées dans `AI-LOG.md` : messagerie à deux (T9) et playlists privées (T18).
+

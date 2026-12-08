@@ -1,7 +1,7 @@
 # AGENTS.md — MusicSwipe
 
 ## Contexte
-Lis `PROJECT.md` (périmètre, entités, user stories, user flow) et `DESIGN.md` (tokens, composants, états, maquettes `docs/screens/`) avant toute tâche. Si une maquette existe pour l'écran concerné dans `docs/screens/`, lis-la avant de coder.
+Lis `PROJECT.md` (périmètre, entités, user stories, user flow) et `DESIGN.md` (tokens, composants, états, maquettes `docs/screens/`) avant toute tâche, et `data-model.md` (tables, liens, règles d'accès) avant tout ticket qui touche aux données. Si une maquette existe pour l'écran concerné dans `docs/screens/`, lis-la avant de coder.
 
 ## Stack technique
 - **Front-end :** HTML5 sémantique, CSS3 (variables dans `assets/css/tokens.css`, mobile-first), JavaScript natif (swipe, lecteur audio, `fetch`).
@@ -24,7 +24,7 @@ includes/
 assets/css/          tokens.css, base.css, components.css (partagé), pages.css (par page)
 assets/js/           swipe.js, player.js, likes.js ; boot.js, light.js, sound.js, fx.js (effets)
 docs/screens/        exports Figma (référence visuelle)
-database.sql         schéma + données de test (importable phpMyAdmin)
+database.sql         schéma + données de test (importable phpMyAdmin) ; data-model.md : fiche des données
 scripts/lint.php     vérifications de `npm run lint` ; tests/run.php : tests unitaires (`npm test`)
 config.example.php   modèle de config (versionné) ; config.local.php (ignoré)
 ```
