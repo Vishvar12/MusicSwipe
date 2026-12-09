@@ -119,7 +119,7 @@ assets/ts/      sources TypeScript ; assets/js/ : scripts compilés servis au na
 migrations/     mises à jour d'une base existante (001 à 014)
 scripts/        import Deezer, années de sortie, lint
 tests/          tests unitaires (run.php) et tests HTTP de non-régression (*.sh)
-docs/           maquettes (screens/), rapports de bug (bugs/), audit de sécurité, déploiement
+docs/           maquettes (screens/), rapports de bug (bugs/), cahier des charges d'origine, audit de sécurité, déploiement
 database.sql    schéma complet + 28 titres de départ
 ```
 

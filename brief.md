@@ -1,7 +1,7 @@
 # brief.md — MusicSwipe
 
 > Mini-brief de la séance 1 (gabarit du cours : 8 rubriques).
-> **Reconstitué le 2026-12-08** à partir du cahier des charges d'origine ([`CAHIER DES CHARGES.pdf`](CAHIER%20DES%20CHARGES.pdf)), qui a servi de brief au démarrage. Il dit ce qui était prévu au départ, avant les choix de la séance 2. Pour l'état réel du projet, voir `PROJECT.md` §11.
+> **Reconstitué le 2026-12-08** à partir du cahier des charges d'origine ([`docs/cahier-des-charges.pdf`](docs/cahier-des-charges.pdf)), qui a servi de brief au démarrage. Il dit ce qui était prévu au départ, avant les choix de la séance 2. Pour l'état réel du projet, voir `PROJECT.md` §11.
 
 ## Nom provisoire du projet
 MusicSwipe — *Swipe, découvre, crée ta playlist.*
