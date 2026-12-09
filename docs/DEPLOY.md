@@ -1,5 +1,9 @@
 # Déploiement de MusicSwipe
 
+> **Production actuelle : PlanetHoster** — https://vishnujan-paraneetharan.mds-melun.yt/MusicSwipe/ (serveur LiteSpeed, qui applique les `.htaccess` comme Apache). La procédure ci-dessous, écrite pour alwaysdata, s'applique de la même façon : base MySQL importée avec `database.sql` dans phpMyAdmin, fichiers envoyés sans `config.local.php` ni `.git`, puis `config.local.php` créé **sur le serveur**.
+>
+> **Piège rencontré au premier déploiement :** `config.local.php` recopié depuis MAMP gardait `APP_URL` = `http://localhost:8888/MusicSwipe`. Les comptes se créaient, mais le lien de confirmation reçu par email ouvrait localhost : impossible de confirmer, donc de se connecter. Correction : `define('APP_URL', 'https://vishnujan-paraneetharan.mds-melun.yt/MusicSwipe');` dans le `config.local.php` du serveur, puis renvoi du lien avec `resend_verification.php` pour les comptes déjà créés.
+
 > Vercel ne fait pas tourner PHP + MySQL : MusicSwipe se déploie sur un hébergeur PHP classique.
 > Hébergeur recommandé : **alwaysdata** (offre gratuite : PHP 8, MySQL, phpMyAdmin, accès SSH/SFTP, HTTPS sur un sous-domaine `*.alwaysdata.net`, serveur Apache).
 > Les noms exacts des menus peuvent évoluer : en cas de doute, se fier à l'interface d'administration et à la documentation d'alwaysdata.
@@ -71,5 +75,10 @@ Si le ticket ajoute un fichier dans `migrations/`, l'exécuter une fois dans php
 | 7 | Console du navigateur | Aucune erreur, aucune violation CSP |
 
 Une fois validée, ajouter l'URL publique dans `README.md` (section « Liens »).
+
+### Résultats sur PlanetHoster (9 décembre 2026)
+- **Vérifié par l'étudiant :** inscription, email de confirmation avec le bon lien, connexion, parcours de l'application.
+- **Vérifié par Claude (`curl`) :** pages publiques en 200 et HTTPS ; `swipe.php`, `likes.php`, `profil.php` redirigent vers `login.php` sans session ; `api/get_tracks.php` répond 401 en JSON ; cookie de session `secure; HttpOnly; SameSite=Lax` ; en-têtes CSP et `X-Frame-Options` présents ; `database.sql`, `AGENTS.md`, `config.local.php`, `includes/`, `migrations/`, `scripts/`, `tests/`, `docs/`, `package.json` et `uploads/avatars/test.php` en 403, `.git/` en 404 ; aucune mention de `localhost` dans les pages servies.
+- **Reste à faire en ligne avant la soutenance :** test à 2 comptes (n° 3), console du navigateur (n° 7), comptes de démo A et B déjà confirmés.
 
 **Photos de profil :** le dossier `uploads/avatars/` doit être accessible en écriture par PHP (extension GD active). `/uploads/avatars/test.php` doit répondre 403 ; après un nouveau clonage, recopier les photos, qui ne sont pas dans Git.

@@ -72,7 +72,7 @@ Yanis, 24 ans, jeune actif, utilise surtout la version desktop le soir pour fair
 | Design System | `assets/css/tokens.css` + `DESIGN.md` (contrastes calculés AA) | Inspecteur CSS |
 | Sécurité (équivalent RLS) | Toute requête filtre par `$_SESSION['user_id']`, PDO préparé, `htmlspecialchars`, jeton CSRF, double validation | Test 2 comptes (`AGENTS.md`) |
 | Git | 1 ticket = 1 branche `feature/…`, commits clairs, merge dans `main` | `git log --oneline --graph` |
-| Déploiement | Hébergeur gratuit PHP 8 + MySQL (ex. alwaysdata) — Vercel ne fait pas tourner PHP + MySQL | URL publique dans `README.md` |
+| Déploiement | Hébergeur PHP 8 + MySQL : PlanetHoster (HTTPS) — Vercel ne fait pas tourner PHP + MySQL | URL publique dans `README.md` |
 
 ## 6. Entités métier et relations (MySQL)
 | Table | Rôle | Colonnes principales | Relations / contraintes |
@@ -224,7 +224,7 @@ En tant qu'utilisateur connecté, je veux modifier mon pseudo et mes genres pré
 
 ## 10. Hypothèses et questions ouvertes
 - Catalogue (T11) : vrais titres Deezer (extraits officiels de 30 s). Les morceaux complets restent hors périmètre : aucune API gratuite et légale ne les fournit.
-- Hébergement : alwaysdata retenu (PHP 8 + MySQL, HTTPS gratuit) ; procédure dans `docs/DEPLOY.md`. Déploiement encore à faire au 8 décembre 2026.
+- Hébergement : PlanetHoster (PHP 8 + MySQL, HTTPS, serveur LiteSpeed) ; en ligne depuis le 9 décembre 2026 : https://vishnujan-paraneetharan.mds-melun.yt/MusicSwipe/ ; procédure dans `docs/DEPLOY.md`.
 
 ### US-11 — Amis et messages (T9)
 En tant qu'utilisateur, je veux ajouter un ami et discuter avec lui.
@@ -316,7 +316,7 @@ En tant qu'utilisateur, je veux échanger un son par jour avec un ami pour faire
 | M6 | Dashboard (compteurs = `COUNT(*)` en base) et modification du pseudo, de la photo et des genres | ✅ | `recette.md` US-09, US-10 |
 | M7 | Responsive 390 → 1440 px, Design System, états d'écran, accessibilité AA contrôlée | ✅ | `docs/security-audit.md` §5.3 |
 | M8 | Dépôt GitHub (1 ticket = 1 branche, Conventional Commits) | ✅ | `git log --graph` |
-| M8 | Déploiement public | ⏳ **À faire** | Procédure prête : `docs/DEPLOY.md` ; URL à ajouter au README |
+| M8 | Déploiement public | ✅ | PlanetHoster, URL dans le README ; tests en production : `docs/DEPLOY.md` |
 | Should | Morceaux déjà swipés exclus, genres préférés en priorité ; annulation du dernier swipe | ✅ | `recette.md` US-04 |
 | Could | Catalogue Deezer (bonus API externe) ; photo de profil | ✅ | US-13 ; `docs/security-audit.md` §5.1 |
 
