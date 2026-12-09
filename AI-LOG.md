@@ -402,3 +402,12 @@
 - **Vérification :** Lighthouse relancé, accessibilité 100 sur les 2 pages en mobile et desktop ; navigateur à 375 et 1440 px (liens 24 px, points de suspension conservés) ; `npm run lint` OK.
 - **Non vérifié :** l'aspect de l'accueil public pendant le défilement du clip, contrôlé seulement par le calcul et par Lighthouse.
 - **Décision :** à relire.
+
+## 2026-12-09 — Ticket T42 — Nettoyage du dépôt avant livraison (séance 6)
+- **Outil :** Claude Code — **Branche :** `chore/repo-cleanup`
+- **Contexte :** audit du dépôt demandé par l'étudiant au regard du cours de la séance 6 (chapitre « Repository propre »).
+- **Résultat :** `CAHIER DES CHARGES.pdf` déplacé de la racine vers `docs/cahier-des-charges.pdf` (nom sans espace), lien de `brief.md` et arborescence du README mis à jour. Les branches de tickets, fusionnées jusque-là seulement en local, sont poussées sur GitHub pour que l'historique branche par branche soit lisible par le jury.
+- **Pas de déploiement de preview :** le cours demande de ne fusionner dans `main` que du code testé en preview (Vercel). MusicSwipe tourne en PHP + MySQL, que Vercel n'exécute pas, et l'hébergeur retenu (alwaysdata, offre gratuite) n'offre pas d'URL de preview par branche. La preview est remplacée par une vérification locale de chaque branche avant fusion : `npm run build`, `npm run lint`, `npm test` (et `npm run test:http` pour les bugs corrigés), test navigateur à 390 et 1440 px, test à 2 comptes si le ticket touche des données personnelles, relecture du diff. `main` est ensuite déployée en production avec `git pull` sur le serveur (`docs/DEPLOY.md`).
+- **Choix :** pas de pull request rétroactive pour les tickets déjà fusionnés (elles seraient vides) ; les prochains tickets pourront passer par une PR.
+- **Vérification :** `git grep` : plus aucun lien vers l'ancien nom du PDF hors de cette entrée et de l'entrée T39a (historique conservé) ; `npm run lint` et `npm test` OK.
+- **Décision :** à relire.
