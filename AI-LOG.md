@@ -412,3 +412,12 @@
 - **Choix :** pas de pull request rétroactive pour les tickets déjà fusionnés (elles seraient vides) ; les prochains tickets pourront passer par une PR.
 - **Vérification :** `git grep` : plus aucun lien vers l'ancien nom du PDF hors de cette entrée et de l'entrée T39a (historique conservé) ; `npm run lint` et `npm test` OK.
 - **Décision :** à relire.
+
+## 2026-12-09 — Ticket T43 — Mise en ligne sur PlanetHoster (séance 6)
+- **Outil :** Claude Code — **Branche :** `docs/deploiement`
+- **Contexte :** l'étudiant a déployé le site sur PlanetHoster (https://vishnujan-paraneetharan.mds-melun.yt/MusicSwipe/) au lieu d'alwaysdata, prévu dans `docs/DEPLOY.md`. Symptôme signalé : un compte créé en ligne ne pouvait pas se connecter, le lien reçu par email ouvrait localhost.
+- **Diagnostic IA :** le lien est construit avec `APP_URL` (`includes/account_emails.php`), jamais avec l'en-tête `Host` du client (protection contre l'empoisonnement des liens). Le `config.local.php` du serveur avait gardé la valeur de MAMP. Aucun changement de code : correction faite par l'étudiant dans le `config.local.php` du serveur.
+- **Résultat :** URL publique dans le README ; `PROJECT.md` (M8 ✅), `soutenance.md`, `docs/DEPLOY.md` (piège `APP_URL`, résultats en production) et `docs/security-audit.md` mis à jour.
+- **Vérification :** l'étudiant a confirmé inscription, email et connexion en ligne. Claude a contrôlé par `curl` : HTTPS, redirections vers `login.php`, 401 JSON de l'API sans session, cookie `secure; HttpOnly; SameSite=Lax`, CSP, fichiers internes en 403, `.git/` en 404.
+- **Non vérifié :** test à 2 comptes en production et console du navigateur, notés « reste à faire » dans `docs/DEPLOY.md`.
+- **Décision :** à relire.

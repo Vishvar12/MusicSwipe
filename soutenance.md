@@ -28,7 +28,7 @@ Données préparées : le compte A a des genres choisis, une dizaine de likes av
 - **Modèle de données :** 7 tables pour le socle (`users`, `genres`, `user_genres`, `tracks`, `swipes`, `playlists`, `playlist_tracks`), 20 en tout. Retirer un like garde le swipe : le morceau n'est pas reproposé et le taux de like reste juste (`data-model.md`).
 - **Deezer appelé par le serveur** (API gratuite, sans clé) : aucune donnée de l'utilisateur ne part chez Deezer, et les réponses sont gardées en cache.
 - **TypeScript compilé en JavaScript natif :** pas de librairie, et les `.js` compilés sont versionnés pour que l'hébergeur n'ait pas besoin de Node.
-- **Déploiement sur alwaysdata et non Vercel :** Vercel ne fait pas tourner PHP avec MySQL.
+- **Déploiement sur PlanetHoster et non Vercel :** Vercel ne fait pas tourner PHP avec MySQL. Un piège rencontré en ligne : `APP_URL` resté sur localhost envoyait des liens de confirmation inutilisables.
 
 ## 4. Méthode IA (2 min) — « Qui a décidé ? »
 **Contexte :** `PROJECT.md` (quoi et pourquoi), `DESIGN.md` (tokens, états d'écran), `AGENTS.md` (règles de sécurité, workflow). Par exemple, la règle « jamais d'identité venant du client » a guidé chaque endpoint : l'agent ne lit jamais un `user_id` dans le corps d'une requête.
@@ -55,7 +55,7 @@ Données préparées : le compte A a des genres choisis, une dizaine de likes av
 - **« Où est l'équivalent de la RLS ? »** → `WHERE p.user_id = :uid` dans chaque requête, avec la valeur prise dans la session. Montrer `includes/likes.php` et le test 3 du plan à 2 comptes.
 - **« Que se passe-t-il si B envoie le `track_id` d'un morceau de A ? »** → 404, car le DELETE ne touche aucune ligne (`rowCount() = 0`) ; vérifié dans la recette.
 - **« Qu'avez-vous écrit vous-même ? »** → les fichiers de contexte, le choix et l'ordre des tickets, la validation de chaque plan, le tri des remarques de revue, les refus. `AI-LOG.md` sert de preuve.
-- **« Pourquoi pas Vercel ? »** → Vercel n'exécute pas PHP avec MySQL ; alwaysdata fournit PHP 8, MySQL et HTTPS gratuitement.
+- **« Pourquoi pas Vercel ? »** → Vercel n'exécute pas PHP avec MySQL ; PlanetHoster fournit PHP 8, MySQL, phpMyAdmin et HTTPS.
 - **« Comment savez-vous que ça marche ? »** → `npm run lint`, `npm test` (43 vérifications), `npm run test:http`, une recette de 81 vérifications et 13 scénarios dans le navigateur, et le plan à 2 comptes.
 - **« Et les mots de passe ? »** → `password_hash` et `password_verify` ; 5 échecs entraînent un blocage de 5 minutes ; les liens de réinitialisation sont à usage unique, valables 1 h, et seule leur empreinte est stockée en base.
 - **Si je ne sais pas :** dire que ce cas n'est pas géré et expliquer comment je le traiterais.

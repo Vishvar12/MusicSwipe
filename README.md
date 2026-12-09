@@ -4,10 +4,10 @@
 
 MusicSwipe est une application web interactive de découverte musicale inspirée du swipe. Écoutez des extraits de 30 secondes, swipez à droite pour aimer (ajout automatique à la playlist « Mes likes ») ou à gauche pour passer.
 
-> ✅ **Statut (8 décembre 2026) :** MVP terminé et testé en local : les 10 user stories « Must » passent leur recette ([`recette.md`](recette.md)), l'audit de sécurité est fait et `npm run build`, `npm run lint` et `npm test` passent. Reste à faire : le déploiement public ([`docs/DEPLOY.md`](docs/DEPLOY.md)).
+> ✅ **Statut (9 décembre 2026) :** MVP terminé et **en ligne** : les 10 user stories « Must » passent leur recette ([`recette.md`](recette.md)), l'audit de sécurité est fait, `npm run build`, `npm run lint` et `npm test` passent, et le site est déployé sur PlanetHoster ([`docs/DEPLOY.md`](docs/DEPLOY.md)).
 
 ## Liens
-- **Application déployée :** _URL à ajouter après le déploiement (alwaysdata, voir [`docs/DEPLOY.md`](docs/DEPLOY.md))_
+- **Application déployée :** https://vishnujan-paraneetharan.mds-melun.yt/MusicSwipe/
 - **Maquettes Figma :** [MusicSwipe (Figma)](https://www.figma.com/design/6Li5ySI7w7VZokzkZHBZIb/MusicSwipe) — exports dans [`docs/screens/`](docs/screens/)
 - **Dépôt GitHub :** https://github.com/Vishvar12/MusicSwipe
 
@@ -136,7 +136,7 @@ database.sql    schéma complet + 28 titres de départ
 - Audit complet et plan de test à 2 comptes : [`docs/security-audit.md`](docs/security-audit.md)
 
 ## Déploiement
-Vercel n'exécutant pas PHP + MySQL, l'application se déploie sur un hébergeur PHP 8 / MySQL (recommandé : alwaysdata, offre gratuite avec HTTPS). Procédure pas à pas et tests en production : [`docs/DEPLOY.md`](docs/DEPLOY.md).
+Vercel n'exécutant pas PHP + MySQL, l'application est déployée sur un hébergeur PHP 8 / MySQL : **PlanetHoster** (serveur LiteSpeed, HTTPS), à l'adresse https://vishnujan-paraneetharan.mds-melun.yt/MusicSwipe/. Procédure, piège de `APP_URL` et tests en production : [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 En local, ajouter `define('APP_DEBUG', true);` dans `config.local.php` pour voir les erreurs PHP à l'écran (sinon elles vont uniquement dans les logs).
 
@@ -155,7 +155,7 @@ En local, ajouter `define('APP_DEBUG', true);` dans `config.local.php` pour voir
 | [`docs/DEPLOY.md`](docs/DEPLOY.md) | Procédure de déploiement |
 
 ## Limites connues
-- **Pas encore en ligne :** l'URL publique sera ajoutée après le déploiement ; les tests en production (HTTPS, cookie `Secure`, `.htaccess`) restent à faire (liste dans [`docs/DEPLOY.md`](docs/DEPLOY.md)).
+- **Mise à jour manuelle de la production :** pas de déploiement automatique à chaque push ni d'URL de preview par branche (hébergement PHP classique) ; chaque branche est vérifiée en local avant fusion, puis les fichiers sont envoyés sur PlanetHoster.
 - **Limites de tentatives en session :** connexion, codes amis et imports Deezer sont comptés dans la session : une nouvelle connexion remet le compteur à zéro. Piste : une table des tentatives en base.
 - **Hors ligne sur un appareil partagé :** dans l'application installée, les copies de « Mes likes » restent lisibles si on la ferme sans se déconnecter.
 - **Dépendance à Deezer :** si Deezer est lent ou refuse une requête, la recherche et certaines pages affichent un message d'erreur ; le catalogue déjà en base reste utilisable.
